@@ -41,3 +41,27 @@
 * **Edge case:** if a client disconnects between admission and the first
   byte of a streaming response, the generation runs to `max_tokens` or the
   deadline before its slot is released.
+
+## Milestone 3 — worker management
+
+* **Interim scheduling.** Requests go to the least-loaded worker with a free
+  slot; when none is free they wait in a bounded list woken in FIFO order.
+  Policies, priorities and admission control arrive in Milestone 4.
+* **No hot model replacement.** Loading a different version of a deployed
+  model returns `409 version_conflict`; the old version must be unloaded
+  first, so the model is briefly unavailable.
+* **No automatic retry** when a worker dies before producing tokens; the
+  request fails with `503 worker_failed` (retry-if-nothing-sent is Milestone 5).
+* **Stuck cancellation.** A slot is freed only when the worker confirms the
+  request ended or the worker is declared dead. A worker that keeps sending
+  heartbeats but never finishes a cancelled generation would hold its slot.
+  The per-request worker execution timeout is Milestone 5.
+* **Worker authentication is local-only**: the token protects against other
+  local processes connecting as a worker. It is not a defence against a
+  same-user attacker who can read process environments.
+* **Draining blocks reads.** During `shutdown` the worker waits for
+  in-flight requests before reading further frames, so a `cancel` sent
+  during the shutdown grace period is not processed until the grace ends.
+* **Load time includes the torch import** (~2.6 s per PyTorch worker).
+* **Per-worker RAM ~229 MB**, so `workers.max_workers` defaults to 4 on this
+  16 GB machine with ~2 GB free.

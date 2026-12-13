@@ -26,11 +26,20 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from apps.gateway.schemas import ChatCompletionRequest, ChatCompletionResponse, ChatMessageOut, Choice, Usage
+from apps.gateway.schemas import (
+    ChatCompletionRequest,
+    ChatCompletionResponse,
+    ChatMessageOut,
+    Choice,
+    LoadModelRequest,
+    UnloadModelRequest,
+    Usage,
+)
 from apps.gateway.security import Authenticator, Principal, RateLimiter
 from backends.base import GenerationParams, Message
 from forge_core.config import ForgeConfig
-from forge_core.errors import DeadlineExceeded, ForgeError, InvalidRequest
+from forge_core.control_plane.control_plane import ControlPlane
+from forge_core.errors import DeadlineExceeded, ForgeError, InvalidRequest, NotImplementedOp
 from forge_core.execution.base import ExecEvent, ExecRequest, Executor, Finished, Started, TokenText
 from forge_core.execution.local import LocalExecutor
 from observability.logging.jsonlog import correlation_id_var, request_id_var
@@ -39,6 +48,7 @@ from observability.metrics.gateway_metrics import GatewayMetrics
 log = logging.getLogger("forge.gateway")
 
 _ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+_MODEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 TIMEOUT_HEADER = "x-forge-timeout"
 
 
@@ -92,7 +102,8 @@ def _rid(request: Request) -> str | None:
 
 # --------------------------------------------------------------------------- app factory
 def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
-    executor = executor or LocalExecutor(cfg)
+    if executor is None:
+        executor = ControlPlane(cfg) if cfg.execution.mode == "workers" else LocalExecutor(cfg)
     auth = Authenticator(cfg.auth)
     limiter = RateLimiter(cfg.rate_limit)
     metrics = GatewayMetrics()
@@ -193,6 +204,46 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
                          "version": m.info.version, "context_length": m.info.context_length,
                          "parameter_count": m.info.parameter_count})
         return {"object": "list", "data": data}
+
+    # ----------------------------------------------------------------- admin
+    def control_plane() -> ControlPlane:
+        if not isinstance(executor, ControlPlane):
+            raise NotImplementedOp("admin operations require execution.mode=workers")
+        return executor
+
+    def check_model_id(model_id: str) -> str:
+        if not _MODEL_ID_RE.match(model_id):
+            raise InvalidRequest("model_id must match [a-z0-9][a-z0-9._-]{0,63}")
+        return model_id
+
+    @app.get("/admin/workers")
+    async def admin_workers(_: Principal = Depends(require("admin"))) -> dict:
+        return {"workers": control_plane().workers_snapshot()}
+
+    @app.get("/admin/queue")
+    async def admin_queue(_: Principal = Depends(require("admin"))) -> dict:
+        return {"models": control_plane().queue_snapshot()}
+
+    @app.get("/admin/models")
+    async def admin_models(_: Principal = Depends(require("admin"))) -> dict:
+        return {"models": control_plane().models_snapshot()}
+
+    @app.post("/admin/models/{model_id}/load")
+    async def admin_load(model_id: str, body: LoadModelRequest | None = None,
+                         p: Principal = Depends(require("admin"))) -> JSONResponse:
+        body = body or LoadModelRequest()
+        result = await control_plane().load_model(check_model_id(model_id), body.version, body.replicas,
+                                                  wait=body.wait, timeout_s=body.timeout_s)
+        log.info("admin load", extra={"model": model_id, "result": result["result"], "principal": p.key_id})
+        return JSONResponse(result, 200 if result["result"] in ("loaded", "already_loaded") else 202)
+
+    @app.post("/admin/models/{model_id}/unload")
+    async def admin_unload(model_id: str, body: UnloadModelRequest | None = None,
+                           p: Principal = Depends(require("admin"))) -> JSONResponse:
+        body = body or UnloadModelRequest()
+        result = await control_plane().unload_model(check_model_id(model_id), wait=body.wait, drain=body.drain)
+        log.info("admin unload", extra={"model": model_id, "result": result["result"], "principal": p.key_id})
+        return JSONResponse(result, 202 if result["result"] in ("unloading", "already_unloading") else 200)
 
     # ----------------------------------------------------------------- chat completions
     @app.post("/v1/chat/completions", response_model=None)

@@ -3,13 +3,35 @@
 checkpoint_root: models/checkpoints
 log_level: INFO
 
+execution:
+  mode: workers            # "workers" (separate processes) or "in_process"
+
+registry:
+  db_path: var/registry.db
+  auto_register: true      # register configured models found under checkpoint_root at startup
+
 models:
   - id: forge-tiny
     version: "1.0.0"
     backend: pytorch
     device: cpu
-    max_concurrency: 1     # generations at once for this model (Milestone 2: in-process)
-    torch_threads: 4
+    replicas: 2            # worker processes
+    max_concurrency: 1     # generations at once per worker
+    torch_threads: 2       # 2 threads gave the best decode rate in the M1 baseline
+
+workers:
+  max_workers: 4           # across all models (RAM guard: ~230 MB per PyTorch worker)
+  heartbeat_interval_s: 1.0
+  heartbeat_timeout_s: 5.0
+  startup_timeout_s: 60
+  shutdown_grace_s: 10
+  drain_timeout_s: 30
+  log_dir: var/workers
+  restart:
+    max_restarts: 3
+    window_s: 300
+    backoff_initial_s: 0.5
+    backoff_max_s: 30
 
 gateway:
   host: 127.0.0.1

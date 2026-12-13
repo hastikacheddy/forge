@@ -77,6 +77,8 @@ class LocalExecutor:
             )
             self._slots[spec.id] = slot
             try:
+                if spec.version is None:
+                    raise ModelLoadError("in_process mode requires an explicit model version")
                 path = artifact_dir(self._cfg.checkpoint_root, spec.id, spec.version)
                 slot.info = await loop.run_in_executor(slot.pool, slot.backend.load, path)
                 log.info("model loaded", extra={"model": spec.id, "version": spec.version})

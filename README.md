@@ -17,7 +17,7 @@ Only features that are implemented **and tested** are listed as done.
 |---|---|
 | 1. Model & inference baseline | done (see below) |
 | 2. Inference API (gateway, SSE) | done, in-process execution (see [`docs/api.md`](docs/api.md)) |
-| 3. Worker management | not started |
+| 3. Worker management | done (see [`docs/workers.md`](docs/workers.md)) |
 | 4. Scheduler & routing | not started |
 | 5. Reliability | not started |
 | 6. Observability | not started |
@@ -43,6 +43,16 @@ Only features that are implemented **and tested** are listed as done.
 * `backends/base.py`: backend interface; `backends/pytorch_backend/`: the first implementation.
 * `forge_core/execution/`: the `Executor` interface the gateway depends on, and the in-process `LocalExecutor`.
 * Structured JSON logs with request and correlation IDs; an initial set of Prometheus metrics that keeps queue wait separate from inference time.
+
+### Milestone 3 contents
+
+* `workers/runtime/`: the inference worker process. It loads one model through the backend interface, streams tokens, honours `cancel`, sends heartbeats and exits if the control plane goes away.
+* `workers/protocols/framing.py`: length-prefixed JSON protocol; workers dial in and authenticate with a per-incarnation token.
+* `workers/supervisor/`: explicit worker state machine (STARTING/READY/BUSY/DRAINING/UNHEALTHY/STOPPED). Covers start-up timeout, heartbeat-based hang detection, crash detection, restart with backoff and a restart budget, graceful drain and shutdown.
+* `models/registry/registry.py`: SQLite model registry with checksum verification at registration and before every load, and immutable versions.
+* `forge_core/control_plane/`: deployments of N workers per model behind the gateway's `Executor` interface; `execution.mode: workers` is now the default.
+* Admin API: `/admin/workers`, `/admin/queue`, `/admin/models`, `POST /admin/models/{id}/load|unload` (idempotent).
+* `backends/fake_backend.py`: deterministic backend with fault injection (crash, inference error, slow or failing load) for orchestration tests.
 
 ## Setup (Windows 11, PowerShell)
 
@@ -85,7 +95,11 @@ python benchmarks/experiments/baseline_inference.py --threads 1 2 6 --repeats 5
 ```
 
 ```powershell
-$env:FORGE_API_KEYS = "dev-key"; python -m apps.gateway
+python scripts/register_model.py forge-tiny 1.0.0
+```
+
+```powershell
+$env:FORGE_API_KEYS = "dev-key"; $env:FORGE_ADMIN_API_KEYS = "dev-admin-key"; python -m apps.gateway
 ```
 
 ```powershell

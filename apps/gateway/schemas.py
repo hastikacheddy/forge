@@ -73,6 +73,23 @@ class ChatCompletionRequest(BaseModel):
         return self.max_completion_tokens or self.max_tokens
 
 
+_ID_PATTERN = r"^[a-z0-9][a-z0-9._-]{0,63}$"
+
+
+class LoadModelRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: str | None = Field(None, pattern=_ID_PATTERN)
+    replicas: int | None = Field(None, ge=1, le=16)
+    wait: bool = False  # block until the model serves (or fails)
+    timeout_s: float | None = Field(None, gt=0, le=600)
+
+
+class UnloadModelRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    wait: bool = False
+    drain: bool = True  # let in-flight requests finish before stopping workers
+
+
 class Usage(BaseModel):
     prompt_tokens: int
     completion_tokens: int

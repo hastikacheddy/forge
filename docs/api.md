@@ -1,4 +1,4 @@
-# FORGE gateway API (Milestone 2)
+# FORGE gateway API (Milestones 2–3)
 
 FORGE implements a **subset** of the OpenAI chat-completions interface. It
 does not claim full compatibility; unsupported features are rejected with
@@ -11,7 +11,7 @@ does not claim full compatibility; unsupported features are rejected with
 | Variable | Scope |
 |---|---|
 | `FORGE_API_KEYS` | client: `/v1/*` |
-| `FORGE_ADMIN_API_KEYS` | admin + client: `/admin/*` (Milestone 3) and `/v1/*` |
+| `FORGE_ADMIN_API_KEYS` | admin + client: `/admin/*` and `/v1/*` |
 
 `/health`, `/ready` and `/metrics` are unauthenticated (local probes and
 scraping). Auth can be disabled for local experiments with
@@ -64,6 +64,23 @@ Prometheus text format. Current series: `forge_requests_total{model,status}`,
 
 ### `GET /v1/models`
 Loaded models, OpenAI list format plus `version`, `context_length`, `parameter_count`.
+
+### Admin endpoints (admin key; `execution.mode: workers`, otherwise `501`)
+
+| Endpoint | Body (all optional) | Result |
+|---|---|---|
+| `GET /admin/workers` | | Per worker: state, pid, incarnation, restarts, active and completed requests, heartbeat age, RSS, CPU, load time, last error and exit code, recent transitions |
+| `GET /admin/queue` | | Per model: waiting, oldest wait, active, capacity |
+| `GET /admin/models` | | Registry records with runtime deployment state |
+| `POST /admin/models/{id}/load` | `{"version", "replicas", "wait", "timeout_s"}` | `200 loaded`/`already_loaded`, `202 loading`; `404 model_not_found`, `409 model_invalid` / `version_conflict` / `worker_limit` / `unload_in_progress`, `503 model_load_failed` (with `wait`) |
+| `POST /admin/models/{id}/unload` | `{"wait", "drain"}` | `200 unloaded`/`not_loaded`, `202 unloading`/`already_unloading` |
+
+`{id}` must match `[a-z0-9][a-z0-9._-]{0,63}`. Models are only ever
+resolved through the registry; no endpoint accepts a filesystem path. Both
+operations are idempotent.
+
+Additional error codes in worker mode: `503 model_not_loaded` (registered
+but not deployed), `503 worker_failed` (worker died during the request).
 
 ### `POST /v1/chat/completions`
 

@@ -40,6 +40,14 @@ class NotFound(ForgeError):
     status, type, code = 404, "not_found_error", "not_found"
 
 
+class Conflict(ForgeError):
+    status, type, code = 409, "conflict_error", "conflict"
+
+
+class NotImplementedOp(ForgeError):
+    status, type, code = 501, "not_implemented_error", "not_implemented"
+
+
 class RateLimited(ForgeError):
     status, type, code = 429, "rate_limit_error", "rate_limited"
 

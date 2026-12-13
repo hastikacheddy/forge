@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Mapping
+from typing import Literal, Mapping
 
 import yaml
 from pydantic import BaseModel, Field, SecretStr, field_validator
@@ -29,11 +29,40 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class ServedModel(BaseModel):
     id: str
-    version: str
+    version: str | None = None  # None => highest validated version in the registry
     backend: str = "pytorch"
     device: str = "cpu"
-    max_concurrency: int = Field(1, ge=1, le=64)
+    replicas: int = Field(1, ge=0, le=16)  # worker processes (workers mode)
+    max_concurrency: int = Field(1, ge=1, le=64)  # per worker (workers mode) / per model (in_process)
     torch_threads: int | None = Field(None, ge=1)
+    backend_options: dict = Field(default_factory=dict)  # backend-specific; used for the fake backend
+
+
+class RestartPolicyConfig(BaseModel):
+    max_restarts: int = Field(3, ge=0)
+    window_s: float = Field(300.0, gt=0)
+    backoff_initial_s: float = Field(0.5, ge=0)
+    backoff_max_s: float = Field(30.0, ge=0)
+
+
+class WorkersConfig(BaseModel):
+    max_workers: int = Field(4, ge=1, le=64)  # across all models
+    heartbeat_interval_s: float = Field(1.0, gt=0)
+    heartbeat_timeout_s: float = Field(5.0, gt=0)
+    startup_timeout_s: float = Field(60.0, gt=0)
+    shutdown_grace_s: float = Field(10.0, ge=0)
+    drain_timeout_s: float = Field(30.0, ge=0)
+    log_dir: Path = Path("var/workers")
+    restart: RestartPolicyConfig = Field(default_factory=RestartPolicyConfig)
+
+
+class RegistryConfig(BaseModel):
+    db_path: Path = Path("var/registry.db")
+    auto_register: bool = True  # register configured models found under checkpoint_root at startup
+
+
+class ExecutionConfig(BaseModel):
+    mode: Literal["workers", "in_process"] = "workers"
 
 
 class GatewayConfig(BaseModel):
@@ -65,6 +94,9 @@ class ForgeConfig(BaseModel):
     gateway: GatewayConfig = Field(default_factory=GatewayConfig)
     auth: AuthConfig = Field(default_factory=AuthConfig)
     rate_limit: RateLimitConfig = Field(default_factory=RateLimitConfig)
+    workers: WorkersConfig = Field(default_factory=WorkersConfig)
+    registry: RegistryConfig = Field(default_factory=RegistryConfig)
+    execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     log_level: str = "INFO"
 
     @field_validator("models")
@@ -104,6 +136,18 @@ def load_config(path: Path | None = None, env: Mapping[str, str] | None = None) 
         cfg.auth.api_keys = [SecretStr(k) for k in _split(env["FORGE_API_KEYS"])]
     if "FORGE_ADMIN_API_KEYS" in env:
         cfg.auth.admin_api_keys = [SecretStr(k) for k in _split(env["FORGE_ADMIN_API_KEYS"])]
+    if "FORGE_EXECUTION_MODE" in env:
+        cfg.execution.mode = env["FORGE_EXECUTION_MODE"]  # type: ignore[assignment]
+    resolve_paths(cfg, home)
+    return cfg
+
+
+def resolve_paths(cfg: ForgeConfig, home: Path = REPO_ROOT) -> ForgeConfig:
+    """Make relative paths absolute against ``home`` (idempotent)."""
     if not cfg.checkpoint_root.is_absolute():
         cfg.checkpoint_root = (home / cfg.checkpoint_root).resolve()
+    if str(cfg.registry.db_path) != ":memory:" and not cfg.registry.db_path.is_absolute():
+        cfg.registry.db_path = (home / cfg.registry.db_path).resolve()
+    if not cfg.workers.log_dir.is_absolute():
+        cfg.workers.log_dir = (home / cfg.workers.log_dir).resolve()
     return cfg
