@@ -1,0 +1,93 @@
+# FORGE — local-first LLM orchestration & inference management
+
+FORGE is an orchestration platform for serving locally trained language
+models: gateway, control plane, model registry, worker supervision, scheduling,
+admission control, streaming, failure recovery and observability. The language
+model is a deliberately small workload (~3.5M parameters) trained from scratch
+in this repository. The engineering focus is the infrastructure around it.
+
+Design, hardware report and risks: [`docs/00_hardware_and_plan.md`](docs/00_hardware_and_plan.md).
+Known limitations: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+## Status
+
+Only features that are implemented **and tested** are listed as done.
+
+| Milestone | State |
+|---|---|
+| 1. Model & inference baseline | done (see below) |
+| 2. Inference API (gateway, SSE) | done, in-process execution (see [`docs/api.md`](docs/api.md)) |
+| 3. Worker management | not started |
+| 4. Scheduler & routing | not started |
+| 5. Reliability | not started |
+| 6. Observability | not started |
+| 7. Benchmarking | not started |
+| 8. Release | not started |
+
+### Milestone 1 contents
+
+* `models/training/corpus.py`: seeded synthetic corpus generator (stories + chat transcripts).
+* `models/tokenizer/bpe.py`: byte-level BPE (train / encode / decode / streaming decoder).
+* `models/tokenizer/chat.py`: chat template shared by training and inference; client text cannot inject control tokens.
+* `models/architecture/transformer.py`: decoder-only Transformer with a KV cache.
+* `models/architecture/generation.py`: sampling (greedy / temperature / top-k / top-p / seed), stop tokens, cancellation hook.
+* `models/registry/artifact.py`: weights, tokenizer, config and metadata saved separately, with SHA-256 verification on load.
+* `models/training/train.py`: reproducible training from `configs/train/forge-tiny.yaml`.
+* `scripts/smoke_test.py`, `scripts/model_card.py`, `benchmarks/experiments/baseline_inference.py`.
+
+### Milestone 2 contents
+
+* `apps/gateway/`: FastAPI gateway. `/health`, `/ready`, `/metrics`, `/v1/models` and `/v1/chat/completions` (JSON and SSE).
+* API-key auth (keys from env only), per-key token-bucket rate limiting, server request IDs plus client correlation IDs, one error schema.
+* Per-request deadlines (`X-Forge-Timeout`), client-disconnect cancellation down to the backend, bounded waiting with `503` + `Retry-After`.
+* `backends/base.py`: backend interface; `backends/pytorch_backend/`: the first implementation.
+* `forge_core/execution/`: the `Executor` interface the gateway depends on, and the in-process `LocalExecutor`.
+* Structured JSON logs with request and correlation IDs; an initial set of Prometheus metrics that keeps queue wait separate from inference time.
+
+## Setup (Windows 11, PowerShell)
+
+Requires Python 3.11+. Keep the virtual environment **outside** OneDrive-synced folders.
+
+```powershell
+py -3.12 -m venv $env:USERPROFILE\.venvs\forge
+```
+
+```powershell
+& $env:USERPROFILE\.venvs\forge\Scripts\Activate.ps1
+```
+
+```powershell
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+```powershell
+pip install -e ".[dev]"
+```
+
+On Linux, the same commands work with `python3 -m venv` and `source .../bin/activate`.
+
+## Usage
+
+```powershell
+python -m models.training.train --config configs/train/forge-tiny.yaml
+```
+
+```powershell
+python scripts/smoke_test.py
+```
+
+```powershell
+python scripts/model_card.py
+```
+
+```powershell
+python benchmarks/experiments/baseline_inference.py --threads 1 2 6 --repeats 5
+```
+
+```powershell
+$env:FORGE_API_KEYS = "dev-key"; python -m apps.gateway
+```
+
+```powershell
+python -m pytest -q
+```

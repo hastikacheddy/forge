@@ -1,0 +1,111 @@
+# FORGE gateway API (Milestone 2)
+
+FORGE implements a **subset** of the OpenAI chat-completions interface. It
+does not claim full compatibility; unsupported features are rejected with
+`400 invalid_request` rather than silently ignored.
+
+## Authentication
+
+`Authorization: Bearer <key>`. Keys come only from environment variables:
+
+| Variable | Scope |
+|---|---|
+| `FORGE_API_KEYS` | client: `/v1/*` |
+| `FORGE_ADMIN_API_KEYS` | admin + client: `/admin/*` (Milestone 3) and `/v1/*` |
+
+`/health`, `/ready` and `/metrics` are unauthenticated (local probes and
+scraping). Auth can be disabled for local experiments with
+`FORGE_AUTH_ENABLED=false`; the gateway refuses to start with auth enabled
+and no keys.
+
+## Common headers
+
+| Header | Direction | Meaning |
+|---|---|---|
+| `X-Request-ID` | response | Server-generated unique id; also in every error body and log line. |
+| `X-Correlation-ID` | request → response | Client trace id (`[A-Za-z0-9._:-]{1,128}`); defaults to the request id. |
+| `X-Forge-Timeout` | request | Per-request deadline in seconds, capped by `gateway.max_request_timeout_s`. Default `gateway.request_timeout_s`. |
+| `Retry-After` | response | On `429` and `503 overloaded`. |
+
+## Error format
+
+```json
+{"error": {"type": "overloaded_error", "code": "overloaded", "message": "...", "request_id": "req_..."}}
+```
+
+| HTTP | code | When |
+|---|---|---|
+| 400 | `invalid_request` | Schema violation, unsupported parameter, bad header |
+| 400 | `context_length_exceeded` | prompt tokens + `max_tokens` > model context |
+| 401 | `missing_api_key` / `invalid_api_key` | |
+| 403 | `insufficient_permissions` | client key on an admin endpoint |
+| 404 | `model_not_found` / `not_found` | |
+| 429 | `rate_limited` | token bucket per API key |
+| 503 | `overloaded` | model's concurrency slots busy and its waiting list full |
+| 503 | `model_unavailable` | model failed to load / gateway stopping |
+| 504 | `deadline_exceeded` | deadline hit while queued or generating (non-streaming) |
+| 500 | `internal_error` / `inference_error` | |
+
+## Endpoints
+
+### `GET /health`
+Liveness. Always `200 {"status": "ok"}` while the process serves HTTP.
+
+### `GET /ready`
+`200` when every configured model is loaded, else `503`. Body lists model states.
+
+### `GET /metrics`
+Prometheus text format. Current series: `forge_requests_total{model,status}`,
+`forge_active_requests`, `forge_queue_wait_seconds`,
+`forge_time_to_first_token_seconds`, `forge_inter_token_latency_seconds`,
+`forge_inference_duration_seconds` (excludes queue wait),
+`forge_request_duration_seconds` (end to end), `forge_output_tokens_total`,
+`forge_request_timeouts_total`, `forge_request_rejections_total{reason}`.
+
+### `GET /v1/models`
+Loaded models, OpenAI list format plus `version`, `context_length`, `parameter_count`.
+
+### `POST /v1/chat/completions`
+
+Supported fields: `model`, `messages` (`role` ∈ system/user/assistant, string
+`content`), `max_tokens` / `max_completion_tokens`, `temperature` (0 = greedy),
+`top_p`, `top_k` (extension), `seed`, `stream`, `stream_options.include_usage`,
+`user` (ignored).
+
+Accepted only at their neutral values: `n=1`, `presence_penalty=0`,
+`frequency_penalty=0`, `logprobs=false`, `stop` (empty), `tools` (empty),
+`response_format={"type":"text"}`. Any other field is rejected.
+
+System messages are folded into the first user turn: the model was never
+trained with system prompts.
+
+**Streaming** (`stream: true`) uses Server-Sent Events:
+
+```
+data: {"id":"chatcmpl-…","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}],…}
+data: {… "delta":{"content":"The"} …}
+data: {… "delta":{"content":" sky"} …}
+data: {… "delta":{},"finish_reason":"stop"}
+data: {… "choices":[],"usage":{…}}        # only with stream_options.include_usage
+data: [DONE]
+```
+
+Response headers are sent only after the request has been admitted and its
+prompt validated, so admission errors keep their proper HTTP status even
+when streaming. An error after streaming has started arrives as a final
+`data: {"error": {…}}` event with no `[DONE]`. A partially streamed
+generation is never retried.
+
+**Cancellation:** if the client disconnects, generation stops at the next
+token and the model's concurrency slot is released once the generation
+thread has returned.
+
+Example:
+
+```powershell
+$env:FORGE_API_KEYS = "dev-key"; python -m apps.gateway
+```
+
+```powershell
+curl.exe -N http://127.0.0.1:8000/v1/chat/completions -H "Authorization: Bearer dev-key" -H "Content-Type: application/json" -d '{\"model\":\"forge-tiny\",\"stream\":true,\"messages\":[{\"role\":\"user\",\"content\":\"What color is the sky?\"}]}'
+```

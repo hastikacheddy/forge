@@ -1,0 +1,44 @@
+# Reproducible training configuration for the FORGE workload model.
+# Paths are relative to the repository root.
+model_id: forge-tiny
+version: "1.0.0"
+seed: 1234
+
+corpus:
+  out_dir: data/corpus
+  seed: 1234
+  docs: 40000
+  chat_fraction: 0.5
+
+tokenizer:
+  # Upper bound. On this synthetic corpus BPE saturates (every word becomes a
+  # single token) at ~916 entries; the actual size is recorded in metadata.
+  vocab_size: 1024
+
+model:
+  context_length: 256
+  d_model: 256
+  n_layers: 4
+  n_heads: 4
+  d_ff: 1024
+  dropout: 0.1
+  tie_embeddings: true
+
+training:
+  device: cpu            # "cuda" only if a working CUDA build is installed
+  threads: 6             # physical cores on the reference machine
+  batch_size: 32
+  max_steps: 1200        # ~2.5 s/step on the reference CPU => ~50 min; ~4 epochs of the corpus
+  learning_rate: 1.0e-3
+  min_learning_rate: 1.0e-4
+  warmup_steps: 100
+  weight_decay: 0.1
+  grad_clip: 1.0
+  val_fraction: 0.05
+  eval_interval: 100
+  eval_batches: 20
+  log_interval: 20
+
+output:
+  checkpoint_root: models/checkpoints
+  report_dir: docs/model

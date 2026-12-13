@@ -1,0 +1,30 @@
+# FORGE runtime configuration. Secrets (API keys) come from environment
+# variables only: FORGE_API_KEYS, FORGE_ADMIN_API_KEYS. See forge_core/config.py.
+checkpoint_root: models/checkpoints
+log_level: INFO
+
+models:
+  - id: forge-tiny
+    version: "1.0.0"
+    backend: pytorch
+    device: cpu
+    max_concurrency: 1     # generations at once for this model (Milestone 2: in-process)
+    torch_threads: 4
+
+gateway:
+  host: 127.0.0.1
+  port: 8000
+  request_timeout_s: 60
+  max_request_timeout_s: 300
+  max_waiting_per_model: 8
+  default_max_tokens: 64
+  max_messages: 64
+  max_message_chars: 8000
+
+auth:
+  enabled: true
+
+rate_limit:
+  enabled: true
+  requests_per_minute: 120
+  burst: 20

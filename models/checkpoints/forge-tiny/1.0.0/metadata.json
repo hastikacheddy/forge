@@ -1,0 +1,80 @@
+{
+  "artifact_format": 1,
+  "model_id": "forge-tiny",
+  "version": "1.0.0",
+  "architecture": "forge-gpt",
+  "parameter_count": 3459584,
+  "checkpoint_bytes": 13850899,
+  "context_length": 256,
+  "vocab_size": 916,
+  "checksums": {
+    "model.pt": "58dbadd9a0da367ebc7a08dc3b2a0c7ae28dda2a36b7af9bd27daba2fe2af104",
+    "tokenizer.json": "180c1edfb985c6652bc2868bbbd1919afc8c7e31d36055ad9638e66250aff104",
+    "config.json": "766f05c1a557356e875508f2d5e2a1547095fd0023d1c8f25e0751a9963402e5"
+  },
+  "created_at": "2026-12-13T19:59:33.677223+00:00",
+  "training": {
+    "config": {
+      "model_id": "forge-tiny",
+      "version": "1.0.0",
+      "seed": 1234,
+      "corpus": {
+        "out_dir": "data/corpus",
+        "seed": 1234,
+        "docs": 40000,
+        "chat_fraction": 0.5
+      },
+      "tokenizer": {
+        "vocab_size": 1024
+      },
+      "model": {
+        "context_length": 256,
+        "d_model": 256,
+        "n_layers": 4,
+        "n_heads": 4,
+        "d_ff": 1024,
+        "dropout": 0.1,
+        "tie_embeddings": true
+      },
+      "training": {
+        "device": "cpu",
+        "threads": 6,
+        "batch_size": 32,
+        "max_steps": 1200,
+        "learning_rate": 0.001,
+        "min_learning_rate": 0.0001,
+        "warmup_steps": 100,
+        "weight_decay": 0.1,
+        "grad_clip": 1.0,
+        "val_fraction": 0.05,
+        "eval_interval": 100,
+        "eval_batches": 20,
+        "log_interval": 20
+      },
+      "output": {
+        "checkpoint_root": "models/checkpoints",
+        "report_dir": "docs/model"
+      }
+    },
+    "corpus_manifest": {
+      "generator_version": "1.0.0",
+      "seed": 1234,
+      "n_docs": 40000,
+      "chat_fraction": 0.5,
+      "n_chars": 10612951,
+      "sha256": "33364a55caf747cd0b590f7f75c38b6d6665f4a2e31215771f1655a91da0d080"
+    },
+    "tokenizer_train_seconds": 1.83,
+    "train_tokens": 2359685,
+    "val_tokens": 124194,
+    "tokens_seen": 9830400,
+    "train_seconds": 2890.3,
+    "final_val_loss": 0.4239,
+    "final_val_perplexity": 1.528,
+    "device": "cpu",
+    "torch_version": "2.15.0+cpu",
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel"
+  }
+}

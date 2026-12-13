@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# local runtime state
+var/
+data/corpus/
+*.db
+*.db-wal
+*.db-shm
+
+# secrets
+.env
+*.key
+
+# benchmark raw output is committed per-run under benchmarks/results/<run>/ deliberately;
+# scratch runs go here:
+benchmarks/results/_scratch/
