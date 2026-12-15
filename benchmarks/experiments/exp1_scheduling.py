@@ -55,6 +55,6 @@ async def run(ctx: Context) -> dict[str, Any]:
                         return await open_loop(h, requests(seed),
                                                poisson_arrivals(seed, rates[scenario], p["duration_s"]), abort)
 
-                    cells.append(await ctx.phase(gw, http, p["duration_s"], load, scenario=scenario, policy=policy,
-                                                 trial=trial))
+                    cells.append(await ctx.phase(gw, http, p["duration_s"], load, repeatable=True,
+                                                 scenario=scenario, policy=policy, trial=trial))
     return {"offered_rps": rates, "cells": cells}

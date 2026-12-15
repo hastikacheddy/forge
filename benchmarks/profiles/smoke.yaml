@@ -5,6 +5,11 @@ common:
   memory_floor_mb: 100
   sample_interval_s: 0.2
   warmup_rounds: 1
+  max_other_cpu_percent: 100
+  max_attempts: 1
+  quiet_cpu_percent: 100
+  max_wait_s: 0
+  max_standstill_s: 60
   fake_options: {n_tokens: 1000, delay: 0.001, ctx: 4096}
 experiments:
   exp1: {scenarios: [one_slot, two_slots, saturated], workers: 2, threads: 1, load: 0.5, saturated_clients: 4,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import itertools
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,6 +15,7 @@ import psutil
 
 from benchmarks.harness.client import closed_loop, send
 from benchmarks.harness.http_client import LoadClient
+from benchmarks.harness.interference import CpuMeter
 from benchmarks.harness.recorder import Recorder
 from benchmarks.harness.server import MODEL, Gateway, wait_for
 from benchmarks.harness.stats import describe, generator_limited, summarise
@@ -24,6 +26,10 @@ Load = Callable[[LoadClient, asyncio.Event], Awaitable[list[dict[str, Any]]]]
 
 class WrongWorkload(RuntimeError):
     """Requests did not do the work the experiment describes, so its results would be misleading."""
+
+
+class Suspended(RuntimeError):
+    """The computer slept, or stood still for seconds, during a measurement."""
 
 
 class LowMemory(RuntimeError):
@@ -75,13 +81,65 @@ class Context:
 
     # ------------------------------------------------------------------ measurement
     async def phase(self, gw: Gateway, http: LoadClient, duration_s: float, load: Load,
-                    **labels: Any) -> dict[str, Any]:
-        """Run one load phase, record everything raw and return its summary."""
+                    repeatable: bool = False, **labels: Any) -> dict[str, Any]:
+        """Run one load phase, record everything raw and return its summary.
+
+        A ``repeatable`` phase is repeated if other programs used too much CPU. The discarded attempt
+        stays in the raw data, marked ``discarded``, and is listed in the metadata."""
+        limit, attempts = self.common["max_other_cpu_percent"], self.common["max_attempts"]
+        for attempt in itertools.count(1):
+            await self.wait_until_quiet()
+            out, records, samples = await self._measure(gw, http, duration_s, load, labels)
+            disturbed = out["other_cpu_percent"] > limit
+            again = disturbed and repeatable and attempt < attempts
+            extra = {"discarded": True, "attempt": attempt} if again else {}
+            self.rec.write("requests", records, **labels, **extra)
+            self.rec.write("samples", samples, **labels, **extra)
+            if not again:
+                break
+            print(f"    {_label(labels)}: repeating, other programs used {out['other_cpu_percent']:.0f}% CPU", flush=True)
+            self.rec.meta.setdefault("repeated", []).append(
+                {**labels, "attempt": attempt, "other_cpu_percent": round(out["other_cpu_percent"], 1),
+                 "p50_ms": None if out["latency_s"]["p50"] is None else round(out["latency_s"]["p50"] * 1e3, 1)})
+        out["disturbed"] = disturbed
+        if disturbed:
+            self._warn(f"{_label(labels)}: other programs used {out['other_cpu_percent']:.0f}% CPU")
+        if out["generator_limited"]:
+            self._warn(f"{_label(labels)}: the load generator added {_ms(out['outside_server_s']['p95'])} at p95; "
+                       "do not trust these latencies")
+        print(f"    {_label(labels)}: {out['throughput_rps']:.1f} req/s, p50 {_ms(out['latency_s']['p50'])}, "
+              f"p99 {_ms(out['latency_s']['p99'])}, {out['outcomes']}", flush=True)
+        return out
+
+    async def wait_until_quiet(self) -> None:
+        """Wait until other programs use at most ``quiet_cpu_percent``, or ``max_wait_s`` is over."""
+        quiet, t0, told = self.common["quiet_cpu_percent"], time.perf_counter(), False
+        while quiet < 100:
+            meter = CpuMeter.start()
+            await asyncio.sleep(2.0)
+            other, waited = meter.other_percent(), time.perf_counter() - t0
+            if other <= quiet:
+                break
+            if waited > self.common["max_wait_s"]:
+                self._warn(f"started although other programs used {other:.0f}% CPU, after waiting {waited:.0f} s")
+                break
+            if not told:
+                print(f"    waiting: other programs use {other:.0f}% CPU", flush=True)
+                told = True
+            await asyncio.sleep(5.0)
+
+    def _warn(self, text: str) -> None:
+        self.rec.note(text)
+        print(f"    WARNING: {text}", flush=True)
+
+    async def _measure(self, gw: Gateway, http: LoadClient, duration_s: float, load: Load, labels: dict[str, Any],
+                       ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
         self.check_memory()
         await gw.idle()
         abort = asyncio.Event()
         samples: list[dict[str, Any]] = []
         busy0 = await gw.busy_slot_seconds()
+        cpu = CpuMeter.start()
         t0 = time.perf_counter()
         sampler = asyncio.create_task(self._sample(gw, t0, samples, abort))
         try:
@@ -91,32 +149,28 @@ class Context:
             with contextlib.suppress(asyncio.CancelledError):
                 await sampler
         elapsed = time.perf_counter() - t0
+        other = cpu.other_percent()
         await gw.idle()
         busy1 = await gw.busy_slot_seconds()
         slots = {w["worker_id"]: w["max_concurrency"] for w in await gw.workers()}
         server = gw.finished_requests()
         for r in records:
             r["server"] = server.get(r["request_id"])
-        self.rec.write("requests", records, **labels)
-        self.rec.write("samples", samples, **labels)
+        times = [0.0, *(s["t"] for s in samples), elapsed]
+        if max(b - a for a, b in zip(times, times[1:])) > self.common["max_standstill_s"]:
+            raise Suspended(f"the computer slept or stood still during {_label(labels)}")
         if abort.is_set():
             raise LowMemory(f"stopped during {labels}: free memory fell below {self.common['memory_floor_mb']} MB")
         self.check_output_lengths(gw, records)
         # Until the last request ended, so open- and closed-loop phases are comparable.
         util = {w: (busy1.get(w, 0.0) - busy0.get(w, 0.0)) / (elapsed * n) for w, n in slots.items()}
         out = {**labels, "duration_s": duration_s, "elapsed_s": elapsed, **summarise(records, duration_s),
-               "worker_utilisation": util,
+               "other_cpu_percent": other, "worker_utilisation": util,
                "utilisation": sum(util.values()) / len(util) if util else None,
                **{k: describe(s[k] for s in samples) for k in
                   ("waiting", "workers_rss_mb", "gateway_rss_mb", "available_mb", "cpu_percent", "client_cpu_percent")}}
         out["generator_limited"] = generator_limited(out)
-        if out["generator_limited"]:
-            self.rec.note(f"{_label(labels)}: the load generator added {_ms(out['outside_server_s']['p95'])} at p95; "
-                          "do not trust these latencies")
-            print("    WARNING: " + self.rec.meta["notes"][-1], flush=True)
-        print(f"    {_label(labels)}: {out['throughput_rps']:.1f} req/s, p50 {_ms(out['latency_s']['p50'])}, "
-              f"p99 {_ms(out['latency_s']['p99'])}, {out['outcomes']}", flush=True)
-        return out
+        return out, records, samples
 
     @staticmethod
     def check_output_lengths(gw: Gateway, records: list[dict[str, Any]]) -> None:
@@ -153,7 +207,7 @@ class Context:
         """Requests per second with every slot kept busy; open-loop rates are set relative to it."""
         async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
             return await closed_loop(h, requests(self.seed + 999), clients, duration_s, abort)
-        return (await self.phase(gw, http, duration_s, load, phase="calibration"))["throughput_rps"]
+        return (await self.phase(gw, http, duration_s, load, repeatable=True, phase="calibration"))["throughput_rps"]
 
 
 def _ms(s: float | None) -> str:

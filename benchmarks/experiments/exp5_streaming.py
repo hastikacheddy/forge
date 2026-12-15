@@ -36,8 +36,8 @@ async def run(ctx: Context) -> dict[str, Any]:
                     async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                         return await closed_loop(h, requests(ctx.seed + trial, ((p["tokens"], 1.0),), prompts), n,
                                                  p["duration_s"], abort)
-                    g = await ctx.phase(gw, http, p["duration_s"], load, part="grid", prompt=length, clients=n,
-                                        trial=trial)
+                    g = await ctx.phase(gw, http, p["duration_s"], load, repeatable=True, part="grid",
+                                        prompt=length, clients=n, trial=trial)
                     rs = [r for r in ctx.rec.kept["requests"][-g["requests"]:] if r["outcome"] == "success"]
                     g["gap_ms"] = describe(x for r in rs for x in r["gaps_ms"])
                     g["prompt_tokens"] = describe(r["prompt_tokens"] for r in rs)

@@ -70,7 +70,8 @@ async def overload(ctx: Context) -> dict[str, Any]:
                     async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                         return await open_loop(h, requests(seed), poisson_arrivals(seed, cap * x, p["duration_s"]),
                                                abort)
-                    c = await ctx.phase(gw, http, p["duration_s"], load, part="overload", arm=arm, load_factor=x, trial=trial)
+                    c = await ctx.phase(gw, http, p["duration_s"], load, repeatable=True, part="overload",
+                                        arm=arm, load_factor=x, trial=trial)
                     rs = ctx.rec.kept["requests"][-c["requests"]:]
                     c["within_target"] = sum(r["outcome"] == "success" and r["total_s"] <= p["target_s"] for r in rs)
                     c["within_target_rps"] = c["within_target"] / p["duration_s"]

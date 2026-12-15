@@ -31,6 +31,6 @@ async def run(ctx: Context) -> dict[str, Any]:
                 for n in p["clients"]:
                     async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                         return await closed_loop(h, requests(ctx.seed + trial), n, p["duration_s"], abort)
-                    cells.append(await ctx.phase(gw, http, p["duration_s"], load, deployment=name, workers=workers,
-                                                 threads=threads, clients=n, trial=trial))
+                    cells.append(await ctx.phase(gw, http, p["duration_s"], load, repeatable=True,
+                                                 deployment=name, workers=workers, threads=threads, clients=n, trial=trial))
     return {"queue_limit": 16, "cells": cells}

@@ -163,9 +163,9 @@ def exp1(s: Cell, run: Path, out: Path) -> list[str]:
                          spread(trials(cs, "latency_s.p99"), 1e3), spread(trials(cs, "queue_wait_s.mean"), 1e3),
                          spread(trials(cs, "inference_s.p50"), 1e3), spread(trials(cs, "throughput_rps")),
                          spread(trials(cs, "success_rate"), 100), each,
-                         spread(trials(cs, "cpu_percent.mean"))])
+                         spread(trials(cs, "other_cpu_percent"))])
         md += table(["Policy", "p50 ms", "p95 ms", "p99 ms", "Mean queue wait ms", "Inference p50 ms", "Requests/s",
-                     "Success %", "Utilisation per worker", "Host CPU %"], rows)
+                     "Success %", "Utilisation per worker", "Other programs' CPU %"], rows)
     return md
 
 
@@ -384,12 +384,15 @@ def build(results: Path = RESULTS, out: Path = OUT) -> Path:
     m = next(iter(metas.values()))["machine"]
     md += [f"Machine: {m['physical_cores']} cores / {m['logical_cores']} threads, {num(m['ram_total_mb'] / 1024)} GB RAM, "
            f"{m['platform']}, Python {m['python']}, PyTorch {m['packages']['torch']}.", ""]
-    md += table(["Experiment", "Run", "Commit", "Minutes", "Free RAM at start", "Mains power"], [
+    md += table(["Experiment", "Run", "Commit", "Minutes", "Free RAM at start", "Mains power", "Repeated trials"], [
         [NAMES[n].split(":")[0], f"`{runs[n].name}`", f"`{(x['git_commit'] or 'unknown')[:7]}`"
          + (" + local changes" if x["git_dirty"] else ""), num(x["duration_s"] / 60),
          f"{num(x['machine']['ram_available_mb_at_start'])} MB",
-         {True: "yes", False: "**no**", None: "unknown"}[x["machine"]["on_mains_power"]]]
+         {True: "yes", False: "**no**", None: "unknown"}[x["machine"]["on_mains_power"]], len(x.get("repeated", []))]
         for n, x in metas.items()])
+    limit = next(iter(metas.values()))["params"]["common"].get("max_other_cpu_percent")
+    md += [f"*Repeated trials*: if other programs used more than {limit}% of the CPU during a trial of Experiment 1, 2, 5 "
+           "or 6 (overload), it was repeated. The discarded attempts are listed in `metadata.json` and kept in the raw data.", ""]
     for n, section in SECTIONS.items():
         md += [f"## {NAMES[n]}", ""]
         if n not in runs:

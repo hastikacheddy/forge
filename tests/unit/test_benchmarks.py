@@ -2,17 +2,22 @@ import asyncio
 import gzip
 import itertools
 import json
+import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
+import psutil
 import pytest
 import yaml
 
 from apps.benchmark.__main__ import EXPERIMENTS, PROFILES
 from benchmarks import report
 from benchmarks.harness.client import closed_loop, open_loop, outcome_of, send
+from benchmarks.harness.context import Context
 from benchmarks.harness.http_client import LoadClient
+from benchmarks.harness.interference import CpuMeter
 from benchmarks.harness.recorder import Recorder, read_jsonl
 from benchmarks.harness.server import merge
 from benchmarks.harness.stats import across, describe, generator_limited, percentile, summarise
@@ -212,6 +217,57 @@ def test_generator_limited_flags_only_delay_outside_the_server() -> None:
     assert not generator_limited(summary(0.005, 0.02))  # 5 ms is noise
     assert not generator_limited(summary(0.1, 2.0))
     assert generator_limited(summary(3.7, 4.0))
+
+
+# ---------------------------------------------------------------- interference
+def test_cpu_used_by_other_programs_is_measured_and_our_own_is_not() -> None:
+    meter = CpuMeter.start()
+    end = time.perf_counter() + 1.0
+    while time.perf_counter() < end:  # our own work
+        pass
+    ours_only = meter.other_percent()
+    meter = CpuMeter.start()
+    code = "import time; t = time.perf_counter()\nwhile time.perf_counter() - t < 60: pass"
+    others = [subprocess.Popen([sys.executable, "-c", code]) for _ in range(2)]  # started later, so not "ours"
+    try:
+        time.sleep(2.0)
+        with_others = meter.other_percent()
+    finally:
+        for p in others:
+            for q in [*psutil.Process(p.pid).children(recursive=True), p]:
+                q.kill()
+    # Two busy cores; half of that is enough for a test on a machine that does other things too.
+    assert with_others > ours_only + 100 / (psutil.cpu_count() or 1)
+
+
+def _context(tmp_path: Path, others: list[float]) -> Context:
+    """A context whose measurements find the given CPU use by other programs, one after the other."""
+    common = {"max_other_cpu_percent": 8, "max_attempts": 3, "quiet_cpu_percent": 100, "max_wait_s": 0}
+    ctx = Context({}, common, 1, Recorder("demo", "smoke", {}, 1, tmp_path), tmp_path)
+    found = iter(others)
+
+    async def measure(*_: object) -> tuple[dict, list[dict], list[dict]]:
+        x = next(found)
+        return ({"other_cpu_percent": x, "latency_s": {"p50": 1.0, "p99": 1.0}, "throughput_rps": 1.0, "outcomes": {},
+                 "generator_limited": False}, [{"x": x}], [])
+    ctx._measure = measure  # type: ignore[method-assign]
+    return ctx
+
+
+@pytest.mark.parametrize("others,repeatable,used,discarded,disturbed", [
+    ([3, 50], True, 3, [], False),  # quiet at once
+    ([50, 9, 8], True, 8, [50, 9], False),  # repeated until quiet
+    ([50, 40, 30], True, 30, [50, 40], True),  # gave up, and says so
+    ([50, 3], False, 50, [], True),  # has side effects, cannot be repeated
+])
+async def test_disturbed_trials_are_repeated_openly(tmp_path: Path, others: list[float], repeatable: bool, used: float,
+                                                   discarded: list[float], disturbed: bool) -> None:
+    ctx = _context(tmp_path, others)
+    out = await ctx.phase(None, None, 1.0, None, repeatable=repeatable, trial=0)  # type: ignore[arg-type]
+    assert (out["other_cpu_percent"], out["disturbed"]) == (used, disturbed)
+    assert [r["x"] for r in ctx.rec.kept["requests"] if r.get("discarded")] == discarded
+    assert [r["other_cpu_percent"] for r in ctx.rec.meta.get("repeated", [])] == discarded
+    assert bool(ctx.rec.meta["notes"]) == disturbed
 
 
 # ---------------------------------------------------------------- recording and configuration

@@ -5,6 +5,11 @@ common:
   memory_floor_mb: 700      # stop the experiment if the host has less free memory than this
   sample_interval_s: 0.5
   warmup_rounds: 4
+  max_other_cpu_percent: 8  # repeat a trial if other programs used more of the CPU than this
+  max_attempts: 8
+  quiet_cpu_percent: 4      # wait before each trial until other programs use no more than this
+  max_wait_s: 21600
+  max_standstill_s: 10      # longer means the computer slept
   fake_options: {}
 experiments:
   exp1:

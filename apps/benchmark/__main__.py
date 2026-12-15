@@ -60,9 +60,16 @@ def main() -> None:
     if unknown:
         ap.error(f"unknown experiment(s): {', '.join(sorted(unknown))}")
     root = args.results or (RESULTS if args.profile == "full" else RESULTS / "_scratch")
+    failed = []
     for name in args.experiments or EXPERIMENTS:
         print(f"{name} ({args.profile})", flush=True)
-        print(f"  saved to {asyncio.run(run_experiment(name, args.profile, root)).name}", flush=True)
+        try:
+            print(f"  saved to {asyncio.run(run_experiment(name, args.profile, root)).name}", flush=True)
+        except Exception as e:  # the other experiments do not depend on this one
+            failed.append(name)
+            print(f"  FAILED: {type(e).__name__}: {e}", flush=True)
+    if failed:
+        raise SystemExit(f"failed: {', '.join(failed)}")
 
 
 if __name__ == "__main__":
