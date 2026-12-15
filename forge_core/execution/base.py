@@ -34,6 +34,7 @@ class Started:
     queue_wait_s: float
     exec_started_at: float | None = None  # time.perf_counter() when execution began, if known
     attempts: int = 1  # how many workers were tried (>1 after a retry)
+    worker_id: str | None = None
 
 
 @dataclass(frozen=True)

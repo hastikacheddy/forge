@@ -19,28 +19,34 @@ pytestmark = pytest.mark.slow
 def _completion_order(url: str, plan: list[tuple[str, int]], blocker_s_tokens: int = 40) -> list[str]:
     """Occupy the only worker, enqueue ``plan`` (label, priority) in order, return completion order."""
     order: list[str] = []
+    failures: list[str] = []  # reported by the main thread; an assert in a thread would be lost
     lock = threading.Lock()
+    client = httpx.Client(timeout=60)  # shared: creating one per call is slow enough to distort the timing
 
     def call(label: str, prio: int, n: int) -> None:
-        r = httpx.post(f"{url}/v1/chat/completions", json=chat_body(max_tokens=n), timeout=60,
-                       headers=ADMIN | {"X-Forge-Priority": str(prio)})
-        assert r.status_code == 200, r.text
+        try:
+            r = client.post(f"{url}/v1/chat/completions", json=chat_body(max_tokens=n), timeout=60,
+                           headers=ADMIN | {"X-Forge-Priority": str(prio)})
+            problem = None if r.status_code == 200 else f"{label}: {r.status_code} {r.text}"
+        except httpx.HTTPError as e:
+            problem = f"{label}: {e!r}"
         with lock:
-            order.append(label)
+            order.append(label) if problem is None else failures.append(problem)
 
     blocker = threading.Thread(target=call, args=("blocker", 5, blocker_s_tokens))
     blocker.start()
-    assert wait_until(lambda: httpx.get(f"{url}/admin/workers", headers=ADMIN).json()["workers"][0]
+    assert wait_until(lambda: client.get(f"{url}/admin/workers", headers=ADMIN).json()["workers"][0]
                       ["active_requests"] == 1, 5)
     threads = []
     for i, (label, prio) in enumerate(plan):
         t = threading.Thread(target=call, args=(label, prio, 2))
         t.start()
         threads.append(t)
-        assert wait_until(lambda: httpx.get(f"{url}/admin/queue", headers=ADMIN).json()["models"][0]
+        assert wait_until(lambda: client.get(f"{url}/admin/queue", headers=ADMIN).json()["models"][0]
                           ["waiting"] == i + 1, 5)
     for t in [blocker, *threads]:
         t.join(60)
+    assert not failures, (failures, client.get(f"{url}/admin/workers", headers=ADMIN).json())
     return order
 
 

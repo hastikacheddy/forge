@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: forge
+    type: file
+    allowUiUpdates: false
+    options:
+      path: ${FORGE_DASHBOARDS}   # absolute path of observability/dashboards

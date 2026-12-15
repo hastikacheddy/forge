@@ -1,0 +1,52 @@
+# Example alert rules. Thresholds are starting points, not tuned values.
+groups:
+  - name: forge
+    rules:
+      - alert: ForgeGatewayDown
+        expr: up{job="forge"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "The FORGE gateway is not answering scrapes"
+
+      - alert: ForgeModelNotServing
+        expr: forge_model_serving == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "No worker is serving {{ $labels.model }} {{ $labels.version }}"
+
+      - alert: ForgeCircuitOpen
+        expr: forge_circuit_state{state="open"} == 1
+        labels: {severity: critical}
+        annotations:
+          summary: "Circuit breaker open for {{ $labels.model }}"
+
+      - alert: ForgeWorkerRestarting
+        expr: increase(forge_worker_restarts_total[5m]) > 1
+        labels: {severity: warning}
+        annotations:
+          summary: "Worker {{ $labels.worker_id }} restarted repeatedly in 5 minutes"
+
+      - alert: ForgeHighFailureRate
+        expr: |
+          sum by (model) (rate(forge_requests_total{status="error"}[5m]))
+            / sum by (model) (rate(forge_requests_total[5m])) > 0.05
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 5% of requests to {{ $labels.model }} fail"
+
+      - alert: ForgeQueueNearLimit
+        expr: forge_queue_depth / (forge_queue_limit > 0) > 0.8
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Queue for {{ $labels.model }} is over 80% full"
+
+      - alert: ForgeHostMemoryLow
+        expr: forge_system_memory_available_bytes / forge_system_memory_total_bytes < 0.05
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Less than 5% of host memory is available; admission control may reject requests"

@@ -98,6 +98,21 @@ configured version is deployed again.
 - `reliability`: `retries_total`, `retry_successes_total`,
   `worker_timeouts_total`, `cancel_recycles_total`.
 
+## Live check (real `forge-tiny`, 2026-12-15)
+
+Default configuration (2 workers), rate limiting off, 3 clients sending
+requests continuously:
+
+- **Worker killed from outside:** it was serving again after 6.7 s. Up to then
+  77 of 78 requests succeeded. One got a 503 and was not retried, which is
+  the rule once tokens have been produced.
+- **Version switch:** `1.0.0` was replaced by `1.0.1` (the same weights saved
+  under a new version). The new workers were ready after 7.7 s, and all 134
+  requests during and after the switch succeeded.
+- No worker processes were left after shutdown.
+
+Stalled workers and the circuit breaker were tested with the fake backend only.
+
 ## Tests
 
 - `tests/unit/test_reliability.py`: breaker transitions with a fake clock, and

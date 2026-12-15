@@ -132,5 +132,24 @@ in_process mode the M2 semaphore still applies.
   not persisted: a restart deploys the version in `forge.yaml` again.
 * **Requests that outlast the drain are lost.** Old-version requests still
   running after `workers.drain_timeout_s` fail with `worker_failed`.
-* **Fault tests use the fake backend.** Crashes, hangs and replacement were
-  exercised with real worker processes but not with the PyTorch model.
+* **Some fault tests use the fake backend only.** A worker crash and a version
+  switch were also checked live with the PyTorch model; stalled workers and
+  the circuit breaker were not.
+
+## Milestone 6 — observability
+
+* **The dashboard and alerts have not been run.** Prometheus and Grafana are
+  not installed here. Tests check that the files parse and that every metric
+  they use is exported, but not the queries' results or the rendering.
+* **In-process mode has fewer metrics.** Queue, worker, memory and model-load
+  metrics come from the control plane, so they exist in workers mode only.
+* **Worker memory and CPU lag by up to one heartbeat** (1 s by default).
+* **Inter-token latency is measured at the gateway**, not in the worker, so it
+  includes the local socket and event-loop scheduling.
+* **Histograms have fixed buckets**, so percentiles are interpolated estimates.
+* **Logs are not rotated or collected.** Worker logs are appended to
+  `var/workers/`, and each request writes about ten lines at INFO level.
+* **No distributed tracing backend** (for example OpenTelemetry). Requests are
+  correlated by id in the logs.
+* `/metrics` **is unauthenticated.** Restrict access to it if the gateway is
+  bound to anything other than localhost.

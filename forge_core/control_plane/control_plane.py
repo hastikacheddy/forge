@@ -23,7 +23,7 @@ import itertools
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Callable
 
 from backends.base import BackendModelInfo
 from forge_core.config import ForgeConfig, ServedModel
@@ -43,6 +43,7 @@ from forge_core.resource_manager.monitor import ResourceMonitor
 from forge_core.router.router import ModelRouter
 from forge_core.scheduler.policies import POLICY_NAMES
 from forge_core.scheduler.scheduler import Scheduler
+from observability.logging.jsonlog import correlation_id_var
 from models.registry.registry import ModelInvalid, ModelNotRegistered, ModelRecord, ModelRegistry, RegistryError
 from workers.supervisor.state import SERVING, WorkerState
 from workers.supervisor.supervisor import Supervisor, WorkerHandle
@@ -115,7 +116,9 @@ class ControlPlane:
     def __init__(self, cfg: ForgeConfig, registry: ModelRegistry | None = None) -> None:
         self.cfg = cfg
         self.registry = registry or ModelRegistry(cfg.registry.db_path, cfg.checkpoint_root)
-        self.sup = Supervisor(cfg.workers, self._on_worker_change, log_level=cfg.log_level)
+        self.sup = Supervisor(cfg.workers, self._on_worker_change, log_level=cfg.log_level,
+                              on_loaded=self._on_worker_loaded)
+        self.on_model_loaded: Callable[[str, str, float], None] | None = None  # (model, version, load seconds)
         self.deployments: dict[str, Deployment] = {}
         self.monitor = ResourceMonitor(cfg.resources)
         self.admission = AdmissionController(cfg.admission)
@@ -202,6 +205,10 @@ class ControlPlane:
         return out
 
     # ------------------------------------------------------------------ notifications
+    def _on_worker_loaded(self, h: WorkerHandle) -> None:
+        if self.on_model_loaded is not None and h.load_s is not None:
+            self.on_model_loaded(h.model_id, h.version, h.load_s)
+
     def _on_worker_change(self, h: WorkerHandle) -> None:
         loop = asyncio.get_running_loop()
         # Deferred: this callback can fire inside Scheduler.dispatch (via worker.assign); never re-enter it.
@@ -536,7 +543,7 @@ class ControlPlane:
             raise ServiceUnavailable("gateway is shutting down")
         # 1. model selection
         route = self.router.route(req.model, req.params.max_tokens)
-        log.info("request routed", extra={"model": route.model_id, "version": route.version, "rule": route.rule,
+        log.info("request routed", extra={"stage": "routed", "model": route.model_id, "version": route.version, "rule": route.rule,
                                           "priority": req.priority})
         # 2. circuit breaker: fail fast while the model is failing repeatedly
         breaker = self.breaker(route.model_id)
@@ -544,7 +551,9 @@ class ControlPlane:
         recorded = False
         try:
             # 3. admission control
-            self.admission.check_request(self.monitor.snapshot(), self.in_flight())
+            in_flight = self.in_flight()
+            self.admission.check_request(self.monitor.snapshot(), in_flight)
+            log.info("request admitted", extra={"stage": "admitted", "model": route.model_id, "in_flight": in_flight})
             async with contextlib.aclosing(self._execute(req, route.model_id)) as events:
                 async for ev in events:
                     if isinstance(ev, Finished):
@@ -578,10 +587,13 @@ class ControlPlane:
             # attempt can never be mistaken for output of the retry.
             wire_id = req.request_id if attempt == 0 else f"{req.request_id}.{attempt}"
             q: asyncio.Queue = asyncio.Queue()
+            log.info("request queued", extra={"stage": "queued", "model": model_id, "attempt": attempt + 1,
+                                              "queue_depth": self.scheduler.queued(model_id)})
             worker: WorkerHandle = await self.scheduler.acquire(model_id, wire_id, req.priority, req.deadline, q)
             queue_wait = time.perf_counter() - t0
             exec_start = time.perf_counter()
-            log.info("request scheduled", extra={"model": model_id, "worker": worker.worker_id, "attempt": attempt + 1,
+            log.info("request scheduled", extra={"stage": "scheduled", "model": model_id,
+                                                 "worker_id": worker.worker_id, "attempt": attempt + 1,
                                                  "policy": self.scheduler.policy.name,
                                                  "queue_wait_s": round(queue_wait, 4)})
             terminal = False
@@ -589,6 +601,8 @@ class ControlPlane:
             try:
                 sent = worker.send({
                     "type": "generate", "req_id": wire_id,
+                    "trace": {"request_id": req.request_id, "correlation_id": correlation_id_var.get(),
+                              "attempt": attempt + 1},
                     "messages": [{"role": m.role, "content": m.content} for m in req.messages],
                     "params": {"max_tokens": req.params.max_tokens, "temperature": req.params.temperature,
                                "top_p": req.params.top_p, "top_k": req.params.top_k, "seed": req.params.seed},
@@ -616,14 +630,14 @@ class ControlPlane:
                     elif kind == "token":
                         if not yielded:
                             yielded = True
-                            yield Started(prompt_tokens, queue_wait, exec_start, attempt + 1)
+                            yield Started(prompt_tokens, queue_wait, exec_start, attempt + 1, worker.worker_id)
                         yield TokenText(msg["text"])
                     elif kind == "done":
                         terminal = True
                         exec_s = time.perf_counter() - exec_start
                         self.scheduler.record_service_time(model_id, exec_s)
                         log.info("request completed on worker", extra={
-                            "worker": worker.worker_id, "finish_reason": msg.get("finish_reason"),
+                            "stage": "completed", "worker_id": worker.worker_id, "finish_reason": msg.get("finish_reason"),
                             "completion_tokens": msg.get("completion_tokens"), "exec_s": round(exec_s, 4),
                             "attempt": attempt + 1})
                         if attempt:
@@ -631,7 +645,7 @@ class ControlPlane:
                         if not yielded:
                             yielded = True
                             yield Started(int(msg.get("prompt_tokens", prompt_tokens)), queue_wait, exec_start,
-                                          attempt + 1)
+                                          attempt + 1, worker.worker_id)
                         yield Finished(msg.get("finish_reason") or "stop", int(msg.get("prompt_tokens", 0)),
                                        int(msg.get("completion_tokens", 0)))
                         return
@@ -648,7 +662,8 @@ class ControlPlane:
                     attempt += 1
                     stats["retries_total"] += 1
                     log.warning("retrying request on another worker (nothing was sent to the client)",
-                                extra={"model": model_id, "worker": worker.worker_id, "error_code": e.code,
+                                extra={"stage": "retry", "model": model_id, "worker_id": worker.worker_id,
+                                       "error_code": e.code,
                                        "attempt": attempt + 1})
                     continue  # the finally below runs first (cancel + watchdog if needed)
                 raise

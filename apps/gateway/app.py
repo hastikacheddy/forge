@@ -45,7 +45,8 @@ from forge_core.errors import DeadlineExceeded, ForgeError, InvalidRequest, NotI
 from forge_core.execution.base import ExecEvent, ExecRequest, Executor, Finished, Started, TokenText
 from forge_core.execution.local import LocalExecutor
 from observability.logging.jsonlog import correlation_id_var, request_id_var
-from observability.metrics.gateway_metrics import GatewayMetrics
+from observability.metrics.control_plane_collector import ControlPlaneCollector
+from observability.metrics.gateway_metrics import UNKNOWN_MODEL, GatewayMetrics
 
 log = logging.getLogger("forge.gateway")
 
@@ -53,6 +54,7 @@ _ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _MODEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 TIMEOUT_HEADER = "x-forge-timeout"
 PRIORITY_HEADER = "x-forge-priority"
+CHAT_PATH = "/v1/chat/completions"
 
 
 # --------------------------------------------------------------------------- middleware
@@ -110,6 +112,11 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
     auth = Authenticator(cfg.auth)
     limiter = RateLimiter(cfg.rate_limit)
     metrics = GatewayMetrics()
+    for spec in cfg.models:
+        metrics.init_model(spec.id)
+    if isinstance(executor, ControlPlane):
+        metrics.registry.register(ControlPlaneCollector(executor))
+        executor.on_model_loaded = metrics.observe_model_load
     gw = cfg.gateway
 
     @asynccontextmanager
@@ -128,9 +135,25 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
     app.state.metrics = metrics
     app.state.limiter = limiter
 
+    def model_label(name: str) -> str:
+        """Map the client-supplied name to a known model id (bounded label cardinality)."""
+        base = name.partition("@")[0]
+        known = {m.id for m in cfg.models}
+        if isinstance(executor, ControlPlane):
+            base = executor.router.aliases.get(base, base)
+            known |= executor.deployments.keys()
+        return base if base in known else UNKNOWN_MODEL
+
+    def note_error(request: Request, code: str, status: int) -> None:
+        """Log an error response; count chat requests refused before a tracker existed."""
+        log.info("error response", extra={"code": code, "status": status, "path": request.url.path})
+        if request.url.path == CHAT_PATH and not getattr(request.state, "tracked", False) and code != "rate_limited":
+            metrics.rejections.labels(code).inc()
+
     # ----------------------------------------------------------------- error handlers
     @app.exception_handler(ForgeError)
     async def _forge_error(request: Request, e: ForgeError) -> JSONResponse:
+        note_error(request, e.code, e.status)
         headers = {}
         if e.retry_after_s is not None:
             headers["Retry-After"] = str(max(1, int(e.retry_after_s + 0.999)))
@@ -138,6 +161,7 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, e: RequestValidationError) -> JSONResponse:
+        note_error(request, "invalid_request", 400)
         parts = []
         for err in e.errors()[:5]:
             loc = ".".join(str(x) for x in err.get("loc", ()) if x != "body")
@@ -314,7 +338,11 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
             priority=priority_for(request, principal),
         )
         received = request.state.received_at
-        tracker = _RequestTracker(metrics, model, received)
+        tracker = _RequestTracker(metrics, model_label(model), received, model)
+        request.state.tracked = True
+        log.info("request received", extra={"stage": "received", "model": tracker.model, "stream": body.stream,
+                                            "messages": len(body.messages), "max_tokens": max_tokens,
+                                            "priority": req.priority})
         gen = executor.stream(req)
         try:
             first = await anext(gen)
@@ -324,7 +352,7 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
             raise ForgeError("executor produced no events")
         except BaseException as e:
             await gen.aclose()
-            tracker.finish(_status_for(e))
+            tracker.finish(_status_for(e), code=_code_for(e))
             raise
         assert isinstance(first, Started)
         tracker.started(first)
@@ -344,11 +372,23 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
 
 
 # --------------------------------------------------------------------------- helpers
+# 503s that mean "execution failed", as opposed to "refused before execution".
+_EXECUTION_FAILURES = frozenset({"worker_failed", "worker_timeout", "worker_unavailable", "worker_busy"})
+
+
+def _code_for(e: BaseException) -> str:
+    if isinstance(e, ForgeError):
+        return e.code
+    return "client_disconnected" if isinstance(e, asyncio.CancelledError) else "internal_error"
+
+
 def _status_for(e: BaseException) -> str:
     if isinstance(e, DeadlineExceeded):
         return "timeout"
     if isinstance(e, asyncio.CancelledError):
         return "cancelled"
+    if isinstance(e, ForgeError) and e.code in _EXECUTION_FAILURES:
+        return "error"
     if isinstance(e, ForgeError) and e.status in (429, 503):
         return "rejected"
     if isinstance(e, ForgeError) and e.status < 500:
@@ -357,10 +397,13 @@ def _status_for(e: BaseException) -> str:
 
 
 class _RequestTracker:
-    """Records per-request metrics exactly once."""
+    """Records per-request metrics and the final summary log line exactly once."""
 
-    def __init__(self, metrics: GatewayMetrics, model: str, received: float) -> None:
+    def __init__(self, metrics: GatewayMetrics, model: str, received: float, requested_model: str) -> None:
         self.m, self.model, self.received = metrics, model, received
+        self.requested_model = requested_model
+        self.start_event: Started | None = None
+        self.first_token: float | None = None
         self.exec_start: float | None = None
         self.last_token: float | None = None
         self.tokens = 0
@@ -368,19 +411,23 @@ class _RequestTracker:
         metrics.active_requests.labels(model).inc()
 
     def started(self, ev: Started) -> None:
+        self.start_event = ev
         self.exec_start = ev.exec_started_at if ev.exec_started_at is not None else time.perf_counter()
         self.m.queue_wait.labels(self.model).observe(ev.queue_wait_s)
 
     def token(self) -> None:
         now = time.perf_counter()
         if self.last_token is None:
+            self.first_token = now
             self.m.ttft.labels(self.model).observe(now - self.received)
+            log.info("first token", extra={"stage": "first_token", "model": self.model,
+                                           "ttft_s": round(now - self.received, 4)})
         else:
             self.m.inter_token.labels(self.model).observe(now - self.last_token)
         self.last_token = now
         self.tokens += 1
 
-    def finish(self, status: str, completion_tokens: int | None = None) -> None:
+    def finish(self, status: str, completion_tokens: int | None = None, code: str | None = None) -> None:
         if self.done:
             return
         self.done = True
@@ -390,14 +437,30 @@ class _RequestTracker:
         self.m.e2e_duration.labels(self.model).observe(now - self.received)
         if self.exec_start is not None:
             self.m.inference_duration.labels(self.model).observe(now - self.exec_start)
-        self.m.output_tokens.labels(self.model).inc(completion_tokens if completion_tokens is not None else self.tokens)
+        tokens = completion_tokens if completion_tokens is not None else self.tokens
+        self.m.output_tokens.labels(self.model).inc(tokens)
+        tps = None
+        if self.tokens > 1 and self.first_token is not None and self.last_token is not None \
+                and self.last_token > self.first_token:
+            tps = (self.tokens - 1) / (self.last_token - self.first_token)
+            self.m.tokens_per_second.labels(self.model).observe(tps)
         if status == "timeout":
             self.m.timeouts.labels(self.model).inc()
-        if status in ("rejected",):
-            self.m.rejections.labels("capacity").inc()
-        log.info("request finished", extra={"model": self.model, "status": status,
-                                             "duration_s": round(now - self.received, 4),
-                                             "completion_tokens": completion_tokens or self.tokens})
+        if status in ("rejected", "client_error"):
+            self.m.rejections.labels(code or "unknown").inc()
+        # One self-contained summary per request; queue time and inference time stay separate.
+        ev = self.start_event
+        summary = {
+            "stage": "finished", "model": self.model, "requested_model": self.requested_model[:128],
+            "status": status, "code": code, "duration_s": round(now - self.received, 4),
+            "queue_wait_s": round(ev.queue_wait_s, 4) if ev else None,
+            "inference_s": round(now - self.exec_start, 4) if self.exec_start is not None else None,
+            "ttft_s": round(self.first_token - self.received, 4) if self.first_token is not None else None,
+            "tokens_per_s": round(tps, 1) if tps is not None else None,
+            "prompt_tokens": ev.prompt_tokens if ev else None, "completion_tokens": tokens,
+            "worker_id": ev.worker_id if ev else None, "attempts": ev.attempts if ev else None,
+        }
+        log.info("request finished", extra={k: v for k, v in summary.items() if v is not None})
 
 
 def _chunk(cid: str, created: int, model: str, delta: dict, finish: str | None) -> str:
@@ -433,7 +496,7 @@ async def _sse(gen: AsyncIterator[ExecEvent], tracker: _RequestTracker, cid: str
                     status = "success" if ev.finish_reason != "cancelled" else "cancelled"
         tracker.finish(status, completion)
     except ForgeError as e:
-        tracker.finish(_status_for(e))
+        tracker.finish(_status_for(e), code=e.code)
         log.warning("stream failed", extra={"code": e.code})
         yield f"data: {json.dumps(error_body(e.code, e.type, e.message, rid))}\n\n"
     except BaseException:
@@ -476,7 +539,7 @@ async def _complete(request: Request, gen: AsyncIterator[ExecEvent], tracker: _R
     try:
         fin = work.result()
     except BaseException as e:
-        tracker.finish(_status_for(e))
+        tracker.finish(_status_for(e), code=_code_for(e))
         raise
     tracker.finish("success", fin.completion_tokens)
     resp = ChatCompletionResponse(

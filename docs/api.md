@@ -1,4 +1,4 @@
-# FORGE gateway API (Milestones 2–5)
+# FORGE gateway API (Milestones 2–6)
 
 FORGE implements a **subset** of the OpenAI chat-completions interface. It
 does not claim full compatibility; unsupported features are rejected with
@@ -64,12 +64,8 @@ Liveness. Always `200 {"status": "ok"}` while the process serves HTTP.
 model's start-up load was rejected (for example `insufficient_memory`), `errors` says why.
 
 ### `GET /metrics`
-Prometheus text format. Current series: `forge_requests_total{model,status}`,
-`forge_active_requests`, `forge_queue_wait_seconds`,
-`forge_time_to_first_token_seconds`, `forge_inter_token_latency_seconds`,
-`forge_inference_duration_seconds` (excludes queue wait),
-`forge_request_duration_seconds` (end to end), `forge_output_tokens_total`,
-`forge_request_timeouts_total`, `forge_request_rejections_total{reason}`.
+Prometheus text format: request outcomes, queue wait, inference time, time to first
+token, queues, workers, memory and reliability. Full list in [`observability.md`](observability.md).
 
 ### `GET /v1/models`
 Loaded models, OpenAI list format plus `version`, `context_length`, `parameter_count`.

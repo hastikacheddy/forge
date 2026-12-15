@@ -101,3 +101,11 @@ STOPPED.
 
 Single observations from one run, not benchmarks. Experiments 3 and 4
 (Milestone 7) will measure these with repetitions.
+
+## Slot release order
+
+A worker frees a request's slot *before* it sends the final `done` or `error`
+message, in one event-loop step. Until Milestone 6 the order was reversed, so
+on a busy host the control plane could dispatch the next request too early and
+have it refused with `503 worker_busy`. `tests/unit/test_worker_runtime.py`
+covers this.

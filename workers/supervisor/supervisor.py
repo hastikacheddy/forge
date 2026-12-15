@@ -88,6 +88,8 @@ class WorkerHandle:
     loaded_fut: asyncio.Future | None = None
     task: asyncio.Task | None = None
     reader_task: asyncio.Task | None = None
+    _busy_acc: float = 0.0  # slot-seconds spent on requests up to _busy_since
+    _busy_since: float = field(default_factory=time.perf_counter)
 
     def __post_init__(self) -> None:
         self.sm = StateMachine(on_transition=self._transitioned)
@@ -111,19 +113,30 @@ class WorkerHandle:
         return self.state == S.READY and len(self.active) < self.max_concurrency
 
     # ------------------------------------------------------------------ requests
+    def busy_slot_seconds(self) -> float:
+        """Integral of the number of occupied slots over time (basis for utilisation)."""
+        return self._busy_acc + len(self.active) * (time.perf_counter() - self._busy_since)
+
+    def _account_busy(self) -> None:  # call before every change of ``active``
+        self._busy_acc, self._busy_since = self.busy_slot_seconds(), time.perf_counter()
+
     def send(self, msg: dict[str, Any]) -> bool:
         return self.sender is not None and self.sender.send_nowait(msg)
 
     def assign(self, req_id: str, q: asyncio.Queue) -> None:
         if not self.has_capacity:
             raise RuntimeError(f"worker {self.worker_id} has no capacity")
+        self._account_busy()
         self.active[req_id] = q
         if len(self.active) >= self.max_concurrency:
             self.transition(S.BUSY, "at capacity")
 
     def release(self, req_id: str) -> None:
+        self._account_busy()
         if self.active.pop(req_id, None) is None:
             return
+        log.info("worker slot released", extra={"stage": "released", "request_id": req_id.partition(".")[0],
+                                                "worker_id": self.worker_id, "model": self.model_id})
         if self.state == S.BUSY and len(self.active) < self.max_concurrency:
             self.transition(S.READY, "capacity freed")
         else:
@@ -132,6 +145,7 @@ class WorkerHandle:
     def fail_all(self, reason: str) -> None:
         for q in self.active.values():
             q.put_nowait(("lost", {"message": reason}))
+        self._account_busy()
         self.active.clear()
 
     def snapshot(self) -> dict[str, Any]:
@@ -153,8 +167,10 @@ class WorkerHandle:
 
 class Supervisor:
     def __init__(self, cfg: WorkersConfig, on_change: Callable[[WorkerHandle], None], *,
-                 python: str = sys.executable, cwd: Path = REPO_ROOT, log_level: str = "INFO") -> None:
+                 python: str = sys.executable, cwd: Path = REPO_ROOT, log_level: str = "INFO",
+                 on_loaded: Callable[[WorkerHandle], None] | None = None) -> None:
         self.cfg = cfg
+        self._on_loaded = on_loaded
         self._on_change = on_change
         self.python, self.cwd, self.log_level = python, cwd, log_level
         self.handles: dict[str, WorkerHandle] = {}
@@ -368,6 +384,8 @@ class Supervisor:
             await self._kill(h)
             return "failed"
 
+        if self._on_loaded is not None:
+            self._on_loaded(h)
         h.ready_at = time.monotonic()
         h.transition(S.READY, f"model loaded in {h.load_s}s")
         reason = await self._monitor(h)

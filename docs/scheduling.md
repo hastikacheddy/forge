@@ -183,15 +183,19 @@ start-up was refused twice with `insufficient_memory`:
 
 `/ready` reported the reason.
 
-**Not verified live.** Priority ordering with the real model was not
-verified, because the host was too short of memory. It is covered by the
-integration tests, which use real worker processes and the fake backend.
+**Priority, verified later the same day** with about 4.7 GB free, the default
+configuration (2 workers) and `policy: priority`. In each of 3 trials, 10
+requests at priority 5 were queued first, then one at 0 and one at 9. The
+priority 9 request finished third every time, right after the two already
+running. The priority 0 request was last in two trials and second to last in
+one, where it (8 tokens) overtook a 120-token request on the other worker.
 
-**Unexplained client latency.** Client-side minimum latency was about 1.2 s,
-while the worker service time was about 0.13 s. The test client opened a new
-`httpx` client per request. This matches the client-versus-server TTFT gap
-noted in M2. The cause is not yet established; it is to be measured in
-Milestone 7.
+**Client latency.** In run 1 the minimum client-side latency was about 1.2 s,
+against a service time of about 0.13 s. That test opened a new `httpx` client
+per request. In the M6 live check, with one reused client, 16 requests
+finished in 0.94 s and an unqueued request got its first token after 11 ms.
+Client set-up is therefore the likely cause, not the gateway. Milestone 7
+benchmarks should reuse connections.
 
 ## Tests
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import logging
 import os
 import sys
@@ -171,7 +172,15 @@ class WorkerRuntime:
             self.send({"type": "error", "req_id": req_id, "code": "invalid_request", "message": f"bad generate: {e}"})
             return
 
+        # Ids for the log lines only. Pool threads do not inherit contextvars, so they are passed explicitly.
+        tr = msg.get("trace") or {}
+        ids = {"request_id": tr.get("request_id") or req_id, "attempt": tr.get("attempt", 1)}
+        if tr.get("correlation_id"):
+            ids["correlation_id"] = tr["correlation_id"]
+
         def run() -> None:
+            t0 = time.perf_counter()
+            log.info("generation started", extra={"stage": "generating", **ids})
             try:
                 prepared = backend.prepare_chat(messages, params.max_tokens)
                 self.send_threadsafe(loop, {"type": "started", "req_id": req_id,
@@ -180,20 +189,28 @@ class WorkerRuntime:
                 for tok in backend.generate(prepared, params, cancel, outcome):
                     if tok.text:
                         self.send_threadsafe(loop, {"type": "token", "req_id": req_id, "text": tok.text})
-                self.send_threadsafe(loop, {"type": "done", "req_id": req_id,
-                                            "finish_reason": outcome.finish_reason or "stop",
-                                            "prompt_tokens": prepared.prompt_tokens,
-                                            "completion_tokens": outcome.completion_tokens})
+                end = {"type": "done", "req_id": req_id, "finish_reason": outcome.finish_reason or "stop",
+                       "prompt_tokens": prepared.prompt_tokens, "completion_tokens": outcome.completion_tokens}
+                log.info("generation finished", extra={
+                    "stage": "generated", **ids, "finish_reason": outcome.finish_reason or "stop",
+                    "completion_tokens": outcome.completion_tokens, "generate_s": round(time.perf_counter() - t0, 4)})
             except BackendError as e:
-                self.send_threadsafe(loop, {"type": "error", "req_id": req_id, "code": e.code, "message": str(e)})
+                log.warning("generation rejected", extra={"stage": "generation_failed", **ids, "code": e.code})
+                end = {"type": "error", "req_id": req_id, "code": e.code, "message": str(e)}
             except Exception as e:
-                log.exception("generation failed")
-                self.send_threadsafe(loop, {"type": "error", "req_id": req_id, "code": "inference_error",
-                                            "message": f"{type(e).__name__}: {e}"})
-            finally:
-                loop.call_soon_threadsafe(self.active.pop, req_id, None)
+                log.exception("generation failed", extra={"stage": "generation_failed", **ids})
+                end = {"type": "error", "req_id": req_id, "code": "inference_error",
+                       "message": f"{type(e).__name__}: {e}"}
+            with contextlib.suppress(RuntimeError):  # loop closed
+                loop.call_soon_threadsafe(self._finish, req_id, end)
 
         self.pool.submit(run)
+
+    def _finish(self, req_id: str, end: dict[str, Any]) -> None:
+        """Free the slot, then announce the end, in one event-loop step. In the other order the
+        control plane can dispatch the next request before the slot is free, and have it refused."""
+        self.active.pop(req_id, None)
+        self.send(end)
 
     async def handle_unload(self) -> None:
         for ev in self.active.values():

@@ -1,0 +1,15 @@
+# Prometheus configuration for a FORGE gateway on the same machine.
+# Run from the repository root:
+#   prometheus --config.file=observability/prometheus/prometheus.yml --storage.tsdb.path=var/prometheus
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: forge
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:8000"]
