@@ -138,6 +138,30 @@ def test_deadline_while_queued(tmp_path: Path) -> None:
         blocker.join(30)
 
 
+@pytest.mark.parametrize("stream", [True, False])
+def test_client_that_hangs_up_while_queued_leaves_the_queue(tmp_path: Path, stream: bool) -> None:
+    # Found by benchmark experiment 4: the request used to stay queued until its turn came.
+    app = workers_app(tmp_path, options={"n_tokens": 60, "delay": 0.05, "ctx": 512})
+    with serve(app) as url, httpx.Client(timeout=60) as c:
+        wait_ready(url)
+
+        def queue() -> dict:
+            return c.get(f"{url}/admin/queue", headers=ADMIN).json()["models"][0]
+        blocker = threading.Thread(target=lambda: c.post(f"{url}/v1/chat/completions", headers=AUTH,
+                                                         json=chat_body(max_tokens=60)))  # about 3 s
+        blocker.start()
+        assert wait_until(lambda: queue()["active"] == 1, 5)
+        with httpx.Client(timeout=0.5) as impatient, pytest.raises(httpx.ReadTimeout):
+            impatient.post(f"{url}/v1/chat/completions", headers=AUTH, json=chat_body(stream=stream))
+        assert wait_until(lambda: queue()["waiting"] == 0, 1, 0.01)
+        assert queue()["active"] == 1  # it left while the slot was still taken, so it never ran
+        blocker.join(60)
+        text = c.get(f"{url}/metrics").text
+        assert 'forge_requests_total{model="fake",status="cancelled"} 1.0' in text
+        assert 'forge_active_requests{model="fake"} 0.0' in text
+        assert queue()["dispatched_total"] == 1
+
+
 def test_routing_alias_pin_and_precheck(tmp_path: Path) -> None:
     with serve(workers_app(tmp_path, aliases={"default": "fake"})) as url:
         wait_ready(url)

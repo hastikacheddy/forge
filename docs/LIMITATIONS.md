@@ -34,8 +34,8 @@
   no response bytes until it starts executing, so client read timeouts must
   cover queue time.
 * **Rate limiter is in-memory** and per gateway process, keyed by API-key hash.
-* **Non-streaming disconnect detection** polls every 100 ms; the status code
-  recorded for those requests (499) never reaches the client.
+* **The status recorded for a disconnected client** (499) is only visible in
+  logs; nobody is left to receive it.
 * **API subset only**: no `stop` strings, `n>1`, logprobs, tools or
   penalties; system prompts are folded into the first user turn.
 * **Edge case:** if a client disconnects between admission and the first

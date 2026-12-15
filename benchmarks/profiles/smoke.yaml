@@ -1,0 +1,19 @@
+# Checks that every experiment runs end to end, using the fake backend. Its numbers mean nothing.
+seed: 1
+common:
+  backend: fake
+  memory_floor_mb: 100
+  sample_interval_s: 0.2
+  warmup_rounds: 1
+  fake_options: {n_tokens: 1000, delay: 0.001, ctx: 4096}
+experiments:
+  exp1: {scenarios: [one_slot, two_slots, saturated], workers: 2, threads: 1, load: 0.5, saturated_clients: 4,
+         calibration_s: 1, duration_s: 1, trials: 1}
+  exp2: {deployments: [[1, 1], [2, 1]], clients: [1, 24], duration_s: 1, trials: 1}
+  exp3: {threads: 1, cycles: 2, settle_s: 0.2, swaps: 2, swap_period_s: 3, swap_lead_s: 0.3, swap_clients: 2}
+  exp4: {threads: 1, kills: 1, kill_period_s: 4, kill_clients: 3, hangs: 1, stall_timeout_s: 0.5, cancel_grace_s: 0.3,
+         crashes: 1, bad_loads: 1, bursts: 1, burst_size: 40, malformed_repeats: 1, cancellations: 2}
+  exp5: {threads: 1, tokens: 16, clients: [1, 2], duration_s: 1, trials: 1, repeats: 2, disconnects: 2}
+  exp6: {threads: 1, calibration_s: 1, load_factors: [0.5, 3.0], duration_s: 1, trials: 1, deadline_s: 5,
+         target_s: 1, max_in_flight: 6, floor_below_free_mb: 400, ballast_peak_mb: 800, ballast_keep_free_mb: 200,
+         memory_step_s: 2}

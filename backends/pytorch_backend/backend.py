@@ -28,7 +28,10 @@ from models.tokenizer.chat import ChatMessage, chat_stop_ids, encode_chat_prompt
 class PyTorchBackend(InferenceBackend):
     name = "pytorch"
 
-    def __init__(self, device: str = "cpu", torch_threads: int | None = None) -> None:
+    def __init__(self, device: str = "cpu", torch_threads: int | None = None,
+                 ignore_stop_tokens: bool = False) -> None:
+        # Benchmarks only: always generate max_tokens, so each request is a fixed amount of work.
+        self._ignore_stop = ignore_stop_tokens
         self._device = device
         self._threads = torch_threads
         self._art: LoadedArtifact | None = None
@@ -85,7 +88,8 @@ class PyTorchBackend(InferenceBackend):
         art = self._require()
         sp = SamplingParams(
             max_new_tokens=params.max_tokens, temperature=params.temperature, top_k=params.top_k,
-            top_p=params.top_p, seed=params.seed, stop_token_ids=chat_stop_ids(art.tokenizer),
+            top_p=params.top_p, seed=params.seed,
+            stop_token_ids=frozenset() if self._ignore_stop else chat_stop_ids(art.tokenizer),
         )
         res = GenerationResult()
         dec = art.tokenizer.stream_decoder(skip_special=True)

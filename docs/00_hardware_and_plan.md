@@ -131,7 +131,7 @@ Key decisions:
 | 4 | Scheduler & routing | Bounded queues, 4 policies, priority, deadlines, admission control, resource manager. |
 | 5 | Reliability | Cancellation propagation, timeouts, drain, circuit breakers, restart policy with backoff and max attempts, failure injection hooks. |
 | 6 | Observability | Full metric set, JSON logs, Grafana dashboard JSON + Prometheus config. |
-| 7 | Benchmarking | Async load harness (+ Locust file), experiments 1–6 saving raw data + config. |
+| 7 | Benchmarking | Async load harness (no Locust, see `docs/benchmarking.md`), experiments 1–6 saving raw data + config. |
 | 8 | Release | Full test pass, reports from real runs, limitations, README. |
 
 Each milestone ends with: tests run, prior features re-verified, docs updated,
@@ -142,7 +142,7 @@ limitations recorded in `docs/LIMITATIONS.md`.
 Runtime: `torch` (CPU wheel; CUDA 11.8 wheel only if verified), `fastapi`,
 `uvicorn`, `pydantic`, `httpx`, `prometheus_client`, `psutil`, `pyyaml`.
 Dev/benchmark: `pytest`, `pytest-asyncio`, `matplotlib` (loss/benchmark
-plots), `locust` (optional load profile). SQLite is in the standard library.
+plots), ~~`locust`~~ (not used in the end). SQLite is in the standard library.
 
 External binaries (optional, Milestone 6): Prometheus and Grafana Windows
 builds, or Docker if installed later.

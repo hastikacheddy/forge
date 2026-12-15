@@ -18,7 +18,7 @@ import re
 import time
 import uuid
 from contextlib import asynccontextmanager
-from typing import AsyncIterator, Awaitable, Callable
+from typing import Any, AsyncIterator, Awaitable, Callable
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -345,7 +345,12 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
                                             "priority": req.priority})
         gen = executor.stream(req)
         try:
-            first = await anext(gen)
+            # Covers the time in the queue and the wait for the first token.
+            first = await _unless_disconnected(request, anext(gen))
+        except _ClientDisconnected:
+            await gen.aclose()
+            tracker.finish("cancelled", code="client_disconnected")
+            return _gone(request)
         except StopAsyncIteration:
             await gen.aclose()
             tracker.finish("error")
@@ -504,6 +509,39 @@ async def _sse(gen: AsyncIterator[ExecEvent], tracker: _RequestTracker, cid: str
         raise
 
 
+class _ClientDisconnected(Exception):
+    """The client closed the connection before its response was ready."""
+
+
+async def _unless_disconnected(request: Request, aw: Awaitable[Any]) -> Any:
+    """Await ``aw``; if the client disconnects first, cancel it and raise ``_ClientDisconnected``."""
+
+    async def disconnected() -> None:
+        # The body has been read, so the only message left to arrive is the disconnect.
+        while (await request.receive())["type"] != "http.disconnect":
+            pass
+
+    work = asyncio.ensure_future(aw)
+    watcher = asyncio.ensure_future(disconnected())
+    try:
+        await asyncio.wait({work, watcher}, return_when=asyncio.FIRST_COMPLETED)
+        if work.done():
+            return work.result()
+        raise _ClientDisconnected
+    finally:
+        for t in (work, watcher):
+            if not t.done():
+                t.cancel()
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await t
+
+
+def _gone(request: Request) -> JSONResponse:
+    """Nobody receives this; the status only appears in logs."""
+    return JSONResponse(error_body("client_disconnected", "invalid_request_error", "client disconnected",
+                                   _rid(request)), 499)
+
+
 async def _complete(request: Request, gen: AsyncIterator[ExecEvent], tracker: _RequestTracker,
                     cid: str, created: int, model: str) -> JSONResponse:
     """Collect a non-streamed completion, abandoning it if the client disconnects."""
@@ -519,25 +557,11 @@ async def _complete(request: Request, gen: AsyncIterator[ExecEvent], tracker: _R
                     return ev
         raise ForgeError("generation ended without a result")
 
-    async def watch_disconnect() -> None:
-        while not await request.is_disconnected():
-            await asyncio.sleep(0.1)
-
-    work = asyncio.ensure_future(collect())
-    watcher = asyncio.ensure_future(watch_disconnect())
     try:
-        await asyncio.wait({work, watcher}, return_when=asyncio.FIRST_COMPLETED)
-    finally:
-        watcher.cancel()
-    if not work.done():
-        work.cancel()
-        with contextlib.suppress(asyncio.CancelledError, Exception):
-            await work
+        fin = await _unless_disconnected(request, collect())
+    except _ClientDisconnected:
         tracker.finish("cancelled")
-        return JSONResponse(error_body("client_disconnected", "invalid_request_error",
-                                       "client disconnected", _rid(request)), 499)
-    try:
-        fin = work.result()
+        return _gone(request)
     except BaseException as e:
         tracker.finish(_status_for(e), code=_code_for(e))
         raise

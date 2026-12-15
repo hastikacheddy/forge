@@ -1,0 +1,66 @@
+# The profile behind the published results.
+seed: 20261215
+common:
+  backend: pytorch
+  memory_floor_mb: 700      # stop the experiment if the host has less free memory than this
+  sample_interval_s: 0.5
+  warmup_rounds: 4
+  fake_options: {}
+experiments:
+  exp1:
+    scenarios: [one_slot, two_slots, saturated]
+    workers: 3              # policies choose between workers, so use more than two
+    threads: 1
+    load: 0.6               # share of measured capacity
+    saturated_clients: 12
+    calibration_s: 12
+    duration_s: 20
+    trials: 4
+  exp2:
+    deployments: [[1, 2], [2, 2], [4, 1], [1, 6]]   # [workers, torch threads per worker]
+    clients: [1, 2, 4, 8, 16, 32, 64]
+    duration_s: 10
+    trials: 3
+  exp3:
+    threads: 2
+    cycles: 10
+    settle_s: 2
+    swaps: 6
+    swap_period_s: 14
+    swap_lead_s: 5
+    swap_clients: 4
+  exp4:
+    threads: 2
+    kills: 8
+    kill_period_s: 12
+    kill_clients: 4
+    hangs: 5
+    stall_timeout_s: 2
+    cancel_grace_s: 1
+    crashes: 5
+    bad_loads: 5
+    bursts: 5
+    burst_size: 64
+    malformed_repeats: 20
+    cancellations: 20
+  exp5:
+    threads: 2
+    tokens: 64
+    clients: [1, 2, 4, 8]
+    duration_s: 10
+    trials: 3
+    repeats: 40
+    disconnects: 40
+  exp6:
+    threads: 2
+    calibration_s: 12
+    load_factors: [0.5, 1.0, 1.5, 2.0, 3.0]
+    duration_s: 15
+    trials: 3
+    deadline_s: 10
+    target_s: 2
+    max_in_flight: 12
+    floor_below_free_mb: 1600   # two workers use about 500 MB of this
+    ballast_peak_mb: 1800
+    ballast_keep_free_mb: 1500
+    memory_step_s: 8

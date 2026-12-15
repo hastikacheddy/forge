@@ -22,10 +22,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "matplotlib>=3.8"]
-bench = ["locust>=2.24", "matplotlib>=3.8"]
+bench = ["matplotlib>=3.8"]
 
 [tool.setuptools.packages.find]
-include = ["forge_core*", "models*", "workers*", "backends*", "observability*", "apps*"]
+include = ["forge_core*", "models*", "workers*", "backends*", "observability*", "apps*", "benchmarks*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
