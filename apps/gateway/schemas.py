@@ -84,6 +84,15 @@ class LoadModelRequest(BaseModel):
     timeout_s: float | None = Field(None, gt=0, le=600)
 
 
+class ReplaceModelRequest(BaseModel):
+    """Blue/green switch to another registered version; always waits for the outcome."""
+
+    model_config = ConfigDict(extra="forbid")
+    version: str = Field(..., pattern=_ID_PATTERN)
+    replicas: int | None = Field(None, ge=1, le=16)  # default: as many as the current deployment
+    timeout_s: float | None = Field(None, gt=0, le=600)
+
+
 class UnloadModelRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     wait: bool = False

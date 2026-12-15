@@ -103,6 +103,26 @@ class ResourcesConfig(BaseModel):
     gpu_interval_s: float = Field(5.0, gt=0)
 
 
+class CircuitBreakerConfig(BaseModel):
+    enabled: bool = True
+    failure_threshold: int = Field(5, ge=1)  # consecutive infrastructure failures that open the circuit
+    open_s: float = Field(10.0, gt=0)  # how long requests are rejected before a probe is allowed
+    half_open_max: int = Field(1, ge=1)  # concurrent probe requests while half-open
+
+
+class ReliabilityConfig(BaseModel):
+    # Re-dispatch a request to another worker only if nothing has been sent to the
+    # client yet (no token produced). 0 disables retries.
+    max_retries: int = Field(1, ge=0, le=3)
+    # A running request whose worker sends nothing (no token, no terminal message)
+    # for this long is treated as stuck: it is cancelled and the worker is checked.
+    stall_timeout_s: float = Field(30.0, gt=0)
+    # After a cancel, the worker must confirm the request ended within this time,
+    # otherwise the worker is recycled (killed and restarted) to free its slot.
+    cancel_grace_s: float = Field(5.0, gt=0)
+    circuit_breaker: CircuitBreakerConfig = Field(default_factory=CircuitBreakerConfig)
+
+
 class RoutingConfig(BaseModel):
     aliases: dict[str, str] = Field(default_factory=dict)  # e.g. {"default": "forge-tiny"}
 
@@ -143,6 +163,7 @@ class ForgeConfig(BaseModel):
     admission: AdmissionConfig = Field(default_factory=AdmissionConfig)
     resources: ResourcesConfig = Field(default_factory=ResourcesConfig)
     routing: RoutingConfig = Field(default_factory=RoutingConfig)
+    reliability: ReliabilityConfig = Field(default_factory=ReliabilityConfig)
     log_level: str = "INFO"
 
     @field_validator("models")

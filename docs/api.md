@@ -1,4 +1,4 @@
-# FORGE gateway API (Milestones 2–4)
+# FORGE gateway API (Milestones 2–5)
 
 FORGE implements a **subset** of the OpenAI chat-completions interface. It
 does not claim full compatibility; unsupported features are rejected with
@@ -47,6 +47,9 @@ and no keys.
 | 503 | `overloaded` | in_process: slots busy and waiting list full; workers: `admission.max_in_flight` reached |
 | 503 | `queue_full` | workers mode: the model's (or the global) scheduler queue is full |
 | 503 | `resource_exhausted` | workers mode: host memory/CPU above admission thresholds |
+| 503 | `worker_failed` / `worker_timeout` | worker died or stalled and the request could not be retried (see [`reliability.md`](reliability.md)) |
+| 503 | `circuit_open` | the model failed repeatedly; `Retry-After` says when to try again |
+| 503 | `model_replace_failed` | the new version did not start; the old one is still serving |
 | 503 | `model_unavailable` | model failed to load / gateway stopping |
 | 504 | `deadline_exceeded` | deadline hit while queued or generating (non-streaming) |
 | 500 | `internal_error` / `inference_error` | |
@@ -76,12 +79,13 @@ Loaded models, OpenAI list format plus `version`, `context_length`, `parameter_c
 | Endpoint | Body (all optional) | Result |
 |---|---|---|
 | `GET /admin/workers` | | Per worker: state, pid, incarnation, restarts, active and completed requests, heartbeat age, RSS, CPU, load time, last error and exit code, recent transitions |
-| `GET /admin/queue` | | Per model: active, capacity, policy, waiting (and by priority), oldest wait, dispatched / rejected / expired totals, mean queue wait, EMA service time |
+| `GET /admin/queue` | | Per model: active, capacity, policy, waiting (and by priority), oldest wait, dispatched / rejected / expired totals, mean queue wait, EMA service time, circuit state, retry and timeout counters |
 | `GET /admin/scheduler` | | Current policy, queue bounds, priority and resource-aware settings |
 | `PUT /admin/scheduler` | `{"policy"}` | Switch policy live: `fifo`, `least_loaded`, `resource_aware`, `priority`; unknown → `400` |
 | `GET /admin/resources` | | Host memory/CPU (and GPU via `nvidia-smi` if present), gateway RSS, per-worker RSS/CPU, totals, admission thresholds and rejections by reason |
 | `GET /admin/models` | | Registry records with runtime deployment state |
 | `POST /admin/models/{id}/load` | `{"version", "replicas", "wait", "timeout_s"}` | `200 loaded`/`already_loaded`, `202 loading`; `404 model_not_found`, `409 model_invalid` / `version_conflict` / `worker_limit` / `unload_in_progress` / `insufficient_memory`, `503 model_load_failed` (with `wait`) |
+| `POST /admin/models/{id}/replace` | `{"version"}` required; `replicas`, `timeout_s` optional | Zero-downtime version switch; waits for the outcome. `200 replaced`/`already_deployed`; `404 model_not_found`, `409 model_not_deployed` / `model_invalid` / `worker_limit` / `insufficient_memory` / `replacement_in_progress`, `503 model_replace_failed` |
 | `POST /admin/models/{id}/unload` | `{"wait", "drain"}` | `200 unloaded`/`not_loaded`, `202 unloading`/`already_unloading` |
 
 `{id}` must match `[a-z0-9][a-z0-9._-]{0,63}`. Models are only ever

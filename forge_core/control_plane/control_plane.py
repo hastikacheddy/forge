@@ -18,6 +18,8 @@ worker's terminal message frees the slot.
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import itertools
 import logging
 import time
 from dataclasses import dataclass, field
@@ -35,6 +37,7 @@ from forge_core.errors import (
     ServiceUnavailable,
 )
 from forge_core.execution.base import ExecEvent, ExecRequest, Finished, ModelStatus, Started, TokenText
+from forge_core.reliability.circuit_breaker import CircuitBreaker
 from forge_core.resource_manager.admission import AdmissionController
 from forge_core.resource_manager.monitor import ResourceMonitor
 from forge_core.router.router import ModelRouter
@@ -46,6 +49,13 @@ from workers.supervisor.supervisor import Supervisor, WorkerHandle
 
 log = logging.getLogger("forge.control_plane")
 S = WorkerState
+
+# Failures that say the serving infrastructure is unhealthy (count towards the circuit breaker).
+INFRA_FAILURES = frozenset({"worker_failed", "worker_unavailable", "worker_timeout", "worker_busy",
+                            "model_not_loaded", "inference_error", "backend_error"})
+# Failures worth re-dispatching to another worker, provided nothing reached the client yet.
+# "inference_error"/"backend_error" are excluded: a backend error is likely to repeat on any worker.
+RETRYABLE = frozenset({"worker_failed", "worker_unavailable", "worker_timeout", "worker_busy", "model_not_loaded"})
 
 
 @dataclass
@@ -116,13 +126,24 @@ class ControlPlane:
         self._stopping = False
         self._bg: set[asyncio.Task] = set()
         self.startup_errors: dict[str, str] = {}  # configured models whose initial load was rejected
+        self.breakers: dict[str, CircuitBreaker] = {}
+        self.rel_stats: dict[str, dict[str, int]] = {}
+        self.staging: dict[str, Deployment] = {}  # new versions being started by replace_model
+        self.replacements: dict[str, dict[str, Any]] = {}  # last replacement result per model
 
     def _workers_for(self, model_id: str) -> list[WorkerHandle]:
         dep = self.deployments.get(model_id)
         return dep.workers if dep is not None and not dep.unloading else []
 
+    def _dep_of(self, h: WorkerHandle) -> Deployment | None:
+        for d in itertools.chain(self.deployments.values(), self.staging.values()):
+            if any(w is h for w in d.workers):
+                return d
+        return None
+
     def in_flight(self) -> int:
-        running = sum(len(w.active) for d in self.deployments.values() for w in d.workers)
+        # All workers, including ones draining after a version swap.
+        running = sum(len(h.active) for h in self.sup.handles.values())
         return running + self.scheduler.queued()
 
     # ------------------------------------------------------------------ lifecycle
@@ -182,14 +203,14 @@ class ControlPlane:
 
     # ------------------------------------------------------------------ notifications
     def _on_worker_change(self, h: WorkerHandle) -> None:
-        dep = self.deployments.get(h.model_id)
+        loop = asyncio.get_running_loop()
+        # Deferred: this callback can fire inside Scheduler.dispatch (via worker.assign); never re-enter it.
+        loop.call_soon(self.scheduler.dispatch, h.model_id)
+        dep = self._dep_of(h)  # by membership: during a swap two deployments share the model id
         if dep is None:
             return
         if dep.ready_after_s is None and h.state in SERVING:
             dep.ready_after_s = round(time.monotonic() - dep.load_started, 3)
-        loop = asyncio.get_running_loop()
-        # Deferred: this callback can fire inside Scheduler.dispatch (via worker.assign); never re-enter it.
-        loop.call_soon(self.scheduler.dispatch, h.model_id)
         t = loop.create_task(self._notify(dep))
         self._bg.add(t)
         t.add_done_callback(self._bg.discard)
@@ -228,8 +249,9 @@ class ControlPlane:
                                retry_after_s=1.0)
             if dep is not None and dep.live():
                 if dep.version != rec.version:
-                    raise Conflict(f"{model_id!r} is deployed at version {dep.version}; unload it before "
-                                   f"loading {rec.version}", code="version_conflict")
+                    raise Conflict(f"{model_id!r} is deployed at version {dep.version}; use "
+                                   f"POST /admin/models/{model_id}/replace to switch to {rec.version} without "
+                                   f"downtime", code="version_conflict")
                 result = "already_loaded" if dep.serving() else "loading"
                 return {"result": result, **dep.describe()}
             try:
@@ -244,11 +266,7 @@ class ControlPlane:
             observed = [h.rss_mb for h in self.sup.handles.values() if h.rss_mb]
             est = self.admission.check_load(self.monitor.snapshot(), n, observed)
             log.info("model load admitted", extra={"model": model_id, "workers": n, "worker_estimate_mb": est})
-            options = ({"device": spec.device, **spec.backend_options} if spec.backend == "pytorch"
-                       else dict(spec.backend_options))
-            load_msg = {"model_id": rec.model_id, "version": rec.version, "path": str(self.registry.path_of(rec)),
-                        "backend": spec.backend, "backend_options": options, "torch_threads": spec.torch_threads,
-                        "max_concurrency": spec.max_concurrency}
+            load_msg = self._load_msg(rec, spec)
             dep = Deployment(model_id, rec.version, rec, spec)
             self.deployments[model_id] = dep
             self.startup_errors.pop(model_id, None)
@@ -299,6 +317,119 @@ class ControlPlane:
         log.info("model unloaded", extra={"model": dep.model_id, "version": dep.version,
                                           "duration_s": round(time.monotonic() - t0, 3)})
 
+    async def replace_model(self, model_id: str, version: str, replicas: int | None = None,
+                            timeout_s: float | None = None) -> dict[str, Any]:
+        """Blue/green version swap with no unavailability window.
+
+        1. Start the new version's workers *beside* the old ones (not routable yet).
+        2. Wait until every new worker is READY. On failure or timeout the new workers
+           are stopped and the old version keeps serving, untouched.
+        3. Atomically switch the model's deployment. Queued and new requests go to the
+           new version from this point; requests already running on old workers finish
+           there (drain), then the old workers are stopped.
+        """
+        if self._stopping:
+            raise ServiceUnavailable("control plane is shutting down")
+        async with self._admin_lock:
+            if model_id in self.staging:
+                raise Conflict(f"a replacement of {model_id!r} is already in progress",
+                               code="replacement_in_progress", retry_after_s=5.0)
+            old = self.deployments.get(model_id)
+            if old is None or old.unloading or not old.live():
+                raise Conflict(f"{model_id!r} is not deployed; use load instead", code="model_not_deployed")
+            rec = self._resolve(model_id, version)
+            if rec.version == old.version:
+                return {"result": "already_deployed", **old.describe()}
+            try:
+                self.registry.reverify(rec)
+            except ModelInvalid as e:
+                raise Conflict(str(e), code="model_invalid") from e
+            spec = self._spec_for(model_id)
+            n = replicas if replicas is not None else len(old.workers)
+            in_use = sum(1 for h in self.sup.handles.values() if h.state != S.STOPPED)
+            if in_use + n > self.cfg.workers.max_workers:
+                raise Conflict(f"replacement needs {n} more worker(s) running beside the current ones, which "
+                               f"would exceed workers.max_workers={self.cfg.workers.max_workers} ({in_use} in use)",
+                               code="worker_limit")
+            observed = [h.rss_mb for h in old.workers if h.rss_mb]
+            self.admission.check_load(self.monitor.snapshot(), n, observed)
+            load_msg = self._load_msg(rec, spec)
+            new = Deployment(model_id, rec.version, rec, spec)
+            self.staging[model_id] = new
+            for wid in self._free_worker_ids(model_id, n):
+                new.workers.append(self.sup.create(wid, model_id, rec.version, load_msg, spec.max_concurrency))
+            log.info("model replacement started", extra={"model": model_id, "from_version": old.version,
+                                                         "to_version": rec.version, "replicas": n})
+        t0 = time.monotonic()
+        timeout = timeout_s or self.cfg.workers.startup_timeout_s + 5
+        failure: str | None = None
+        cancelled = False
+        try:
+            async with new.cond:
+                await asyncio.wait_for(new.cond.wait_for(
+                    lambda: all(w.state in SERVING for w in new.workers) or not new.live()
+                    or any(w.state == S.STOPPED and w.task is not None and w.task.done() for w in new.workers)),
+                    timeout)
+            if not all(w.state in SERVING for w in new.workers):
+                errs = "; ".join(f"{w}: {e}" for w, e in new.describe()["errors"].items())
+                failure = f"new version failed to start: {errs or 'worker stopped'}"
+        except TimeoutError:
+            failure = f"new version was not ready within {timeout:.0f}s"
+        except asyncio.CancelledError:
+            failure, cancelled = "replacement was cancelled", True
+
+        async with self._admin_lock:
+            self.staging.pop(model_id, None)
+            if failure is None and (self.deployments.get(model_id) is not old or old.unloading):
+                failure = "the model was unloaded while the new version was starting"
+            if failure is not None:
+                rollback = asyncio.gather(*(self.sup.stop_worker(w, drain=False) for w in new.workers),
+                                          return_exceptions=True)
+            else:
+                # The switch: one assignment on the event loop, no await in between.
+                self.deployments[model_id] = new
+                old.unloading = True
+                old.unload_task = asyncio.get_running_loop().create_task(self._do_unload(old, drain=True))
+                self.breaker(model_id).reset()  # the new version starts with a clean record
+        if failure is not None:
+            await rollback
+            for w in new.workers:
+                self.sup.remove(w)
+            log.error("model replacement failed; previous version keeps serving",
+                      extra={"model": model_id, "from_version": old.version, "to_version": rec.version,
+                             "error": failure})
+            self.replacements[model_id] = {"result": "failed", "from_version": old.version,
+                                           "to_version": rec.version, "error": failure}
+            if cancelled:
+                raise asyncio.CancelledError()
+            raise ServiceUnavailable(f"replacement of {model_id!r} by version {rec.version} failed; version "
+                                     f"{old.version} is still serving: {failure}", code="model_replace_failed")
+        self.scheduler.dispatch(model_id)  # queued requests can start on the new workers right away
+        switch_s = round(time.monotonic() - t0, 3)
+        log.info("model replaced", extra={"model": model_id, "from_version": old.version, "to_version": new.version,
+                                          "switch_after_s": switch_s})
+        result = {"result": "replaced", "from_version": old.version, "to_version": new.version,
+                  "ready_after_s": switch_s, **new.describe()}
+        self.replacements[model_id] = {k: result[k] for k in ("result", "from_version", "to_version", "ready_after_s")}
+        return result
+
+    def _free_worker_ids(self, model_id: str, n: int) -> list[str]:
+        ids: list[str] = []
+        for i in itertools.count():
+            wid = f"{model_id}-{i}"
+            if wid not in self.sup.handles:
+                ids.append(wid)
+                if len(ids) == n:
+                    return ids
+        raise AssertionError("unreachable")
+
+    def _load_msg(self, rec: ModelRecord, spec: ServedModel) -> dict[str, Any]:
+        options = ({"device": spec.device, **spec.backend_options} if spec.backend == "pytorch"
+                   else dict(spec.backend_options))
+        return {"model_id": rec.model_id, "version": rec.version, "path": str(self.registry.path_of(rec)),
+                "backend": spec.backend, "backend_options": options, "torch_threads": spec.torch_threads,
+                "max_concurrency": spec.max_concurrency}
+
     # ------------------------------------------------------------------ inspection
     def workers_snapshot(self) -> list[dict[str, Any]]:
         return [h.snapshot() for h in self.sup.handles.values()]
@@ -312,6 +443,8 @@ class ControlPlane:
                 "active": sum(len(w.active) for w in dep.workers),
                 "capacity": sum(w.max_concurrency for w in serving),
                 **self.scheduler.snapshot(dep.model_id),
+                "circuit": self.breaker(dep.model_id).snapshot(),
+                "reliability": dict(self._rstats(dep.model_id)),
             })
         return out
 
@@ -354,9 +487,48 @@ class ControlPlane:
         out = []
         for rec in self.registry.list():
             dep = self.deployments.get(rec.model_id)
-            runtime = dep.describe() if dep is not None and dep.version == rec.version else {"state": "not_loaded"}
-            out.append({**rec.summary(), "runtime": runtime})
+            staged = self.staging.get(rec.model_id)
+            if dep is not None and dep.version == rec.version:
+                runtime = dep.describe()
+            elif staged is not None and staged.version == rec.version:
+                runtime = {**staged.describe(), "state": "staging"}
+            else:
+                runtime = {"state": "not_loaded"}
+            entry = {**rec.summary(), "runtime": runtime}
+            last = self.replacements.get(rec.model_id)
+            if last is not None and rec.version in (last["from_version"], last["to_version"]):
+                entry["last_replacement"] = last
+            out.append(entry)
         return out
+
+    # ------------------------------------------------------------------ reliability
+    def breaker(self, model_id: str) -> CircuitBreaker:
+        b = self.breakers.get(model_id)
+        if b is None:
+            b = self.breakers[model_id] = CircuitBreaker(model_id, self.cfg.reliability.circuit_breaker)
+        return b
+
+    def _rstats(self, model_id: str) -> dict[str, int]:
+        return self.rel_stats.setdefault(model_id, {"retries_total": 0, "retry_successes_total": 0,
+                                                    "worker_timeouts_total": 0, "cancel_recycles_total": 0})
+
+    def _watch_cancel(self, worker: WorkerHandle, wire_id: str, model_id: str) -> None:
+        """After a cancel, make sure the worker actually frees the slot; recycle it if not."""
+        t = asyncio.get_running_loop().create_task(self._cancel_watchdog(worker, wire_id, model_id))
+        self._bg.add(t)
+        t.add_done_callback(self._bg.discard)
+
+    async def _cancel_watchdog(self, worker: WorkerHandle, wire_id: str, model_id: str) -> None:
+        incarnation = worker.incarnation
+        end = time.monotonic() + self.cfg.reliability.cancel_grace_s
+        while time.monotonic() < end:
+            if wire_id not in worker.active or worker.incarnation != incarnation:
+                return
+            await asyncio.sleep(0.05)
+        if wire_id in worker.active and worker.incarnation == incarnation:
+            reason = f"request {wire_id} still running {self.cfg.reliability.cancel_grace_s}s after cancel"
+            if self.sup.recycle(worker, reason):
+                self._rstats(model_id)["cancel_recycles_total"] += 1
 
     # ------------------------------------------------------------------ execution
     async def stream(self, req: ExecRequest) -> AsyncIterator[ExecEvent]:
@@ -366,63 +538,121 @@ class ControlPlane:
         route = self.router.route(req.model, req.params.max_tokens)
         log.info("request routed", extra={"model": route.model_id, "version": route.version, "rule": route.rule,
                                           "priority": req.priority})
-        # 2. admission control
-        self.admission.check_request(self.monitor.snapshot(), self.in_flight())
-        # 3. queue + worker selection
+        # 2. circuit breaker: fail fast while the model is failing repeatedly
+        breaker = self.breaker(route.model_id)
+        probe = breaker.before_request()
+        recorded = False
+        try:
+            # 3. admission control
+            self.admission.check_request(self.monitor.snapshot(), self.in_flight())
+            async with contextlib.aclosing(self._execute(req, route.model_id)) as events:
+                async for ev in events:
+                    if isinstance(ev, Finished):
+                        # Record before yielding: consumers may stop reading at Finished, which
+                        # closes this generator at the yield and would skip any code after the loop.
+                        breaker.on_success(probe)
+                        recorded = True
+                    yield ev
+        except ForgeError as e:
+            if e.code in INFRA_FAILURES:
+                breaker.on_failure(probe, e.code)
+                recorded = True
+            raise
+        finally:
+            if not recorded:  # client error, deadline, cancellation, rejection: says nothing about health
+                breaker.on_neutral(probe)
+
+    async def _execute(self, req: ExecRequest, model_id: str) -> AsyncIterator[ExecEvent]:
+        """Schedule and run ``req``, retrying on another worker only while nothing has been
+        produced for the client. Once a token has been yielded the request is never retried:
+        a retry would restart the generation, not continue it."""
         loop = asyncio.get_running_loop()
+        rel = self.cfg.reliability
+        stats = self._rstats(model_id)
         # Durations use perf_counter: the loop clock (monotonic) ticks every ~15.6 ms on Windows.
         t0 = time.perf_counter()
-        q: asyncio.Queue = asyncio.Queue()
-        worker: WorkerHandle = await self.scheduler.acquire(route.model_id, req.request_id, req.priority,
-                                                            req.deadline, q)
-        queue_wait = time.perf_counter() - t0
-        log.info("request scheduled", extra={"model": route.model_id, "worker": worker.worker_id,
-                                             "policy": self.scheduler.policy.name,
-                                             "queue_wait_s": round(queue_wait, 4)})
-        exec_start = time.perf_counter()
-
-        # 4. execution
-        sent = worker.send({
-            "type": "generate", "req_id": req.request_id,
-            "messages": [{"role": m.role, "content": m.content} for m in req.messages],
-            "params": {"max_tokens": req.params.max_tokens, "temperature": req.params.temperature,
-                       "top_p": req.params.top_p, "top_k": req.params.top_k, "seed": req.params.seed},
-        })
-        if not sent:
-            worker.release(req.request_id)
-            raise ServiceUnavailable(f"worker {worker.worker_id} is not connected", code="worker_unavailable")
-
-        terminal = False
-        try:
-            while True:
-                remaining = req.deadline - loop.time()
-                if remaining <= 0:
-                    raise DeadlineExceeded("request deadline exceeded during generation")
-                try:
-                    kind, msg = await asyncio.wait_for(q.get(), timeout=remaining)
-                except TimeoutError:
-                    raise DeadlineExceeded("request deadline exceeded during generation") from None
-                if kind == "started":
-                    yield Started(prompt_tokens=int(msg["prompt_tokens"]), queue_wait_s=queue_wait)
-                elif kind == "token":
-                    yield TokenText(msg["text"])
-                elif kind == "done":
+        yielded = False
+        attempt = 0
+        while True:
+            # Each attempt has its own id on the wire, so a late message from an abandoned
+            # attempt can never be mistaken for output of the retry.
+            wire_id = req.request_id if attempt == 0 else f"{req.request_id}.{attempt}"
+            q: asyncio.Queue = asyncio.Queue()
+            worker: WorkerHandle = await self.scheduler.acquire(model_id, wire_id, req.priority, req.deadline, q)
+            queue_wait = time.perf_counter() - t0
+            exec_start = time.perf_counter()
+            log.info("request scheduled", extra={"model": model_id, "worker": worker.worker_id, "attempt": attempt + 1,
+                                                 "policy": self.scheduler.policy.name,
+                                                 "queue_wait_s": round(queue_wait, 4)})
+            terminal = False
+            prompt_tokens = 0
+            try:
+                sent = worker.send({
+                    "type": "generate", "req_id": wire_id,
+                    "messages": [{"role": m.role, "content": m.content} for m in req.messages],
+                    "params": {"max_tokens": req.params.max_tokens, "temperature": req.params.temperature,
+                               "top_p": req.params.top_p, "top_k": req.params.top_k, "seed": req.params.seed},
+                })
+                if not sent:
                     terminal = True
-                    exec_s = time.perf_counter() - exec_start
-                    self.scheduler.record_service_time(route.model_id, exec_s)
-                    log.info("request completed on worker", extra={
-                        "worker": worker.worker_id, "finish_reason": msg.get("finish_reason"),
-                        "completion_tokens": msg.get("completion_tokens"), "exec_s": round(exec_s, 4)})
-                    yield Finished(msg.get("finish_reason") or "stop", int(msg.get("prompt_tokens", 0)),
-                                   int(msg.get("completion_tokens", 0)))
-                    return
-                elif kind == "error":
-                    terminal = True
-                    raise _map_worker_error(msg.get("code", ""), msg.get("message", ""))
-                else:  # "lost": worker died; its slots were already cleared
-                    terminal = True
-                    raise ServiceUnavailable(f"worker {worker.worker_id} failed during the request: "
-                                             f"{msg.get('message')}", code="worker_failed")
-        finally:
-            if not terminal:
-                worker.send({"type": "cancel", "req_id": req.request_id})
+                    worker.release(wire_id)
+                    raise ServiceUnavailable(f"worker {worker.worker_id} is not connected", code="worker_unavailable")
+                while True:
+                    remaining = req.deadline - loop.time()
+                    if remaining <= 0:
+                        raise DeadlineExceeded("request deadline exceeded during generation")
+                    wait = min(remaining, rel.stall_timeout_s)
+                    try:
+                        kind, msg = await asyncio.wait_for(q.get(), timeout=wait)
+                    except TimeoutError:
+                        if wait < remaining:
+                            stats["worker_timeouts_total"] += 1
+                            raise ServiceUnavailable(
+                                f"worker {worker.worker_id} produced nothing for {rel.stall_timeout_s}s",
+                                code="worker_timeout") from None
+                        raise DeadlineExceeded("request deadline exceeded during generation") from None
+                    if kind == "started":
+                        prompt_tokens = int(msg["prompt_tokens"])
+                    elif kind == "token":
+                        if not yielded:
+                            yielded = True
+                            yield Started(prompt_tokens, queue_wait, exec_start, attempt + 1)
+                        yield TokenText(msg["text"])
+                    elif kind == "done":
+                        terminal = True
+                        exec_s = time.perf_counter() - exec_start
+                        self.scheduler.record_service_time(model_id, exec_s)
+                        log.info("request completed on worker", extra={
+                            "worker": worker.worker_id, "finish_reason": msg.get("finish_reason"),
+                            "completion_tokens": msg.get("completion_tokens"), "exec_s": round(exec_s, 4),
+                            "attempt": attempt + 1})
+                        if attempt:
+                            stats["retry_successes_total"] += 1
+                        if not yielded:
+                            yielded = True
+                            yield Started(int(msg.get("prompt_tokens", prompt_tokens)), queue_wait, exec_start,
+                                          attempt + 1)
+                        yield Finished(msg.get("finish_reason") or "stop", int(msg.get("prompt_tokens", 0)),
+                                       int(msg.get("completion_tokens", 0)))
+                        return
+                    elif kind == "error":
+                        terminal = True
+                        raise _map_worker_error(msg.get("code", ""), msg.get("message", ""))
+                    else:  # "lost": worker died; its slots were already cleared
+                        terminal = True
+                        raise ServiceUnavailable(f"worker {worker.worker_id} failed during the request: "
+                                                 f"{msg.get('message')}", code="worker_failed")
+            except ForgeError as e:
+                if (not yielded and e.code in RETRYABLE and attempt < rel.max_retries
+                        and req.deadline - loop.time() > 0):
+                    attempt += 1
+                    stats["retries_total"] += 1
+                    log.warning("retrying request on another worker (nothing was sent to the client)",
+                                extra={"model": model_id, "worker": worker.worker_id, "error_code": e.code,
+                                       "attempt": attempt + 1})
+                    continue  # the finally below runs first (cancel + watchdog if needed)
+                raise
+            finally:
+                if not terminal:
+                    worker.send({"type": "cancel", "req_id": wire_id})
+                    self._watch_cancel(worker, wire_id, model_id)

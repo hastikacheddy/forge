@@ -19,7 +19,7 @@ Only features that are implemented **and tested** are listed as done.
 | 2. Inference API (gateway, SSE) | done, in-process execution (see [`docs/api.md`](docs/api.md)) |
 | 3. Worker management | done (see [`docs/workers.md`](docs/workers.md)) |
 | 4. Scheduler & routing | done (see [`docs/scheduling.md`](docs/scheduling.md)) |
-| 5. Reliability | not started |
+| 5. Reliability | done (see [`docs/reliability.md`](docs/reliability.md)) |
 | 6. Observability | not started |
 | 7. Benchmarking | not started |
 | 8. Release | not started |
@@ -60,6 +60,13 @@ Only features that are implemented **and tested** are listed as done.
 * `X-Forge-Priority` request header (0–9); client keys are clamped to a configurable maximum.
 * `forge_core/router/`: routing with aliases and `model@version` pins, plus early rejection of requests that cannot run (not loaded, unavailable, `max_tokens` over the context length).
 * `forge_core/resource_manager/`: host monitor (psutil, plus `nvidia-smi` when present) and admission control for requests (`resource_exhausted`, `overloaded`) and model loads (`409 insufficient_memory`). `GET /admin/resources` exposes both.
+
+### Milestone 5 contents
+
+* Retry on another worker, only while no token has been produced; never after partial output.
+* Stall timeout for running requests, and recycling of workers that do not confirm a cancel.
+* `forge_core/reliability/`: per-model circuit breaker (`503 circuit_open` with `Retry-After`).
+* `POST /admin/models/{id}/replace`: switch to another registered version without downtime; rolls back if the new version does not start.
 
 ## Setup (Windows 11, PowerShell)
 

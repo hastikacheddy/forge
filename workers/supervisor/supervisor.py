@@ -81,6 +81,7 @@ class WorkerHandle:
     last_error: str | None = None
     last_exit_code: int | None = None
     drain_on_stop: bool = True
+    recycle_reason: str | None = None  # set by Supervisor.recycle; the monitor kills and restarts the worker
     stop_requested: asyncio.Event = field(default_factory=asyncio.Event)
     conn_lost: asyncio.Event = field(default_factory=asyncio.Event)
     hello_fut: asyncio.Future | None = None
@@ -249,6 +250,16 @@ class Supervisor:
         if h.task is not None:
             await asyncio.shield(h.task)
 
+    def recycle(self, h: WorkerHandle, reason: str) -> bool:
+        """Kill and restart a serving worker that is alive but misbehaving (e.g. it never
+        finished a cancelled request). Counts against its restart budget like a crash.
+        Returns False if the worker is not serving (nothing to do)."""
+        if h.state not in SERVING or h.stop_requested.is_set() or h.recycle_reason is not None:
+            return False
+        log.warning("recycling worker", extra={"worker_id": h.worker_id, "reason": reason})
+        h.recycle_reason = reason
+        return True
+
     def remove(self, h: WorkerHandle) -> None:
         if h.state == S.STOPPED and self.handles.get(h.worker_id) is h:
             del self.handles[h.worker_id]
@@ -374,6 +385,9 @@ class Supervisor:
         while True:
             if h.stop_requested.is_set():
                 return None
+            if h.recycle_reason is not None:
+                reason, h.recycle_reason = h.recycle_reason, None
+                return f"recycled: {reason}"
             code = h.proc.poll() if h.proc else None
             if code is not None:
                 h.last_exit_code = code

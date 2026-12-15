@@ -72,6 +72,16 @@ resources:
   gpu: auto                # "auto" queries nvidia-smi (reporting only; inference is CPU); "off" skips it
   gpu_interval_s: 5.0
 
+reliability:               # workers mode; see docs/reliability.md
+  max_retries: 1           # re-dispatch only while no token has been produced; 0 disables
+  stall_timeout_s: 30      # worker silent on a running request for this long -> 503 worker_timeout
+  cancel_grace_s: 5        # worker must confirm a cancel within this time or it is killed and restarted
+  circuit_breaker:
+    enabled: true
+    failure_threshold: 5   # consecutive worker/backend failures that open the circuit
+    open_s: 10             # reject with 503 circuit_open for this long, then allow a probe
+    half_open_max: 1
+
 routing:
   aliases: {}              # e.g. {default: forge-tiny}; clients may also pin "forge-tiny@1.0.0"
 

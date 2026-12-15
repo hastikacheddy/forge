@@ -19,6 +19,7 @@ from apps.gateway.app import create_app
 from forge_core.config import (
     AdmissionConfig,
     RegistryConfig,
+    ReliabilityConfig,
     RestartPolicyConfig,
     RoutingConfig,
     SchedulerConfig,
@@ -33,7 +34,8 @@ pytestmark = pytest.mark.slow
 
 def workers_app(tmp_path: Path, *, replicas: int = 1, options: dict | None = None, backend: str = "fake",
                 model_id: str = "fake", max_waiting: int = 8, max_restarts: int = 2, sched: dict | None = None,
-                admission: AdmissionConfig | None = None, aliases: dict | None = None, **wkw):
+                admission: AdmissionConfig | None = None, aliases: dict | None = None,
+                reliability: dict | None = None, **wkw):
     root = tmp_path / "ckpt"
     if not (root / model_id / "1.0.0").exists():
         make_tiny_artifact(root, model_id, "1.0.0")
@@ -52,6 +54,7 @@ def workers_app(tmp_path: Path, *, replicas: int = 1, options: dict | None = Non
     # (of requests *or* model loads) unless a test configures admission explicitly.
     cfg.admission = admission or AdmissionConfig(enabled=False)
     cfg.routing = RoutingConfig(aliases=aliases or {})
+    cfg.reliability = ReliabilityConfig(**(reliability or {}))
     resolve_paths(cfg, tmp_path)
     return create_app(cfg)
 
@@ -92,18 +95,20 @@ def test_workers_start_serve_and_log(tmp_path: Path) -> None:
 
 
 def test_requests_spread_across_replicas_within_limits(tmp_path: Path) -> None:
-    with serve(workers_app(tmp_path, replicas=2, options={"n_tokens": 5, "delay": 0.05})) as url:
+    # 1 s per request (20 x 0.05 s): long enough that 6 requests overlap even when
+    # starting each client takes the better part of a second on a loaded host.
+    with serve(workers_app(tmp_path, replicas=2, options={"n_tokens": 20, "delay": 0.05})) as url:
         wait_ready(url)
         codes: list[int] = []
 
         def call() -> None:
-            codes.append(httpx.post(f"{url}/v1/chat/completions", json=chat_body(), headers=AUTH,
+            codes.append(httpx.post(f"{url}/v1/chat/completions", json=chat_body(max_tokens=20), headers=AUTH,
                                     timeout=30).status_code)
 
         ts = [threading.Thread(target=call) for _ in range(6)]
         [t.start() for t in ts]
         saw_queue = wait_until(lambda: httpx.get(f"{url}/admin/queue", headers=ADMIN).json()["models"][0]
-                               ["waiting"] > 0, timeout=2, interval=0.01)
+                               ["waiting"] > 0, timeout=5, interval=0.01)
         [t.join() for t in ts]
         assert codes == [200] * 6
         assert saw_queue, "with 6 requests and 2 single-slot workers some must wait"

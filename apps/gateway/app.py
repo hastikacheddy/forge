@@ -32,6 +32,7 @@ from apps.gateway.schemas import (
     ChatMessageOut,
     Choice,
     LoadModelRequest,
+    ReplaceModelRequest,
     SchedulerUpdate,
     UnloadModelRequest,
     Usage,
@@ -272,6 +273,15 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
         log.info("admin load", extra={"model": model_id, "result": result["result"], "principal": p.key_id})
         return JSONResponse(result, 200 if result["result"] in ("loaded", "already_loaded") else 202)
 
+    @app.post("/admin/models/{model_id}/replace")
+    async def admin_replace(model_id: str, body: ReplaceModelRequest,
+                            p: Principal = Depends(require("admin"))) -> JSONResponse:
+        result = await control_plane().replace_model(check_model_id(model_id), body.version, body.replicas,
+                                                     timeout_s=body.timeout_s)
+        log.info("admin replace", extra={"model": model_id, "result": result["result"],
+                                         "to_version": body.version, "principal": p.key_id})
+        return JSONResponse(result, 200)
+
     @app.post("/admin/models/{model_id}/unload")
     async def admin_unload(model_id: str, body: UnloadModelRequest | None = None,
                            p: Principal = Depends(require("admin"))) -> JSONResponse:
@@ -358,7 +368,7 @@ class _RequestTracker:
         metrics.active_requests.labels(model).inc()
 
     def started(self, ev: Started) -> None:
-        self.exec_start = time.perf_counter()
+        self.exec_start = ev.exec_started_at if ev.exec_started_at is not None else time.perf_counter()
         self.m.queue_wait.labels(self.model).observe(ev.queue_wait_s)
 
     def token(self) -> None:

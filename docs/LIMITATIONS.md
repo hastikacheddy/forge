@@ -47,12 +47,12 @@
 * **Interim scheduling** (superseded in M4). Requests went to the least-loaded
   worker with a free slot; when none was free they waited in a bounded list
   woken in FIFO order.
-* **No hot model replacement.** Loading a different version of a deployed
+* **No hot model replacement** (resolved in M5: `/replace`). Loading a different version of a deployed
   model returns `409 version_conflict`; the old version must be unloaded
   first, so the model is briefly unavailable.
-* **No automatic retry** when a worker dies before producing tokens; the
+* **No automatic retry** (resolved in M5) when a worker dies before producing tokens; the
   request fails with `503 worker_failed` (retry-if-nothing-sent is Milestone 5).
-* **Stuck cancellation.** A slot is freed only when the worker confirms the
+* **Stuck cancellation** (resolved in M5). A slot is freed only when the worker confirms the
   request ended or the worker is declared dead. A worker that keeps sending
   heartbeats but never finishes a cancelled generation would hold its slot.
   The per-request worker execution timeout is Milestone 5.
@@ -111,3 +111,26 @@ in_process mode the M2 semaphore still applies.
   Before those fixes, one repeated run also hit a 30 s worker start-up
   timeout under heavy memory pressure. The tests still assume a host that
   can start a Python process within a few seconds.
+
+## Milestone 5 — reliability
+
+* **Non-streaming requests are not retried after the first token either**,
+  although the client has received nothing at that point. The rule is applied
+  in the control plane, which does not know how the result is delivered.
+* **A retry rejoins the queue** and can be rejected (`queue_full`) or run out
+  of time there. The client then sees that error, not the worker failure.
+* **Retries are not limited across requests.** If a worker dies with many
+  requests, each may retry once; the circuit breaker is the only overall limit.
+* **The stall timeout is one global value.** A backend that legitimately needs
+  longer than `stall_timeout_s` before its first token would be cut off.
+* **Recycling is per process.** With `max_concurrency > 1`, one stuck request
+  costs the other requests on that worker.
+* **The circuit breaker counts consecutive failures only**, not a failure
+  rate, so a model failing every other request never opens it. Its state is in
+  memory and per gateway process.
+* **Replacement needs room for both versions** (worker slots and RAM), and is
+  not persisted: a restart deploys the version in `forge.yaml` again.
+* **Requests that outlast the drain are lost.** Old-version requests still
+  running after `workers.drain_timeout_s` fail with `worker_failed`.
+* **Fault tests use the fake backend.** Crashes, hangs and replacement were
+  exercised with real worker processes but not with the PyTorch model.

@@ -26,8 +26,14 @@ class ExecRequest:
 
 @dataclass(frozen=True)
 class Started:
+    """First event of a successful stream. Executors may emit it late (the
+    worker-based executor waits for the first token, so that a request that
+    fails before anything was produced can still be retried invisibly)."""
+
     prompt_tokens: int
     queue_wait_s: float
+    exec_started_at: float | None = None  # time.perf_counter() when execution began, if known
+    attempts: int = 1  # how many workers were tried (>1 after a retry)
 
 
 @dataclass(frozen=True)
