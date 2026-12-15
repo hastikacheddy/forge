@@ -194,8 +194,9 @@ one, where it (8 tokens) overtook a 120-token request on the other worker.
 against a service time of about 0.13 s. That test opened a new `httpx` client
 per request. In the M6 live check, with one reused client, 16 requests
 finished in 0.94 s and an unqueued request got its first token after 11 ms.
-Client set-up is therefore the likely cause, not the gateway. Milestone 7
-benchmarks should reuse connections.
+Milestone 7 confirmed the cause: creating an `httpx` client per request adds
+about 0.3 s outside the gateway, reusing one about 5 ms
+([findings](benchmark_report.md)).
 
 ## Tests
 

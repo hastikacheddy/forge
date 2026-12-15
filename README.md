@@ -21,7 +21,7 @@ Only features that are implemented **and tested** are listed as done.
 | 4. Scheduler & routing | done (see [`docs/scheduling.md`](docs/scheduling.md)) |
 | 5. Reliability | done (see [`docs/reliability.md`](docs/reliability.md)) |
 | 6. Observability | done; dashboard and alerts checked in Prometheus and Grafana (see [`docs/observability.md`](docs/observability.md)) |
-| 7. Benchmarking | not started |
+| 7. Benchmarking | done (see [findings](docs/benchmark_report.md) and [how to run them](docs/benchmarking.md)) |
 | 8. Release | not started |
 
 ### Milestone 1 contents
@@ -74,6 +74,13 @@ Only features that are implemented **and tested** are listed as done.
 * Request tracing in JSON logs: each lifecycle stage has a line with the request id, in the gateway and in the worker. Prompts and outputs are never logged.
 * `observability/dashboards/`, `observability/prometheus/`, `observability/grafana/`: Grafana dashboard, scrape config, example alerts with rule tests, and provisioning.
 
+### Milestone 7 contents
+
+* `apps/benchmark/`: `python -m apps.benchmark run` runs six experiments against real gateway processes; `report` rebuilds every table and chart from the saved raw data.
+* `benchmarks/harness/`: load generator (closed and open loop), gateway launcher, recorder, statistics. It measures its own delay and warns if that could distort a result.
+* `benchmarks/experiments/`: scheduling, concurrency, model lifecycle, failure recovery, streaming, admission control.
+* `benchmarks/results/`: raw measurements, configuration and machine details of the published runs.
+
 ## Setup (Windows 11, PowerShell)
 
 Requires Python 3.11+. Keep the virtual environment **outside** OneDrive-synced folders.
@@ -112,6 +119,10 @@ python scripts/model_card.py
 
 ```powershell
 python benchmarks/experiments/baseline_inference.py --threads 1 2 6 --repeats 5
+```
+
+```powershell
+python -m apps.benchmark run
 ```
 
 ```powershell

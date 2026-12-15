@@ -1,6 +1,8 @@
 import asyncio
+import gzip
 import itertools
 import json
+import tempfile
 import time
 from pathlib import Path
 
@@ -8,6 +10,7 @@ import pytest
 import yaml
 
 from apps.benchmark.__main__ import EXPERIMENTS, PROFILES
+from benchmarks import report
 from benchmarks.harness.client import closed_loop, open_loop, outcome_of, send
 from benchmarks.harness.http_client import LoadClient
 from benchmarks.harness.recorder import Recorder, read_jsonl
@@ -214,6 +217,8 @@ def test_generator_limited_flags_only_delay_outside_the_server() -> None:
 # ---------------------------------------------------------------- recording and configuration
 def test_recorder_saves_raw_data_and_metadata_without_identifying_the_host(tmp_path: Path) -> None:
     rec = Recorder("demo", "smoke", {"x": 1}, 7, tmp_path)
+    # Really happened: a fault-injection option contained a temporary directory.
+    rec.meta["gateway_configs"]["a"] = {"dirs": [str(Path(tempfile.gettempdir()) / "x"), str(Path.home() / "y")]}
     rec.write("requests", [{"total_s": 0.12345678}], trial=2)
     rec.event("kill", at_s=1.0)
     rec.close({"value": 0.1})
@@ -231,6 +236,38 @@ def test_failed_runs_are_marked_incomplete(tmp_path: Path) -> None:
     rec.close(None, error="LowMemory: stopped")
     meta = json.loads((rec.dir / "metadata.json").read_text(encoding="utf-8"))
     assert meta["completed"] is False and not (rec.dir / "summary.json").exists()
+
+
+# ---------------------------------------------------------------- report
+@pytest.mark.parametrize("x,text", [(None, "n/a"), (0, "0"), (0.0, "0"), (1234, "1,234"), (1234.5, "1,230"), (9.9996, "10.0"),
+                                    (0.04567, "0.0457"), (2.0, "2"), (38.9, "38.9"), (float("nan"), "n/a")])
+def test_report_numbers(x: float | None, text: str) -> None:
+    assert report.num(x) == text
+
+
+def test_published_results_match_the_raw_data(tmp_path: Path) -> None:
+    pytest.importorskip("matplotlib")
+    new = report.build(out=tmp_path)
+    assert new.read_text(encoding="utf-8") == (report.OUT / "results.md").read_text(encoding="utf-8")
+    assert {p.name for p in tmp_path.glob("*.png")} == {p.name for p in report.OUT.glob("*.png")}
+
+
+def test_published_results_do_not_identify_the_host() -> None:
+    private = [s.lower() for s in (Path.home().name, __import__("platform").node()) if len(s) > 3]
+    for f in report.RESULTS.rglob("*"):
+        if f.is_file():
+            text = (gzip.decompress(f.read_bytes()) if f.suffix == ".gz" else f.read_bytes()).decode("utf-8").lower()
+            assert not any(s in text for s in private), f
+
+
+def test_incomplete_and_smoke_runs_are_not_published(tmp_path: Path) -> None:
+    for i, (profile, completed) in enumerate((("full", True), ("full", False), ("smoke", True))):
+        d = tmp_path / f"{i}-exp1_scheduling"
+        d.mkdir()
+        (d / "metadata.json").write_text(json.dumps({"experiment": "exp1_scheduling", "profile": profile,
+                                                     "completed": completed}), encoding="utf-8")
+        (d / "summary.json").write_text("{}", encoding="utf-8")
+    assert report.latest_runs(tmp_path) == {"exp1_scheduling": tmp_path / "0-exp1_scheduling"}
 
 
 def test_config_overrides_merge_deeply() -> None:

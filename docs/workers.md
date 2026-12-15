@@ -99,8 +99,8 @@ STOPPED.
 | Unload (2 workers, idle, with drain) | 0.64 s |
 | Load (2 replicas, `wait: true`) | 3.18 s |
 
-Single observations from one run, not benchmarks. Experiments 3 and 4
-(Milestone 7) will measure these with repetitions.
+Single observations from one run. Repeated measurements are in the
+[benchmark findings](benchmark_report.md).
 
 ## Slot release order
 

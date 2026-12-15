@@ -82,8 +82,8 @@ in_process mode the M2 semaphore still applies.
   and short generations share one EMA per model.
 * **Resource-aware scheduling has coarse inputs.** Worker CPU% and RSS come
   from heartbeats (1 s by default), so a burst of dispatches between two
-  heartbeats sees stale values. The policy has not been shown to beat
-  least-loaded yet; that comparison is Milestone 7, experiment work.
+  heartbeats sees stale values. Milestone 7 found no
+  benefit over least-loaded with identical workers.
 * **System CPU admission is host-wide.** Other applications (browser, IDE)
   count towards `max_cpu_percent` and the memory thresholds, by design: the
   thresholds protect the machine, not only FORGE.
@@ -156,3 +156,19 @@ in_process mode the M2 semaphore still applies.
   correlated by id in the logs.
 * `/metrics` **is unauthenticated.** Restrict access to it if the gateway is
   bound to anything other than localhost.
+
+## Milestone 7 — benchmarking
+
+* **One machine, one tiny model, CPU only.** Clients, gateway and workers share
+  the same cores. Results should not be carried over to large models or GPUs.
+* **Short trials (10–20 s) and few of them (3–4).** Leaks and slow drift would
+  not show, and small differences cannot be established.
+* **Background activity is recorded but not detected automatically.** Host CPU
+  has to be compared by hand. It forced one rerun of Experiment 1.
+* **Only identical workers were compared**, so `resource_aware` was not tested
+  in the situation it is meant for.
+* **The memory test stays well above real exhaustion.** It shows that requests
+  are refused below the floor, not that a crash was prevented.
+* **Some failure tests use the fake backend**, as listed in the report.
+* **The load generator is not a general tool.** It speaks just enough HTTP to
+  talk to FORGE.

@@ -64,4 +64,5 @@ correlation IDs, JSON logs and metrics all worked against `forge-tiny`.
 Server-side end-to-end duration was 53 ms (7 tokens) and 74 ms (23 tokens,
 streamed). The client measured ~370 ms to first token for the streamed
 request, which points to client-side connection setup rather than server time.
-This has not been investigated yet and will be examined in Milestone 7.
+Milestone 7 confirmed this: creating an `httpx` client costs about 0.3 s per
+request ([findings](benchmark_report.md)).

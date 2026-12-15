@@ -14,7 +14,9 @@ from __future__ import annotations
 import gzip
 import json
 import platform
+import re
 import subprocess
+import tempfile
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -96,7 +98,19 @@ class Recorder:
 
 
 def _dump(path: Path, obj: Any) -> None:
-    path.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8", newline="\n")
+    path.write_text(json.dumps(_without_local_paths(obj), indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def _without_local_paths(x: Any) -> Any:
+    """Results are published; directories on this machine contain the user's name."""
+    if isinstance(x, dict):
+        return {k: _without_local_paths(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_without_local_paths(v) for v in x]
+    if isinstance(x, str):
+        for name, d in (("<tmp>", tempfile.gettempdir()), ("<repo>", str(REPO_ROOT)), ("<home>", str(Path.home()))):
+            x = re.sub(re.escape(d), lambda _: name, x, flags=re.IGNORECASE)
+    return x
 
 
 def _rounded(x: Any) -> Any:

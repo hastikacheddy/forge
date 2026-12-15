@@ -181,4 +181,4 @@ means from `/metrics`:
 
 This shows why the two times are separate: almost all of the time to first
 token was queueing. This is a functional check, not a benchmark; those are
-Milestone 7.
+in the [benchmark findings](benchmark_report.md).
