@@ -20,7 +20,8 @@ class ExecRequest:
     model: str
     messages: list[Message]
     params: GenerationParams
-    deadline: float  # absolute, in the running loop's time() clock
+    deadline: float  # absolute, in the running loop's time() clock (monotonic)
+    priority: int = 5  # 0 (lowest) .. 9 (highest); used by the priority scheduling policy
 
 
 @dataclass(frozen=True)

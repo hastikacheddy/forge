@@ -38,10 +38,42 @@ gateway:
   port: 8000
   request_timeout_s: 60
   max_request_timeout_s: 300
-  max_waiting_per_model: 8
+  max_waiting_per_model: 8 # in_process mode only; workers mode uses scheduler.max_queue_per_model
   default_max_tokens: 64
   max_messages: 64
   max_message_chars: 8000
+
+scheduler:                 # workers mode; see docs/scheduling.md
+  policy: least_loaded     # fifo | least_loaded | resource_aware | priority (switch live: PUT /admin/scheduler)
+  max_queue_per_model: 16  # requests allowed to WAIT per model; beyond this -> 503 queue_full + Retry-After
+  max_queue_total: 64
+  priority:
+    default: 5             # used when no X-Forge-Priority header is sent (0 lowest .. 9 highest)
+    max_client: 7          # client keys are clamped to this; admin keys may use up to 9
+    aging_s: 10            # +1 effective priority per 10 s waited, so low priority cannot starve
+  resource_aware:
+    load_weight: 1.0
+    cpu_weight: 1.0
+    memory_weight: 0.5
+    worker_rss_ceiling_mb: 1024
+    worker_cpu_ceiling_percent: 90
+
+admission:
+  enabled: true
+  min_available_memory_mb: 512   # reject new requests (503 resource_exhausted) below this
+  max_memory_percent: 95
+  max_cpu_percent: 98            # system CPU averaged over resources.cpu_window_s
+  max_in_flight: 64              # running + queued, all models (503 overloaded)
+  worker_memory_estimate_mb: 300 # per worker, for load admission until a worker's RSS has been observed
+
+resources:
+  sample_interval_s: 1.0
+  cpu_window_s: 5.0
+  gpu: auto                # "auto" queries nvidia-smi (reporting only; inference is CPU); "off" skips it
+  gpu_interval_s: 5.0
+
+routing:
+  aliases: {}              # e.g. {default: forge-tiny}; clients may also pin "forge-tiny@1.0.0"
 
 auth:
   enabled: true

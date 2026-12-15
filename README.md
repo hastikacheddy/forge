@@ -18,7 +18,7 @@ Only features that are implemented **and tested** are listed as done.
 | 1. Model & inference baseline | done (see below) |
 | 2. Inference API (gateway, SSE) | done, in-process execution (see [`docs/api.md`](docs/api.md)) |
 | 3. Worker management | done (see [`docs/workers.md`](docs/workers.md)) |
-| 4. Scheduler & routing | not started |
+| 4. Scheduler & routing | done (see [`docs/scheduling.md`](docs/scheduling.md)) |
 | 5. Reliability | not started |
 | 6. Observability | not started |
 | 7. Benchmarking | not started |
@@ -53,6 +53,13 @@ Only features that are implemented **and tested** are listed as done.
 * `forge_core/control_plane/`: deployments of N workers per model behind the gateway's `Executor` interface; `execution.mode: workers` is now the default.
 * Admin API: `/admin/workers`, `/admin/queue`, `/admin/models`, `POST /admin/models/{id}/load|unload` (idempotent).
 * `backends/fake_backend.py`: deterministic backend with fault injection (crash, inference error, slow or failing load) for orchestration tests.
+
+### Milestone 4 contents
+
+* `forge_core/scheduler/`: a bounded queue per model with four deterministic policies: `fifo`, `least_loaded` (default), `resource_aware`, and `priority` with aging. The policy can be switched live (`PUT /admin/scheduler`). A full queue gets `503 queue_full` with `Retry-After`; a request that waits past its deadline gets `504`.
+* `X-Forge-Priority` request header (0–9); client keys are clamped to a configurable maximum.
+* `forge_core/router/`: routing with aliases and `model@version` pins, plus early rejection of requests that cannot run (not loaded, unavailable, `max_tokens` over the context length).
+* `forge_core/resource_manager/`: host monitor (psutil, plus `nvidia-smi` when present) and admission control for requests (`resource_exhausted`, `overloaded`) and model loads (`409 insufficient_memory`). `GET /admin/resources` exposes both.
 
 ## Setup (Windows 11, PowerShell)
 

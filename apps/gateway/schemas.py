@@ -90,6 +90,11 @@ class UnloadModelRequest(BaseModel):
     drain: bool = True  # let in-flight requests finish before stopping workers
 
 
+class SchedulerUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    policy: Literal["fifo", "least_loaded", "resource_aware", "priority"]
+
+
 class Usage(BaseModel):
     prompt_tokens: int
     completion_tokens: int

@@ -1,4 +1,4 @@
-# FORGE gateway API (Milestones 2–3)
+# FORGE gateway API (Milestones 2–4)
 
 FORGE implements a **subset** of the OpenAI chat-completions interface. It
 does not claim full compatibility; unsupported features are rejected with
@@ -25,7 +25,8 @@ and no keys.
 | `X-Request-ID` | response | Server-generated unique id; also in every error body and log line. |
 | `X-Correlation-ID` | request → response | Client trace id (`[A-Za-z0-9._:-]{1,128}`); defaults to the request id. |
 | `X-Forge-Timeout` | request | Per-request deadline in seconds, capped by `gateway.max_request_timeout_s`. Default `gateway.request_timeout_s`. |
-| `Retry-After` | response | On `429` and `503 overloaded`. |
+| `X-Forge-Priority` | request | Integer 0–9, higher runs first under the `priority` policy (default `scheduler.priority.default`). Client keys are clamped to `scheduler.priority.max_client`; admin keys may use up to 9. Non-integer → `400`. See [`scheduling.md`](scheduling.md). |
+| `Retry-After` | response | On `429`, `503 overloaded`, `503 queue_full` and `503 resource_exhausted`. |
 
 ## Error format
 
@@ -36,12 +37,16 @@ and no keys.
 | HTTP | code | When |
 |---|---|---|
 | 400 | `invalid_request` | Schema violation, unsupported parameter, bad header |
-| 400 | `context_length_exceeded` | prompt tokens + `max_tokens` > model context |
+| 400 | `context_length_exceeded` | prompt tokens + `max_tokens` > model context (workers mode also pre-checks `max_tokens` ≥ context before queueing) |
 | 401 | `missing_api_key` / `invalid_api_key` | |
 | 403 | `insufficient_permissions` | client key on an admin endpoint |
 | 404 | `model_not_found` / `not_found` | |
+| 404 | `model_version_not_deployed` | `model@version` pins a version that is not the deployed one |
+| 409 | `insufficient_memory` | model load would leave less than `admission.min_available_memory_mb` |
 | 429 | `rate_limited` | token bucket per API key |
-| 503 | `overloaded` | model's concurrency slots busy and its waiting list full |
+| 503 | `overloaded` | in_process: slots busy and waiting list full; workers: `admission.max_in_flight` reached |
+| 503 | `queue_full` | workers mode: the model's (or the global) scheduler queue is full |
+| 503 | `resource_exhausted` | workers mode: host memory/CPU above admission thresholds |
 | 503 | `model_unavailable` | model failed to load / gateway stopping |
 | 504 | `deadline_exceeded` | deadline hit while queued or generating (non-streaming) |
 | 500 | `internal_error` / `inference_error` | |
@@ -52,7 +57,8 @@ and no keys.
 Liveness. Always `200 {"status": "ok"}` while the process serves HTTP.
 
 ### `GET /ready`
-`200` when every configured model is loaded, else `503`. Body lists model states.
+`200` when every configured model is loaded, else `503`. Body lists model states; when a configured
+model's start-up load was rejected (for example `insufficient_memory`), `errors` says why.
 
 ### `GET /metrics`
 Prometheus text format. Current series: `forge_requests_total{model,status}`,
@@ -70,9 +76,12 @@ Loaded models, OpenAI list format plus `version`, `context_length`, `parameter_c
 | Endpoint | Body (all optional) | Result |
 |---|---|---|
 | `GET /admin/workers` | | Per worker: state, pid, incarnation, restarts, active and completed requests, heartbeat age, RSS, CPU, load time, last error and exit code, recent transitions |
-| `GET /admin/queue` | | Per model: waiting, oldest wait, active, capacity |
+| `GET /admin/queue` | | Per model: active, capacity, policy, waiting (and by priority), oldest wait, dispatched / rejected / expired totals, mean queue wait, EMA service time |
+| `GET /admin/scheduler` | | Current policy, queue bounds, priority and resource-aware settings |
+| `PUT /admin/scheduler` | `{"policy"}` | Switch policy live: `fifo`, `least_loaded`, `resource_aware`, `priority`; unknown → `400` |
+| `GET /admin/resources` | | Host memory/CPU (and GPU via `nvidia-smi` if present), gateway RSS, per-worker RSS/CPU, totals, admission thresholds and rejections by reason |
 | `GET /admin/models` | | Registry records with runtime deployment state |
-| `POST /admin/models/{id}/load` | `{"version", "replicas", "wait", "timeout_s"}` | `200 loaded`/`already_loaded`, `202 loading`; `404 model_not_found`, `409 model_invalid` / `version_conflict` / `worker_limit` / `unload_in_progress`, `503 model_load_failed` (with `wait`) |
+| `POST /admin/models/{id}/load` | `{"version", "replicas", "wait", "timeout_s"}` | `200 loaded`/`already_loaded`, `202 loading`; `404 model_not_found`, `409 model_invalid` / `version_conflict` / `worker_limit` / `unload_in_progress` / `insufficient_memory`, `503 model_load_failed` (with `wait`) |
 | `POST /admin/models/{id}/unload` | `{"wait", "drain"}` | `200 unloaded`/`not_loaded`, `202 unloading`/`already_unloading` |
 
 `{id}` must match `[a-z0-9][a-z0-9._-]{0,63}`. Models are only ever
@@ -81,6 +90,9 @@ operations are idempotent.
 
 Additional error codes in worker mode: `503 model_not_loaded` (registered
 but not deployed), `503 worker_failed` (worker died during the request).
+
+The `model` field also accepts aliases from `routing.aliases` and version pins
+(`forge-tiny@1.0.0`). The response echoes the requested name.
 
 ### `POST /v1/chat/completions`
 

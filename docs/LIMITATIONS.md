@@ -44,9 +44,9 @@
 
 ## Milestone 3 — worker management
 
-* **Interim scheduling.** Requests go to the least-loaded worker with a free
-  slot; when none is free they wait in a bounded list woken in FIFO order.
-  Policies, priorities and admission control arrive in Milestone 4.
+* **Interim scheduling** (superseded in M4). Requests went to the least-loaded
+  worker with a free slot; when none was free they waited in a bounded list
+  woken in FIFO order.
 * **No hot model replacement.** Loading a different version of a deployed
   model returns `409 version_conflict`; the old version must be unloaded
   first, so the model is briefly unavailable.
@@ -65,3 +65,49 @@
 * **Load time includes the torch import** (~2.6 s per PyTorch worker).
 * **Per-worker RAM ~229 MB**, so `workers.max_workers` defaults to 4 on this
   16 GB machine with ~2 GB free.
+
+## Milestone 4 — scheduling, routing, admission
+
+The M2/M3 notes on interim scheduling are superseded for workers mode. In
+in_process mode the M2 semaphore still applies.
+
+* **No preemption and no batching.** Priority orders only the queue. A running
+  low-priority generation keeps its slot, and each slot runs one generation.
+* **Aging is evaluated at dispatch time only.** A request's effective
+  priority grows while it waits, but it is compared only when a slot frees up.
+* **Queue bounds are per gateway process.** Like the rate limiter, the queue
+  is in-memory, and queued requests are lost if the gateway restarts.
+* **`Retry-After` is an estimate.** It uses an EMA of observed service time
+  and starts at 1 s per queued request before any request has completed. Long
+  and short generations share one EMA per model.
+* **Resource-aware scheduling has coarse inputs.** Worker CPU% and RSS come
+  from heartbeats (1 s by default), so a burst of dispatches between two
+  heartbeats sees stale values. The policy has not been shown to beat
+  least-loaded yet; that comparison is Milestone 7, experiment work.
+* **System CPU admission is host-wide.** Other applications (browser, IDE)
+  count towards `max_cpu_percent` and the memory thresholds, by design: the
+  thresholds protect the machine, not only FORGE.
+* **Load admission is an estimate.** It assumes every new worker needs as
+  much as the largest RSS observed for that model (300 MB before any is
+  observed). It does not account for memory other processes allocate during
+  the load.
+* **A rejected start-up load is not retried.** If memory is short at gateway
+  start, the configured model stays unloaded. `/ready` reports
+  `failed` with the reason, and the operator must call
+  `POST /admin/models/{id}/load` later.
+* **GPU telemetry is reporting only.** `nvidia-smi` is queried (5 s interval)
+  for `/admin/resources`. Inference stays on the CPU (see M1).
+* **Only one deployed version per model.** A pin to any other version gets
+  `404 model_version_not_deployed`. Canary or side-by-side versions are not
+  supported.
+* **Integration tests use real processes and wall-clock timing.** Repeated
+  runs on the laptop, with under 1 GB of RAM free, exposed three test-side
+  problems, all now fixed:
+  - test requests that finished before the test inspected the queue;
+  - a test that read the worker list twice while it was changing;
+  - load admission refusing test deployments, because the test config still
+    estimated 300 MB per worker against the host's real free memory.
+
+  Before those fixes, one repeated run also hit a 30 s worker start-up
+  timeout under heavy memory pressure. The tests still assume a host that
+  can start a Python process within a few seconds.

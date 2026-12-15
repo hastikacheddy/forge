@@ -65,6 +65,48 @@ class ExecutionConfig(BaseModel):
     mode: Literal["workers", "in_process"] = "workers"
 
 
+class PriorityConfig(BaseModel):
+    default: int = Field(5, ge=0, le=9)
+    max_client: int = Field(7, ge=0, le=9)  # client keys are clamped to this; admin keys may use up to 9
+    aging_s: float = Field(10.0, ge=0)  # +1 effective priority per aging_s waited (0 disables aging)
+
+
+class ResourceAwareConfig(BaseModel):
+    load_weight: float = Field(1.0, ge=0)
+    cpu_weight: float = Field(1.0, ge=0)
+    memory_weight: float = Field(0.5, ge=0)
+    worker_rss_ceiling_mb: float = Field(1024.0, gt=0)
+    worker_cpu_ceiling_percent: float = Field(90.0, gt=0)
+
+
+class SchedulerConfig(BaseModel):
+    policy: Literal["fifo", "least_loaded", "resource_aware", "priority"] = "least_loaded"
+    max_queue_per_model: int = Field(16, ge=0)
+    max_queue_total: int = Field(64, ge=0)
+    priority: PriorityConfig = Field(default_factory=PriorityConfig)
+    resource_aware: ResourceAwareConfig = Field(default_factory=ResourceAwareConfig)
+
+
+class AdmissionConfig(BaseModel):
+    enabled: bool = True
+    min_available_memory_mb: float = Field(512.0, ge=0)
+    max_memory_percent: float = Field(95.0, gt=0, le=100)
+    max_cpu_percent: float = Field(98.0, gt=0, le=100)  # averaged over resources.cpu_window_s
+    max_in_flight: int = Field(64, ge=1)  # running + queued requests across all models
+    worker_memory_estimate_mb: float = Field(300.0, gt=0)  # used to admit model loads
+
+
+class ResourcesConfig(BaseModel):
+    sample_interval_s: float = Field(1.0, gt=0)
+    cpu_window_s: float = Field(5.0, gt=0)
+    gpu: Literal["auto", "off"] = "auto"
+    gpu_interval_s: float = Field(5.0, gt=0)
+
+
+class RoutingConfig(BaseModel):
+    aliases: dict[str, str] = Field(default_factory=dict)  # e.g. {"default": "forge-tiny"}
+
+
 class GatewayConfig(BaseModel):
     host: str = "127.0.0.1"
     port: int = 8000
@@ -97,6 +139,10 @@ class ForgeConfig(BaseModel):
     workers: WorkersConfig = Field(default_factory=WorkersConfig)
     registry: RegistryConfig = Field(default_factory=RegistryConfig)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
+    scheduler: SchedulerConfig = Field(default_factory=SchedulerConfig)
+    admission: AdmissionConfig = Field(default_factory=AdmissionConfig)
+    resources: ResourcesConfig = Field(default_factory=ResourcesConfig)
+    routing: RoutingConfig = Field(default_factory=RoutingConfig)
     log_level: str = "INFO"
 
     @field_validator("models")

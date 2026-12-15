@@ -16,14 +16,24 @@ import psutil
 import pytest
 
 from apps.gateway.app import create_app
-from forge_core.config import RegistryConfig, RestartPolicyConfig, ServedModel, WorkersConfig, resolve_paths
+from forge_core.config import (
+    AdmissionConfig,
+    RegistryConfig,
+    RestartPolicyConfig,
+    RoutingConfig,
+    SchedulerConfig,
+    ServedModel,
+    WorkersConfig,
+    resolve_paths,
+)
 from tests.helpers import ADMIN, AUTH, chat_body, make_config, make_tiny_artifact, parse_sse, serve, wait_until
 
 pytestmark = pytest.mark.slow
 
 
 def workers_app(tmp_path: Path, *, replicas: int = 1, options: dict | None = None, backend: str = "fake",
-                model_id: str = "fake", max_waiting: int = 8, max_restarts: int = 2, **wkw):
+                model_id: str = "fake", max_waiting: int = 8, max_restarts: int = 2, sched: dict | None = None,
+                admission: AdmissionConfig | None = None, aliases: dict | None = None, **wkw):
     root = tmp_path / "ckpt"
     if not (root / model_id / "1.0.0").exists():
         make_tiny_artifact(root, model_id, "1.0.0")
@@ -37,6 +47,11 @@ def workers_app(tmp_path: Path, *, replicas: int = 1, options: dict | None = Non
             "restart": RestartPolicyConfig(max_restarts=max_restarts, window_s=60, backoff_initial_s=0.1,
                                            backoff_max_s=0.5)} | wkw))
     cfg.execution.mode = "workers"
+    cfg.scheduler = SchedulerConfig(**({"max_queue_per_model": max_waiting} | (sched or {})))
+    # Deterministic tests: the host's real memory/CPU must not cause rejections
+    # (of requests *or* model loads) unless a test configures admission explicitly.
+    cfg.admission = admission or AdmissionConfig(enabled=False)
+    cfg.routing = RoutingConfig(aliases=aliases or {})
     resolve_paths(cfg, tmp_path)
     return create_app(cfg)
 
@@ -179,17 +194,17 @@ def test_hung_worker_detected_by_missing_heartbeats(tmp_path: Path) -> None:
 
 
 def test_client_disconnect_cancels_on_worker(tmp_path: Path) -> None:
-    app = workers_app(tmp_path, options={"n_tokens": 200, "delay": 0.05, "ctx": 512}, max_waiting=0)
+    app = workers_app(tmp_path, options={"n_tokens": 200, "delay": 0.1}, max_waiting=0)
     with serve(app) as url:
         wait_ready(url)
         with httpx.Client(timeout=30) as c:
             with c.stream("POST", f"{url}/v1/chat/completions", headers=AUTH,
-                          json=chat_body(stream=True, max_tokens=150)) as r:
+                          json=chat_body(stream=True, max_tokens=60)) as r:
                 assert r.status_code == 200
                 lines = r.iter_lines()
                 for _ in range(3):
                     next(lines)
-        # 150 tokens would take ~7.5 s; the slot must free long before that
+        # 60 tokens would take ~6 s; the slot must free long before that
         assert wait_until(lambda: workers(url)[0]["active_requests"] == 0, 3)
         assert workers(url)[0]["state"] == "READY"
         r = httpx.post(f"{url}/v1/chat/completions", json=chat_body(max_tokens=2), headers=AUTH)
@@ -228,20 +243,25 @@ def test_admin_load_unload_idempotent_and_no_orphans(tmp_path: Path) -> None:
 
 
 def test_unload_drains_in_flight_request(tmp_path: Path) -> None:
-    with serve(workers_app(tmp_path, options={"n_tokens": 20, "delay": 0.05})) as url:
+    # 40 tokens x 0.1 s: the drain must still be in progress when the test looks at it, even on a busy host.
+    with serve(workers_app(tmp_path, options={"n_tokens": 40, "delay": 0.1})) as url:
         wait_ready(url)
         result: dict = {}
 
         def stream() -> None:
             result["events"] = parse_sse(httpx.post(f"{url}/v1/chat/completions", headers=AUTH, timeout=30,
-                                                    json=chat_body(stream=True, max_tokens=20)).text)
+                                                    json=chat_body(stream=True, max_tokens=40)).text)
+
+        def first_state() -> str | None:
+            ws = workers(url)  # one snapshot per check: the list can empty between two calls
+            return ws[0]["state"] if ws else None
 
         t = threading.Thread(target=stream)
         t.start()
         assert wait_until(lambda: workers(url)[0]["active_requests"] == 1, 5)
         u = httpx.post(f"{url}/admin/models/fake/unload", headers=ADMIN)
         assert u.status_code == 202 and u.json()["result"] == "unloading"
-        assert wait_until(lambda: workers(url) and workers(url)[0]["state"] == "DRAINING", 3)
+        assert wait_until(lambda: first_state() == "DRAINING", 3)
         r = httpx.post(f"{url}/v1/chat/completions", json=chat_body(), headers=AUTH)
         assert r.status_code == 503  # no new work while draining
         t.join(30)

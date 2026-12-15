@@ -32,6 +32,7 @@ from apps.gateway.schemas import (
     ChatMessageOut,
     Choice,
     LoadModelRequest,
+    SchedulerUpdate,
     UnloadModelRequest,
     Usage,
 )
@@ -50,6 +51,7 @@ log = logging.getLogger("forge.gateway")
 _ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _MODEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 TIMEOUT_HEADER = "x-forge-timeout"
+PRIORITY_HEADER = "x-forge-priority"
 
 
 # --------------------------------------------------------------------------- middleware
@@ -165,6 +167,20 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
             return principal
         return dep
 
+    def priority_for(request: Request, principal: Principal) -> int:
+        pcfg = cfg.scheduler.priority
+        raw = request.headers.get(PRIORITY_HEADER)
+        if raw is None:
+            return pcfg.default
+        try:
+            value = int(raw)
+        except ValueError:
+            raise InvalidRequest(f"{PRIORITY_HEADER} must be an integer 0-9") from None
+        if not 0 <= value <= 9:
+            raise InvalidRequest(f"{PRIORITY_HEADER} must be an integer 0-9")
+        limit = 9 if "admin" in principal.scopes else pcfg.max_client
+        return min(value, limit)
+
     def deadline_for(request: Request) -> float:
         timeout = gw.request_timeout_s
         raw = request.headers.get(TIMEOUT_HEADER)
@@ -185,9 +201,14 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
 
     @app.get("/ready")
     async def ready() -> JSONResponse:
-        models = {m.model_id: m.state for m in executor.models()}
+        statuses = executor.models()
+        models = {m.model_id: m.state for m in statuses}
         ok = executor.ready()
-        return JSONResponse({"status": "ready" if ok else "not_ready", "models": models}, 200 if ok else 503)
+        body: dict = {"status": "ready" if ok else "not_ready", "models": models}
+        errors = {m.model_id: m.error for m in statuses if m.error}
+        if errors:
+            body["errors"] = errors
+        return JSONResponse(body, 200 if ok else 503)
 
     @app.get("/metrics")
     async def prom_metrics() -> Response:
@@ -224,6 +245,20 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
     async def admin_queue(_: Principal = Depends(require("admin"))) -> dict:
         return {"models": control_plane().queue_snapshot()}
 
+    @app.get("/admin/resources")
+    async def admin_resources(_: Principal = Depends(require("admin"))) -> dict:
+        return control_plane().resources_snapshot()
+
+    @app.get("/admin/scheduler")
+    async def admin_scheduler(_: Principal = Depends(require("admin"))) -> dict:
+        return control_plane().scheduler_snapshot()
+
+    @app.put("/admin/scheduler")
+    async def admin_set_scheduler(body: SchedulerUpdate, p: Principal = Depends(require("admin"))) -> dict:
+        result = control_plane().set_policy(body.policy)
+        log.info("scheduling policy set", extra={"policy": body.policy, "principal": p.key_id})
+        return result
+
     @app.get("/admin/models")
     async def admin_models(_: Principal = Depends(require("admin"))) -> dict:
         return {"models": control_plane().models_snapshot()}
@@ -248,7 +283,7 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
     # ----------------------------------------------------------------- chat completions
     @app.post("/v1/chat/completions", response_model=None)
     async def chat_completions(body: ChatCompletionRequest, request: Request,
-                               _: Principal = Depends(require("client"))) -> Response:
+                               principal: Principal = Depends(require("client"))) -> Response:
         if len(body.messages) > gw.max_messages:
             raise InvalidRequest(f"at most {gw.max_messages} messages are allowed")
         for m in body.messages:
@@ -266,6 +301,7 @@ def create_app(cfg: ForgeConfig, executor: Executor | None = None) -> FastAPI:
             params=GenerationParams(max_tokens=max_tokens, temperature=body.temperature, top_p=body.top_p,
                                     top_k=body.top_k, seed=body.seed),
             deadline=deadline_for(request),
+            priority=priority_for(request, principal),
         )
         received = request.state.received_at
         tracker = _RequestTracker(metrics, model, received)
