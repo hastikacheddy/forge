@@ -15,6 +15,7 @@ import psutil
 
 from benchmarks.harness.client import closed_loop
 from benchmarks.harness.context import Context
+from benchmarks.harness.http_client import LoadClient
 from benchmarks.harness.server import MODEL, wait_for
 from benchmarks.harness.stats import describe, summarise
 from benchmarks.workloads import requests
@@ -78,7 +79,7 @@ async def replacement(ctx: Context) -> dict[str, Any]:
         await ctx.warm_up(gw, http)
         duration = p["swaps"] * p["swap_period_s"] + p["swap_lead_s"]
 
-        async def load(h, abort):  # type: ignore[no-untyped-def]
+        async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
             t0 = time.perf_counter()
 
             async def swapper() -> None:

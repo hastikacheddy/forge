@@ -55,7 +55,7 @@ def machine_info() -> dict:
     }
 
 
-def run_once(model, prompt: list[int], n_new: int) -> dict:
+def run_once(model: torch.nn.Module, prompt: list[int], n_new: int) -> dict:
     params = SamplingParams(max_new_tokens=n_new, temperature=0)  # no stop tokens: fixed length
     stamps: list[float] = []
     t0 = time.perf_counter()

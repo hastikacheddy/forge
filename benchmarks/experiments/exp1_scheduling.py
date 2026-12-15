@@ -15,10 +15,12 @@ policy, on a fresh gateway, with the policy order rotated between trials.
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from benchmarks.harness.client import closed_loop, open_loop
 from benchmarks.harness.context import Context
+from benchmarks.harness.http_client import LoadClient
 from benchmarks.workloads import poisson_arrivals, requests
 
 POLICIES = ("fifo", "least_loaded", "resource_aware")
@@ -47,7 +49,7 @@ async def run(ctx: Context) -> dict[str, Any]:
                 async with ctx.gateway(f"{scenario}/{policy}", config(policy, slots)) as gw, ctx.clients(gw) as http:
                     await ctx.warm_up(gw, http)
 
-                    async def load(h, abort):  # type: ignore[no-untyped-def]
+                    async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                         if scenario == "saturated":
                             return await closed_loop(h, requests(seed), p["saturated_clients"], p["duration_s"], abort)
                         return await open_loop(h, requests(seed),

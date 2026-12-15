@@ -14,13 +14,15 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import torch
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from models.registry.artifact import artifact_dir, load_artifact  # noqa: E402
 
 
-def param_breakdown(model) -> dict[str, int]:
+def param_breakdown(model: torch.nn.Module) -> dict[str, int]:
     groups: dict[str, int] = defaultdict(int)
     for name, p in model.named_parameters():  # tied head weight is listed once, under tok_emb
         key = name.split(".")[0]

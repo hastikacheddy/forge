@@ -33,7 +33,7 @@ async def run(ctx: Context) -> dict[str, Any]:
         for trial in range(p["trials"]):
             for length, prompts in (("short", SHORT_PROMPTS), ("long", (LONG_PROMPT,))):
                 for n in p["clients"]:
-                    async def load(h, abort):  # type: ignore[no-untyped-def]
+                    async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                         return await closed_loop(h, requests(ctx.seed + trial, ((p["tokens"], 1.0),), prompts), n,
                                                  p["duration_s"], abort)
                     g = await ctx.phase(gw, http, p["duration_s"], load, part="grid", prompt=length, clients=n,

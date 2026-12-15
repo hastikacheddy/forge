@@ -22,6 +22,10 @@ from benchmarks.workloads import requests
 Load = Callable[[LoadClient, asyncio.Event], Awaitable[list[dict[str, Any]]]]
 
 
+class WrongWorkload(RuntimeError):
+    """Requests did not do the work the experiment describes, so its results would be misleading."""
+
+
 class LowMemory(RuntimeError):
     """Free memory fell below the safety floor; the experiment was stopped."""
 
@@ -97,6 +101,7 @@ class Context:
         self.rec.write("samples", samples, **labels)
         if abort.is_set():
             raise LowMemory(f"stopped during {labels}: free memory fell below {self.common['memory_floor_mb']} MB")
+        self.check_output_lengths(gw, records)
         # Until the last request ended, so open- and closed-loop phases are comparable.
         util = {w: (busy1.get(w, 0.0) - busy0.get(w, 0.0)) / (elapsed * n) for w, n in slots.items()}
         out = {**labels, "duration_s": duration_s, "elapsed_s": elapsed, **summarise(records, duration_s),
@@ -112,6 +117,15 @@ class Context:
         print(f"    {_label(labels)}: {out['throughput_rps']:.1f} req/s, p50 {_ms(out['latency_s']['p50'])}, "
               f"p99 {_ms(out['latency_s']['p99'])}, {out['outcomes']}", flush=True)
         return out
+
+    @staticmethod
+    def check_output_lengths(gw: Gateway, records: list[dict[str, Any]]) -> None:
+        if not any(m.get("backend_options", {}).get("ignore_stop_tokens") for m in gw.config["models"]):
+            return
+        wrong = [r for r in records if r["outcome"] == "success" and r["completion_tokens"] != r["max_tokens"]]
+        if wrong:
+            raise WrongWorkload(f"{len(wrong)} of {len(records)} requests did not produce max_tokens tokens, e.g. "
+                                f"{wrong[0]['completion_tokens']} instead of {wrong[0]['max_tokens']}")
 
     async def _sample(self, gw: Gateway, t0: float, out: list[dict[str, Any]], abort: asyncio.Event) -> None:
         me = psutil.Process()

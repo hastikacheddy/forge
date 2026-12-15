@@ -42,7 +42,7 @@ BackendFactory = Callable[[ServedModel], InferenceBackend]
 def default_backend_factory(spec: ServedModel) -> InferenceBackend:
     if spec.backend == "pytorch":
         from backends.pytorch_backend.backend import PyTorchBackend
-        return PyTorchBackend(device=spec.device, torch_threads=spec.torch_threads)
+        return PyTorchBackend(**{"device": spec.device, "torch_threads": spec.torch_threads, **spec.backend_options})
     raise ValueError(f"unknown backend {spec.backend!r}")
 
 

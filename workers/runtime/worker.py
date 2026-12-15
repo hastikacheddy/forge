@@ -38,7 +38,7 @@ log = logging.getLogger("forge.worker")
 def make_backend(name: str, options: dict[str, Any], torch_threads: int | None) -> InferenceBackend:
     if name == "pytorch":
         from backends.pytorch_backend.backend import PyTorchBackend
-        return PyTorchBackend(device=options.get("device", "cpu"), torch_threads=torch_threads)
+        return PyTorchBackend(torch_threads=torch_threads, **options)  # an unknown option fails the load
     if name == "fake":
         from backends.fake_backend import FakeBackend
         return FakeBackend(**options, allow_process_faults=True)

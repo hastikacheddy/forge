@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import time
 from dataclasses import dataclass
-from typing import Literal
+from typing import Callable, Literal
 
 from forge_core.config import AuthConfig, RateLimitConfig
 from forge_core.errors import Forbidden, RateLimited, Unauthorized
@@ -62,7 +62,7 @@ class Authenticator:
 class RateLimiter:
     """Token bucket per principal. ``clock`` is injectable for deterministic tests."""
 
-    def __init__(self, cfg: RateLimitConfig, clock=time.monotonic) -> None:
+    def __init__(self, cfg: RateLimitConfig, clock: Callable[[], float] = time.monotonic) -> None:
         self.enabled = cfg.enabled
         self.rate = cfg.requests_per_minute / 60.0
         self.burst = float(cfg.burst)

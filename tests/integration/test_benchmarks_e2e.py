@@ -1,5 +1,6 @@
 """Every experiment runs end to end against a real gateway and real worker processes (fake backend)."""
 
+import itertools
 import json
 import time
 from pathlib import Path
@@ -8,8 +9,12 @@ from typing import Any
 import pytest
 
 from apps.benchmark.__main__ import EXPERIMENTS, run_experiment
+from benchmarks.harness.client import send
+from benchmarks.harness.context import Context, WrongWorkload
+from benchmarks.harness.http_client import LoadClient
 from benchmarks.harness.recorder import read_jsonl
 from benchmarks.harness.server import Gateway, LoadRejected
+from benchmarks.workloads import SHORT_PROMPTS, RequestSpec
 
 pytestmark = pytest.mark.slow
 
@@ -104,3 +109,17 @@ async def test_harness_reports_a_refused_model_load_at_once(tmp_path: Path) -> N
         async with gw:
             pass
     assert time.perf_counter() - t0 < 30
+
+
+async def test_real_model_produces_exactly_the_requested_number_of_tokens(tmp_path: Path) -> None:
+    # The smoke profile uses the fake backend, so it did not notice when the real one ignored this option.
+    model = {"id": "forge-tiny", "version": "1.0.0", "backend": "pytorch", "replicas": 1, "torch_threads": 1}
+    cfg = {"admission": {"enabled": False}}
+    async with Gateway(tmp_path / "a", cfg | {"models": [model | {"backend_options": {"ignore_stop_tokens": True}}]}) as gw:
+        async with LoadClient(gw.url, gw.headers) as http:
+            rs = [await send(http, RequestSpec(i, p, n), time.perf_counter())
+                  for i, (p, n) in enumerate(itertools.product(SHORT_PROMPTS, (16, 48, 128)))]
+        assert [r["completion_tokens"] for r in rs] == [r["max_tokens"] for r in rs]
+        Context.check_output_lengths(gw, rs)
+        with pytest.raises(WrongWorkload, match="1 of 1 requests"):
+            Context.check_output_lengths(gw, [rs[0] | {"completion_tokens": 7}])

@@ -14,12 +14,12 @@ experiments:
     load: 0.6               # share of measured capacity
     saturated_clients: 12
     calibration_s: 12
-    duration_s: 20
+    duration_s: 30
     trials: 4
   exp2:
     deployments: [[1, 2], [2, 2], [4, 1], [1, 6]]   # [workers, torch threads per worker]
     clients: [1, 2, 4, 8, 16, 32, 64]
-    duration_s: 10
+    duration_s: 15
     trials: 3
   exp3:
     threads: 2
@@ -55,7 +55,7 @@ experiments:
     threads: 2
     calibration_s: 12
     load_factors: [0.5, 1.0, 1.5, 2.0, 3.0]
-    duration_s: 15
+    duration_s: 20
     trials: 3
     deadline_s: 10
     target_s: 2

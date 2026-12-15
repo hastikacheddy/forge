@@ -5,9 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from backends.fake_backend import FakeBackend
-from workers.runtime.worker import WorkerRuntime
+from forge_core.config import ServedModel
+from workers.runtime.worker import make_backend, WorkerRuntime
 
 
 @pytest.mark.parametrize("text,terminal", [("hi", "done"), ("__fail__", "error"), ("word " * 80, "error")])
@@ -29,3 +31,16 @@ async def test_slot_is_free_when_terminal_message_is_sent(text: str, terminal: s
     assert "r1" in rt.active
     assert await asyncio.wait_for(finished, 5) == (terminal, False)
     rt.pool.shutdown()
+
+
+def test_backend_options_reach_the_backend_and_unknown_ones_are_errors() -> None:
+    # ignore_stop_tokens was once dropped here without an error, which made a set of benchmark results wrong.
+    assert make_backend("pytorch", {"device": "cpu", "ignore_stop_tokens": True}, 1)._ignore_stop is True
+    assert make_backend("pytorch", {"device": "cpu"}, 1)._ignore_stop is False
+    with pytest.raises(TypeError, match="ignore_stop_token"):
+        make_backend("pytorch", {"ignore_stop_token": True}, 1)
+
+
+def test_misspelt_settings_are_rejected() -> None:
+    with pytest.raises(ValidationError, match="replica"):
+        ServedModel.model_validate({"id": "m", "replica": 2})

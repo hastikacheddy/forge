@@ -22,12 +22,18 @@ from pathlib import Path
 from typing import Literal, Mapping
 
 import yaml
-from pydantic import BaseModel, Field, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-class ServedModel(BaseModel):
+class _Strict(BaseModel):
+    """A misspelt setting is an error, not silently ignored."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class ServedModel(_Strict):
     id: str
     version: str | None = None  # None => highest validated version in the registry
     backend: str = "pytorch"
@@ -35,17 +41,17 @@ class ServedModel(BaseModel):
     replicas: int = Field(1, ge=0, le=16)  # worker processes (workers mode)
     max_concurrency: int = Field(1, ge=1, le=64)  # per worker (workers mode) / per model (in_process)
     torch_threads: int | None = Field(None, ge=1)
-    backend_options: dict = Field(default_factory=dict)  # backend-specific; used for the fake backend
+    backend_options: dict = Field(default_factory=dict)  # passed to the backend's constructor; unknown names fail the load
 
 
-class RestartPolicyConfig(BaseModel):
+class RestartPolicyConfig(_Strict):
     max_restarts: int = Field(3, ge=0)
     window_s: float = Field(300.0, gt=0)
     backoff_initial_s: float = Field(0.5, ge=0)
     backoff_max_s: float = Field(30.0, ge=0)
 
 
-class WorkersConfig(BaseModel):
+class WorkersConfig(_Strict):
     max_workers: int = Field(4, ge=1, le=64)  # across all models
     heartbeat_interval_s: float = Field(1.0, gt=0)
     heartbeat_timeout_s: float = Field(5.0, gt=0)
@@ -56,22 +62,22 @@ class WorkersConfig(BaseModel):
     restart: RestartPolicyConfig = Field(default_factory=RestartPolicyConfig)
 
 
-class RegistryConfig(BaseModel):
+class RegistryConfig(_Strict):
     db_path: Path = Path("var/registry.db")
     auto_register: bool = True  # register configured models found under checkpoint_root at startup
 
 
-class ExecutionConfig(BaseModel):
+class ExecutionConfig(_Strict):
     mode: Literal["workers", "in_process"] = "workers"
 
 
-class PriorityConfig(BaseModel):
+class PriorityConfig(_Strict):
     default: int = Field(5, ge=0, le=9)
     max_client: int = Field(7, ge=0, le=9)  # client keys are clamped to this; admin keys may use up to 9
     aging_s: float = Field(10.0, ge=0)  # +1 effective priority per aging_s waited (0 disables aging)
 
 
-class ResourceAwareConfig(BaseModel):
+class ResourceAwareConfig(_Strict):
     load_weight: float = Field(1.0, ge=0)
     cpu_weight: float = Field(1.0, ge=0)
     memory_weight: float = Field(0.5, ge=0)
@@ -79,7 +85,7 @@ class ResourceAwareConfig(BaseModel):
     worker_cpu_ceiling_percent: float = Field(90.0, gt=0)
 
 
-class SchedulerConfig(BaseModel):
+class SchedulerConfig(_Strict):
     policy: Literal["fifo", "least_loaded", "resource_aware", "priority"] = "least_loaded"
     max_queue_per_model: int = Field(16, ge=0)
     max_queue_total: int = Field(64, ge=0)
@@ -87,7 +93,7 @@ class SchedulerConfig(BaseModel):
     resource_aware: ResourceAwareConfig = Field(default_factory=ResourceAwareConfig)
 
 
-class AdmissionConfig(BaseModel):
+class AdmissionConfig(_Strict):
     enabled: bool = True
     min_available_memory_mb: float = Field(512.0, ge=0)
     max_memory_percent: float = Field(95.0, gt=0, le=100)
@@ -96,21 +102,21 @@ class AdmissionConfig(BaseModel):
     worker_memory_estimate_mb: float = Field(300.0, gt=0)  # used to admit model loads
 
 
-class ResourcesConfig(BaseModel):
+class ResourcesConfig(_Strict):
     sample_interval_s: float = Field(1.0, gt=0)
     cpu_window_s: float = Field(5.0, gt=0)
     gpu: Literal["auto", "off"] = "auto"
     gpu_interval_s: float = Field(5.0, gt=0)
 
 
-class CircuitBreakerConfig(BaseModel):
+class CircuitBreakerConfig(_Strict):
     enabled: bool = True
     failure_threshold: int = Field(5, ge=1)  # consecutive infrastructure failures that open the circuit
     open_s: float = Field(10.0, gt=0)  # how long requests are rejected before a probe is allowed
     half_open_max: int = Field(1, ge=1)  # concurrent probe requests while half-open
 
 
-class ReliabilityConfig(BaseModel):
+class ReliabilityConfig(_Strict):
     # Re-dispatch a request to another worker only if nothing has been sent to the
     # client yet (no token produced). 0 disables retries.
     max_retries: int = Field(1, ge=0, le=3)
@@ -123,11 +129,11 @@ class ReliabilityConfig(BaseModel):
     circuit_breaker: CircuitBreakerConfig = Field(default_factory=CircuitBreakerConfig)
 
 
-class RoutingConfig(BaseModel):
+class RoutingConfig(_Strict):
     aliases: dict[str, str] = Field(default_factory=dict)  # e.g. {"default": "forge-tiny"}
 
 
-class GatewayConfig(BaseModel):
+class GatewayConfig(_Strict):
     host: str = "127.0.0.1"
     port: int = 8000
     request_timeout_s: float = Field(60.0, gt=0)
@@ -138,19 +144,19 @@ class GatewayConfig(BaseModel):
     max_message_chars: int = Field(8_000, ge=1)
 
 
-class AuthConfig(BaseModel):
+class AuthConfig(_Strict):
     enabled: bool = True
     api_keys: list[SecretStr] = Field(default_factory=list)
     admin_api_keys: list[SecretStr] = Field(default_factory=list)
 
 
-class RateLimitConfig(BaseModel):
+class RateLimitConfig(_Strict):
     enabled: bool = True
     requests_per_minute: float = Field(120.0, gt=0)
     burst: int = Field(20, ge=1)
 
 
-class ForgeConfig(BaseModel):
+class ForgeConfig(_Strict):
     checkpoint_root: Path = Path("models/checkpoints")
     models: list[ServedModel] = Field(default_factory=list)
     gateway: GatewayConfig = Field(default_factory=GatewayConfig)

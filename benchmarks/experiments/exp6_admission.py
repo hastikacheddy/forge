@@ -25,6 +25,7 @@ import psutil
 
 from benchmarks.harness.client import closed_loop, open_loop
 from benchmarks.harness.context import Context
+from benchmarks.harness.http_client import LoadClient
 from benchmarks.harness.server import Gateway, LoadRejected
 from benchmarks.harness.stats import describe
 from benchmarks.workloads import poisson_arrivals, requests
@@ -66,7 +67,7 @@ async def overload(ctx: Context) -> dict[str, Any]:
                 for x in p["load_factors"]:
                     seed = ctx.seed + trial
 
-                    async def load(h, abort):  # type: ignore[no-untyped-def]
+                    async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                         return await open_loop(h, requests(seed), poisson_arrivals(seed, cap * x, p["duration_s"]),
                                                abort)
                     c = await ctx.phase(gw, http, p["duration_s"], load, part="overload", arm=arm, load_factor=x, trial=trial)
@@ -126,7 +127,7 @@ async def memory(ctx: Context) -> dict[str, Any]:
             stdin, stdout = ballast.stdin, ballast.stdout
             assert stdin is not None and stdout is not None
 
-            async def load(h, abort):  # type: ignore[no-untyped-def]
+            async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
                 t0 = time.perf_counter()
 
                 async def squeeze() -> None:
