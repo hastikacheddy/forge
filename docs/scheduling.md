@@ -1,4 +1,4 @@
-# Scheduling, routing and admission (Milestone 4)
+# Scheduling, routing and admission
 
 Applies to `execution.mode: workers`. The in-process mode (`in_process`) keeps
 its simple per-model semaphore and is not affected.
@@ -194,7 +194,7 @@ one, where it (8 tokens) overtook a 120-token request on the other worker.
 against a service time of about 0.13 s. That test opened a new `httpx` client
 per request. In the M6 live check, with one reused client, 16 requests
 finished in 0.94 s and an unqueued request got its first token after 11 ms.
-Milestone 7 confirmed the cause: creating an `httpx` client per request adds
+The benchmarks confirmed the cause: creating an `httpx` client per request adds
 about 0.3 s outside the gateway, reusing one about 5 ms
 ([findings](benchmark_report.md)).
 

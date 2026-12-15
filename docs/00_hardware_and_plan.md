@@ -17,7 +17,7 @@ Date of inspection: 2026-12-13.
 | Disk | C: ~381 GB free | No constraint. |
 | Python | **Not installed** (only the Microsoft Store alias stub) | **Blocker** — must be installed before any code runs. |
 | git | **Not installed** | Needed for version control / public repo release. |
-| Docker | **Not installed** | Prometheus/Grafana must run as native Windows binaries or be deferred; Docker files will be provided but not required. |
+| Docker | **Not installed** | Prometheus/Grafana must run as native Windows binaries or be deferred; no Docker files are provided, because they could not be tested. |
 | nvidia-smi | Present | Used by the resource manager for GPU telemetry when available. |
 | winget | v1.30 present | Install path for Python and git. |
 

@@ -1,4 +1,4 @@
-# Reliability (Milestone 5)
+# Reliability
 
 Applies to `execution.mode: workers`. Worker crash detection, restart with
 backoff and the restart budget are described in [`workers.md`](workers.md);

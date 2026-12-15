@@ -7,54 +7,240 @@ Unless a table says otherwise, values are the median over repeated trials with t
 
 Machine: 6 cores / 12 threads, 15.8 GB RAM, Windows-11-10.0.26200-SP0, Python 3.12.10, PyTorch 2.15.0+cpu.
 
-| Experiment | Run | Commit | Minutes | Free RAM at start | Mains power |
-|---|---|---|---|---|---|
-| Experiment 1 | `20261215T133754Z-exp1_scheduling` | `a6f62a5` | 24.7 | 5,926 MB | yes |
+| Experiment | Run | Commit | Minutes | Free RAM at start | Mains power | Repeated trials |
+|---|---|---|---|---|---|---|
+| Experiment 1 | `20261215T162329Z-exp1_scheduling` | `b494cb7` | 33.9 | 6,504 MB | yes | 3 |
+| Experiment 2 | `20261215T165721Z-exp2_concurrency` | `b494cb7` | 32.5 | 6,719 MB | yes | 0 |
+| Experiment 3 | `20261215T172953Z-exp3_lifecycle` | `b494cb7` | 3.37 | 6,890 MB | yes | 0 |
+| Experiment 4 | `20261215T173315Z-exp4_failures` | `b494cb7` | 5.88 | 6,821 MB | yes | 0 |
+| Experiment 5 | `20261215T173908Z-exp5_streaming` | `b494cb7` | 8.04 | 6,651 MB | yes | 0 |
+| Experiment 6 | `20261215T174710Z-exp6_admission` | `b494cb7` | 25.0 | 6,864 MB | yes | 0 |
+
+*Repeated trials*: if other programs used more than 8% of the CPU during a trial of Experiment 1, 2, 5 or 6 (overload), it was repeated. The discarded attempts are listed in `metadata.json` and kept in the raw data.
 
 ## Experiment 1: scheduling policies
 
 ![exp1-latency](exp1-latency.png)
 
-**1 slot per worker, 60% load** (11.2 requests/s offered)
+**1 slot per worker, 60% load** (10.3 requests/s offered)
 
-| Policy | p50 ms | p95 ms | p99 ms | Mean queue wait ms | Inference p50 ms | Requests/s | Success % | Utilisation per worker | Host CPU % |
+| Policy | p50 ms | p95 ms | p99 ms | Mean queue wait ms | Inference p50 ms | Requests/s | Success % | Utilisation per worker | Other programs' CPU % |
 |---|---|---|---|---|---|---|---|---|---|
-| `fifo` | 133 (132–156) | 406 (391–540) | 501 (446–710) | 22.4 (19.4–44.2) | 125 (123–141) | 10.9 (10.3–11.1) | 100 | 66% / 53% / 38% | 27.5 (23.7–32.5) |
-| `least_loaded` | 141 (126–219) | 420 (378–923) | 558 (472–1,280) | 26.9 (20.0–120) | 129 (117–142) | 10.9 (10.3–11.1) | 100 | 57% / 53% / 55% | 33.0 (19.4–39.9) |
-| `resource_aware` | 129 (122–159) | 423 (346–1,020) | 574 (390–1,270) | 19.8 (13.5–72.2) | 119 (113–141) | 10.9 (10.3–11.1) | 100 | 51% / 50% / 50% | 23.4 (18.5–32.9) |
+| `fifo` | 145 (142–151) | 441 (403–476) | 561 (441–581) | 24.2 (8.20–31.0) | 137 (125–142) | 10.0 (9.47–10.5) | 100 | 65% / 53% / 40% | 3.76 (2.35–4.88) |
+| `least_loaded` | 147 (138–152) | 439 (408–466) | 523 (458–596) | 21.9 (9.76–30.2) | 135 (122–140) | 10.0 (9.47–10.5) | 100 | 50% / 52% / 52% | 2.40 (1.84–4.13) |
+| `resource_aware` | 146 (135–148) | 435 (409–458) | 525 (475–618) | 22.7 (10.4–29.5) | 135 (122–139) | 10.0 (9.47–10.5) | 100 | 51% / 51% / 52% | 2.52 (2.09–2.93) |
 
-**2 slots per worker, 60% load** (11.1 requests/s offered)
+**2 slots per worker, 60% load** (12.2 requests/s offered)
 
-| Policy | p50 ms | p95 ms | p99 ms | Mean queue wait ms | Inference p50 ms | Requests/s | Success % | Utilisation per worker | Host CPU % |
+| Policy | p50 ms | p95 ms | p99 ms | Mean queue wait ms | Inference p50 ms | Requests/s | Success % | Utilisation per worker | Other programs' CPU % |
 |---|---|---|---|---|---|---|---|---|---|
-| `fifo` | 150 (147–164) | 535 (468–563) | 607 (531–608) | 1.67 (1.39–2.86) | 145 (140–157) | 10.9 (10.2–11.0) | 100 | 60% / 29% / 10% | 18.0 (17.5–28.6) |
-| `least_loaded` | 121 (116–136) | 448 (361–506) | 548 (499–592) | 1.30 (1.06–1.49) | 115 (111–127) | 10.9 (10.2–11.0) | 100 | 28% / 29% / 26% | 16.7 (15.7–27.0) |
-| `resource_aware` | 123 (116–138) | 466 (372–517) | 588 (508–637) | 1.42 (1.13–2.03) | 117 (113–127) | 10.9 (10.2–11.0) | 100 | 30% / 29% / 27% | 16.8 (15.9–26.3) |
+| `fifo` | 152 (150–166) | 492 (466–626) | 564 (542–693) | 2.29 (1.98–3.65) | 146 (143–163) | 11.9 (11.2–12.1) | 100 | 62% / 34% / 11% | 2.89 (2.15–3.64) |
+| `least_loaded` | 122 (120–141) | 428 (418–542) | 533 (509–637) | 1.70 (1.17–2.21) | 118 (117–137) | 11.9 (11.2–12.1) | 100 | 31% / 33% / 30% | 2.29 (2.10–2.88) |
+| `resource_aware` | 131 (124–148) | 482 (433–595) | 603 (512–655) | 2.43 (1.65–3.87) | 125 (119–143) | 11.9 (11.2–12.1) | 100 | 33% / 33% / 34% | 2.72 (1.96–4.04) |
 
 **Saturated, 12 clients**
 
-| Policy | p50 ms | p95 ms | p99 ms | Mean queue wait ms | Inference p50 ms | Requests/s | Success % | Utilisation per worker | Host CPU % |
+| Policy | p50 ms | p95 ms | p99 ms | Mean queue wait ms | Inference p50 ms | Requests/s | Success % | Utilisation per worker | Other programs' CPU % |
 |---|---|---|---|---|---|---|---|---|---|
-| `fifo` | 604 (545–630) | 917 (823–937) | 1,060 (948–1,100) | 462 (411–476) | 139 (132–140) | 19.2 (18.5–21.6) | 100 | 99% / 99% / 99% | 30.0 (29.3–30.6) |
-| `least_loaded` | 612 (554–642) | 926 (831–959) | 1,060 (959–1,090) | 465 (417–482) | 140 (134–141) | 19.1 (18.3–21.2) | 100 | 99% / 99% / 99% | 30.0 (29.6–30.3) |
-| `resource_aware` | 603 (560–639) | 926 (905–956) | 1,060 (1,020–1,130) | 461 (434–484) | 138 (137–141) | 19.2 (18.2–20.5) | 100 | 100% / 99% / 99% | 30.4 (29.9–31.9) |
+| `fifo` | 584 (509–610) | 881 (796–915) | 993 (892–1,050) | 443 (391–459) | 131 (126–134) | 20.0 (19.3–22.7) | 100 | 99% / 99% / 99% | 2.70 (2.32–4.19) |
+| `least_loaded` | 553 (528–594) | 854 (806–879) | 979 (922–1,040) | 429 (403–448) | 130 (128–132) | 20.7 (19.7–22.0) | 100 | 99% / 99% / 99% | 2.26 (2.05–2.40) |
+| `resource_aware` | 551 (528–618) | 846 (797–927) | 963 (917–1,070) | 424 (399–469) | 130 (124–136) | 21.0 (18.9–22.2) | 100 | 99% / 99% / 99% | 2.70 (2.49–2.90) |
 
 ## Experiment 2: concurrency
 
-No complete run.
+![exp2-concurrency](exp2-concurrency.png)
+
+**1 worker × 2 threads**
+
+| Clients | Requests/s | Tokens/s | p50 ms | p99 ms | Max waiting | Refused % | Other failures | Slot utilisation | Host CPU % | Workers' RSS MB | Outside gateway p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 9.93 (9.27–10.9) | 499 | 92.6 | 265 (264–279) | 0 | 0 | 0 | 98% | 19.4 | 239 | 0.736 |
+| 2 | 9.67 (9.33–11.0) | 499 | 183 | 487 (442–515) | 1 | 0 | 0 | 99% | 19.7 | 239 | 0.814 |
+| 4 | 10.2 (9–10.7) | 510 | 402 | 787 (698–849) | 3 | 0 | 0 | 99% | 21.3 | 238 | 2.04 |
+| 8 | 9.67 (9.53–11.0) | 502 | 798 | 1,280 (1,240–1,360) | 7 | 0 | 0 | 99% | 19.5 | 239 | 3.27 |
+| 16 | 10.2 (9.67–11.1) | 510 | 1,540 | 2,130 (2,100–2,280) | 15 | 0 | 0 | 99% | 19.5 | 239 | 7.19 |
+| 32 | 9.27 (9–10.3) | 501 | 1,760 | 2,510 (2,310–2,720) | 16 | 85.2 (84.0–85.6) | 0 | 99% | 21.1 | 239 | 12.5 |
+| 64 | 9.40 (8.67–10.4) | 471 | 1,780 | 2,400 (2,140–2,520) | 16 | 94.6 (94.2–95.0) | 0 | 99% | 21.3 | 238 | 21.6 |
+
+**1 worker × 6 threads**
+
+| Clients | Requests/s | Tokens/s | p50 ms | p99 ms | Max waiting | Refused % | Other failures | Slot utilisation | Host CPU % | Workers' RSS MB | Outside gateway p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 8.33 (7.73–8.67) | 406 | 112 | 320 (315–330) | 0 | 0 | 0 | 98% | 53.5 | 240 | 1.15 |
+| 2 | 8.33 (7.73–9) | 406 | 166 | 601 (578–643) | 1 | 0 | 0 | 99% | 53.7 | 240 | 1.34 |
+| 4 | 8.40 (7.73–8.67) | 413 | 488 | 967 (847–1,030) | 3 | 0 | 0 | 99% | 53.6 | 240 | 2 |
+| 8 | 8.67 (7.73–8.73) | 414 | 896 | 1,660 (1,380–1,670) | 7 | 0 | 0 | 99% | 54.0 | 240 | 3.96 |
+| 16 | 8.67 (7.93–8.73) | 419 | 1,830 | 2,810 (2,510–2,830) | 15 | 0 | 0 | 99% | 53.6 | 240 | 19.2 |
+| 32 | 7.87 (6.93–8.33) | 409 | 2,070 | 2,960 (2,760–3,150) | 16 | 87.0 (86.4–88.1) | 0 | 99% | 54.1 | 240 | 12.5 |
+| 64 | 7.87 (6.87–9.07) | 391 | 2,100 | 2,780 (2,380–3,170) | 16 | 95.4 (94.8–95.8) | 0 | 99% | 54.7 | 240 | 20.2 |
+
+**2 workers × 2 threads**
+
+| Clients | Requests/s | Tokens/s | p50 ms | p99 ms | Max waiting | Refused % | Other failures | Slot utilisation | Host CPU % | Workers' RSS MB | Outside gateway p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 9.33 (9–9.87) | 480 | 96.4 | 271 (268–274) | 0 | 0 | 0 | 49% | 26.7 | 476 | 0.718 |
+| 2 | 15.5 (14.5–17.0) | 787 | 117 | 332 (314–340) | 0 | 0 | 0 | 98% | 37.7 | 477 | 1.22 |
+| 4 | 16.4 (14.2–16.5) | 801 | 217 | 624 (540–656) | 2 | 0 | 0 | 99% | 37.8 | 476 | 1.60 |
+| 8 | 15.3 (14.3–17.3) | 772 | 502 | 908 (855–1,120) | 6 | 0 | 0 | 99% | 39.6 | 476 | 2.82 |
+| 16 | 15.3 (14.8–16.7) | 812 | 1,020 | 1,470 (1,450–1,560) | 14 | 0 | 0 | 99% | 38.0 | 477 | 6.75 |
+| 32 | 15.4 (14.8–15.9) | 785 | 1,150 | 1,660 (1,580–1,670) | 16 | 77.1 (76.6–77.8) | 0 | 99% | 38.7 | 476 | 12.2 |
+| 64 | 15.7 (15.1–16.6) | 767 | 1,090 | 1,600 (1,520–1,710) | 16 | 91.5 (90.9–91.6) | 0 | 99% | 39.2 | 476 | 21.1 |
+
+**4 workers × 1 thread**
+
+| Clients | Requests/s | Tokens/s | p50 ms | p99 ms | Max waiting | Refused % | Other failures | Slot utilisation | Host CPU % | Workers' RSS MB | Outside gateway p95 ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 9.07 (8.60–9.73) | 460 | 99.1 | 281 (276–286) | 0 | 0 | 0 | 25% | 11.1 | 948 | 0.781 |
+| 2 | 15.3 (14.3–16.5) | 775 | 119 | 332 (321–340) | 0 | 0 | 0 | 49% | 20.4 | 948 | 0.927 |
+| 4 | 23.7 (21.7–25.4) | 1,200 | 152 | 438 (419–440) | 0 | 0 | 0 | 98% | 39.5 | 947 | 1.72 |
+| 8 | 23.3 (21.3–25.9) | 1,190 | 312 | 705 (681–750) | 4 | 0 | 0 | 99% | 40.1 | 946 | 2.40 |
+| 16 | 23.8 (21.1–26.3) | 1,210 | 646 | 1,090 (1,030–1,200) | 12 | 0 | 0 | 99% | 40.5 | 946 | 5.24 |
+| 32 | 23.4 (22.7–25.1) | 1,210 | 824 | 1,300 (1,270–1,400) | 16 | 66.0 (64.5–66.6) | 0 | 98% | 39.9 | 946 | 10.7 |
+| 64 | 22.9 (20.3–23.9) | 1,130 | 825 | 1,390 (1,300–1,430) | 16 | 87.6 (87.3–88.8) | 0 | 98% | 40.6 | 945 | 19.6 |
+
+Refused clients wait 0.25 s and try again, so the refused share depends on that wait. *Outside gateway* is the worst trial's p95 of time spent in the load generator and the network.
 
 ## Experiment 3: model lifecycle
 
-No complete run.
+**Load and unload**, 10 cycles, one worker. Median (range).
+
+| Measure | Value |
+|---|---|
+| Load, request to ready | 2.81 (2.76–3.01) s |
+| of which: in the worker (import PyTorch, verify checksums, read the weights) | 2.38 (2.35–2.60) s |
+| of which: everything else (check the registry, start the Python process, connect) | 0.418 (0.410–0.439) s |
+| Unload, including process exit | 0.342 (0.302–0.359) s |
+| Worker memory after loading (RSS) | 230 (230–231) MB |
+| Drop in the host's free memory on loading | 189 (169–356) MB |
+| Rise in the host's free memory on unloading | 187 (168–201) MB |
+| Worker process gone after every unload | yes |
+
+![exp3-replacement](exp3-replacement.png)
+
+**Version switch under load**, 6 switches, 2 workers, constant load from 4 clients.
+
+| Measure | During a switch | Otherwise |
+|---|---|---|
+| Requests | 460 | 824 |
+| Failed | 0 | 0 |
+| p50 latency, ms | 278 | 214 |
+| p95 latency, ms | 613 | 494 |
+| p99 latency, ms | 791 | 661 |
+
+New version ready after 5.06 (4.60–5.22) s; old workers gone 0.881 (0.738–1.06) s after that. Workers' total RSS: median 474 MB, peak 932 MB.
+
+> phase=replacement: other programs used 43% CPU
+>
+> Workers started during this measurement count as other programs, so this is an upper limit.
 
 ## Experiment 4: failure recovery
 
-No complete run.
+**Worker killed under load** (8 kills, real model, 2 workers, 4 clients). Detected after 77.9 (37.6–212) ms; the worker was serving again after 4.53 (4.15–4.86) s. 8 of 1190 requests were lost (8 worker_failed); 0 were retried.
+
+**Worker faults at a known token** (fake backend). Median (range).
+
+| Fault | When | n | Client saw | Error | Attempts | Client waited, s | All workers ready again, s |
+|---|---|---|---|---|---|---|---|
+| Hang (stall timeout 2 s) | before first token | 5 | 5 success | none | 2 | 2.23 (2.22–2.24) | 4.09 (3.99–4.43) |
+| Hang (stall timeout 2 s) | mid stream | 5 | 5 error | 5 worker_timeout | 1 | 2.05 (2.04–2.07) | 4.05 (3.99–4.46) |
+| Crash | before first token | 5 | 5 success | none | 2 | 0.274 (0.243–0.333) | 1.47 (1.01–1.51) |
+| Crash | mid stream | 5 | 5 error | 5 worker_failed | 1 | 0.148 (0.104–0.156) | 1.54 (1–1.58) |
+
+**Other faults.** Median (range).
+
+| Fault | n | Response | Reported after | Effect on other requests |
+|---|---|---|---|---|
+| Damaged checkpoint (real model) | 5 | 5 model_invalid | 4.65 (4.36–45.2) ms | none; 0 workers started |
+| Model cannot load | 5 | 5 model_load_failed | 0.477 (0.464–0.488) s | none |
+| Version switch to a model that cannot load | 5 | 5 model_replace_failed | 0.467 (0.451–0.483) s | none; old version kept serving |
+| Burst of 64 requests into 2 slots + 16 queue places | 5 | 230 rejected, 90 success | 61.1 (48.5–84.7) ms | accepted ones all finished; drained in 1.22 (0.906–1.36) s |
+| Client leaves while its request runs | 20 | generation stopped | 19.0 (18.2–20.2) ms until the slot was free | none |
+| Client leaves while its request is queued | 20 | left the queue | 16.3 (4.36–21.9) ms | none |
+
+**Malformed requests.** 0 were executed by a worker; the next valid request: success.
+
+| Case | Status | Code | p50 ms | Max ms |
+|---|---|---|---|---|
+| not json | 400 | invalid_request | 4.96 | 5.63 |
+| missing messages | 400 | invalid_request | 5.08 | 5.28 |
+| empty messages | 400 | invalid_request | 5.09 | 5.38 |
+| wrong type | 400 | invalid_request | 5.08 | 5.57 |
+| unknown role | 400 | invalid_request | 5.06 | 5.26 |
+| negative max tokens | 400 | invalid_request | 5.07 | 5.42 |
+| too long for context | 400 | context_length_exceeded | 5.26 | 5.40 |
+| unknown model | 404 | model_not_found | 5.26 | 5.70 |
+| path as model | 400 | invalid_request | 5.28 | 5.69 |
+
+> fault=worker_kill: other programs used 17% CPU
+>
+> Workers started during this measurement count as other programs, so this is an upper limit.
 
 ## Experiment 5: streaming
 
-No complete run.
+![exp5-streaming](exp5-streaming.png)
+
+| Prompt | Clients | First token p50 ms | First token p95 ms | Gap p50 ms | Gap p95 ms | Total p50 ms |
+|---|---|---|---|---|---|---|
+| short | 1 | 5.30 (5.19–5.53) | 6.18 (6.10–6.51) | 1.97 (1.88–2) | 3.68 (3.49–3.74) | 129 (124–131) |
+| short | 2 | 5.75 (5.56–6.10) | 7.73 (7.40–7.74) | 2.30 (2.22–2.47) | 4.31 (4.13–4.60) | 152 (146–161) |
+| short | 4 | 157 (156–160) | 165 (163–168) | 2.33 (2.32–2.37) | 4.35 (4.29–4.44) | 304 (303–310) |
+| short | 8 | 457 (433–460) | 530 (512–558) | 2.31 (2.23–2.31) | 4.27 (4.13–4.32) | 606 (570–608) |
+| long | 1 | 9.71 (9.60–9.87) | 11.2 (10.6–11.8) | 2.08 (2.07–2.10) | 2.62 (2.61–2.72) | 142 (141–144) |
+| long | 2 | 11.3 (11.2–11.3) | 13.5 (13.4–14.0) | 2.55 (2.55–2.57) | 3.91 (3.86–3.98) | 176 (175–177) |
+| long | 4 | 182 (177–190) | 206 (187–215) | 2.53 (2.46–2.62) | 4.02 (3.68–4.08) | 344 (334–358) |
+| long | 8 | 535 (523–542) | 617 (611–622) | 2.57 (2.53–2.61) | 4.09 (4.01–4.21) | 699 (684–710) |
+
+**Streamed or not**, one request at a time. Median (range), ms.
+
+|  | First output | Total |
+|---|---|---|
+| streamed | 5.47 (5.04–6.03) | 134 (126–142) |
+| not streamed | 132 (126–148) | 132 (126–148) |
+
+**Where the client's time goes**, 16-token request. Median (range), ms.
+
+| Client | Seen by client | Inside the gateway | Difference |
+|---|---|---|---|
+| harness | 33.2 (32.1–45.4) | 32.6 (31.5–44.7) | 0.644 (0.563–0.830) |
+| httpx open connection | 38.4 (37.2–48.7) | 33.3 (32.4–42.8) | 4.99 (4.78–6.06) |
+| httpx new connection | 41.6 (39.8–48.0) | 33.9 (32.7–40.0) | 7.33 (6.99–11.5) |
+| httpx new client | 339 (324–390) | 33.4 (31.8–44.9) | 306 (292–348) |
+
+**Client leaves mid-stream** (40 times, after 5 tokens of a 200-token request, real model). 40 generations were cancelled in the worker, after 6 (6–6) tokens. The slot was free after 3.37 (2.09–4.73) ms.
 
 ## Experiment 6: admission control
 
-No complete run.
+![exp6-overload](exp6-overload.png)
+
+**Overload.** Measured capacity 14.9 requests/s; deadline 10 s.
+
+| Load | Protection | Succeeded | Refused | Timed out | Within 2 s, per s | p50 s | p95 s | Longest queue | Gateway RSS MB | Workers' RSS MB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.5× | no protection | 100% | 0% | 0% | 7.85 (7.80–7.95) | 0.114 (0.112–0.125) | 0.351 (0.308–0.436) | 3 | 225 | 476 |
+| 0.5× | queue limit 16 | 100% | 0% | 0% | 7.85 (7.80–7.95) | 0.119 (0.116–0.130) | 0.398 (0.318–0.432) | 4 | 226 | 476 |
+| 0.5× | admission control, 12 in flight | 100% | 0% | 0% | 7.85 (7.80–7.95) | 0.119 (0.109–0.126) | 0.354 (0.333–0.431) | 3 | 225 | 476 |
+| 1× | no protection | 100% | 0% | 0% | 14.5 (14.1–15.2) | 0.367 (0.357–0.540) | 0.914 (0.822–1.07) | 18 | 227 | 476 |
+| 1× | queue limit 16 | 99% | 1% | 0% | 14.5 (13.8–14.9) | 0.545 (0.460–0.636) | 1.02 (0.854–1.19) | 16 | 228 | 475 |
+| 1× | admission control, 12 in flight | 94% | 6% | 0% | 14.1 (12.7–14.5) | 0.437 (0.365–0.568) | 0.964 (0.930–1.04) | 10 | 227 | 476 |
+| 1.5× | no protection | 98% | 0% | 2% | 4.10 (3.70–4.45) | 4.62 (4.25–5.29) | 9.55 (8.45–9.68) | 165 | 241 | 476 |
+| 1.5× | queue limit 16 | 70% | 30% | 0% | 15.3 (14.4–16.6) | 1.10 (0.995–1.14) | 1.44 (1.43–1.66) | 16 | 229 | 475 |
+| 1.5× | admission control, 12 in flight | 69% | 31% | 0% | 15.6 (13.8–16.3) | 0.665 (0.596–0.751) | 1.01 (0.973–1.18) | 10 | 228 | 476 |
+| 2× | no protection | 69% | 0% | 31% | 2.80 (2.45–2.80) | 6.94 (6.59–6.95) | 9.98 (9.97–9.98) | 315 | 268 | 476 |
+| 2× | queue limit 16 | 52% | 48% | 0% | 14.9 (13.6–17.7) | 1.19 (0.960–1.31) | 1.58 (1.48–1.70) | 16 | 230 | 476 |
+| 2× | admission control, 12 in flight | 54% | 46% | 0% | 15.8 (14.6–17.4) | 0.724 (0.613–0.776) | 1.04 (0.995–1.09) | 10 | 229 | 476 |
+| 3× | no protection | 39% | 0% | 61% | 2.20 (2.20–2.30) | 7.69 (7.42–8.08) | 9.99 (9.98–10.0) | 481 | 276 | 477 |
+| 3× | queue limit 16 | 35% | 65% | 0% | 15.4 (14.2–16.7) | 1.18 (1.11–1.34) | 1.54 (1.49–1.68) | 16 | 232 | 475 |
+| 3× | admission control, 12 in flight | 34% | 66% | 0% | 15.3 (14.7–15.6) | 0.758 (0.755–0.790) | 1.15 (1.05–1.19) | 10 | 230 | 476 |
+
+**Memory pressure.** Another program takes memory in steps while 4 clients keep sending.
+
+| Arm | Taken MB | Free MB (median) | Floor MB | Requests | Succeeded | Refused |
+|---|---|---|---|---|---|---|
+| without admission control | 0 | 6,150 | none | 138 | 138 | 0 |
+| without admission control | 900 | 5,260 | none | 120 | 120 | 0 |
+| without admission control | 1,800 | 4,300 | none | 117 | 117 | 0 |
+| without admission control | 0 | 6,090 | none | 131 | 131 | 0 |
+| with admission control | 0 | 6,110 | 5,060 | 132 | 132 | 0 |
+| with admission control | 900 | 5,220 | 5,060 | 119 | 119 | 0 |
+| with admission control | 1,800 | 4,290 | 5,060 | 115 | 7 | 108 |
+| with admission control | 0 | 6,050 | 5,060 | 134 | 122 | 12 |

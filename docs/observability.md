@@ -1,4 +1,4 @@
-# Observability (Milestone 6)
+# Observability
 
 Three parts: Prometheus metrics at `GET /metrics`, structured JSON logs that
 trace each request through every stage, and a Grafana dashboard with example

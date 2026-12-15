@@ -1,4 +1,4 @@
-# Worker management (Milestone 3)
+# Worker management
 
 ## Processes and protocol
 
@@ -80,8 +80,8 @@ STOPPED.
   the registry and never a client path. It starts `replicas` workers within
   `workers.max_workers`. It is idempotent: loading a loaded or loading
   version returns its state. Loading a different version while one is
-  deployed returns `409 version_conflict`; hot replacement is not
-  implemented yet.
+  deployed returns `409 version_conflict`; use
+  [`replace`](reliability.md) to switch versions.
 * **Unload** drains by default: workers go to DRAINING, in-flight requests
   finish (up to `drain_timeout_s`) and new ones get 503. Then `shutdown` is
   sent and the process is killed after `shutdown_grace_s` if needed.
@@ -105,7 +105,7 @@ Single observations from one run. Repeated measurements are in the
 ## Slot release order
 
 A worker frees a request's slot *before* it sends the final `done` or `error`
-message, in one event-loop step. Until Milestone 6 the order was reversed, so
+message, in one event-loop step. The order was once reversed, so
 on a busy host the control plane could dispatch the next request too early and
 have it refused with `503 worker_busy`. `tests/unit/test_worker_runtime.py`
 covers this.

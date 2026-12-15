@@ -1,4 +1,4 @@
-# FORGE gateway API (Milestones 2–6)
+# FORGE gateway API
 
 FORGE implements a **subset** of the OpenAI chat-completions interface. It
 does not claim full compatibility; unsupported features are rejected with

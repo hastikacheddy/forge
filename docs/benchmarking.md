@@ -17,12 +17,13 @@ python -m apps.benchmark run
 python -m apps.benchmark report
 ```
 
-`run` takes about 65 minutes on the reference laptop; `run exp1 exp5` runs only
+`run` takes about two hours on the reference laptop; `run exp1 exp5` runs only
 those two. It needs the trained model in `models/checkpoints/forge-tiny/1.0.0`.
 `--profile smoke` checks in a few minutes that everything works. It uses a fake
 model, so its numbers mean nothing, and `report` ignores it.
 
-Keep the machine plugged in, awake and otherwise idle.
+Keep the machine plugged in, awake (a closed lid puts it to sleep) and otherwise idle.
+Trials wait while other programs are busy, so a busy machine makes the run longer.
 
 ## Design
 
@@ -35,7 +36,7 @@ Keep the machine plugged in, awake and otherwise idle.
   trials.
 * **Fixed output length.** The model normally stops after 7–23 tokens. The
   backend option `ignore_stop_tokens` makes `max_tokens` exact: 16 (40%),
-  48 (40%) or 128 (20%) tokens.
+  48 (40%) or 128 (20%) tokens. Every load phase checks this and fails otherwise.
 * **Two kinds of load.** *Closed loop*: N clients, each sending its next
   request when the last one ends. *Open loop*: requests arrive at random times
   at a fixed average rate, whether or not earlier ones have finished. Open-loop
@@ -66,9 +67,20 @@ request. All three would have to be written on top of Locust anyway.
 
 ## Is something else using the machine?
 
-Host CPU use is sampled during every measurement. Compare it between
-configurations that do the same work: if it differs, another program was
-running and the comparison is not fair. This is not checked automatically.
+Every load phase compares the CPU time of the whole machine with that of the
+benchmark, the gateway and the workers. The rest belongs to other programs.
+
+* **Before a trial**, the run waits until other programs use at most 4% of the CPU.
+* **After a trial**, it is repeated if they used more than 8%. The decision looks
+  only at CPU time, never at the result. Discarded attempts stay in the raw data
+  (`discarded`) and are counted in the report.
+* **Experiments 3, 4 and the memory test of 6** kill workers, switch versions or take
+  memory, so they are not repeated, only marked. Workers started during a phase
+  count as other programs there, which makes the value too high.
+* **If the computer sleeps**, the experiment fails and the next one starts.
+
+The limits are in `benchmarks/profiles/full.yaml`. Other programs can still disturb
+memory bandwidth, caches and clock speed without using much CPU.
 
 ## Saved data
 
@@ -82,9 +94,7 @@ Each experiment writes one directory, `benchmarks/results/<time>-<experiment>/`:
 | `events.jsonl.gz` | kills, swaps, loads and similar |
 | `summary.json` | statistics calculated from the above |
 
-User names, host names, local paths and keys are not recorded. In the published
-Experiment 4 run, a temporary directory in four settings was replaced with
-`<tmp>` afterwards, because it contained a user name. No measurement was changed.
+User names, host names, local paths and keys are not recorded.
 
 ## Reproducibility
 

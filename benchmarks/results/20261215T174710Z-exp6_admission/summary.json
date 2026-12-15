@@ -1,0 +1,7042 @@
+{
+ "overload": {
+  "capacity_rps": 14.916667,
+  "deadline_s": 10,
+  "target_s": 2,
+  "max_in_flight": 12,
+  "cells": [
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 0.5,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 19.91724,
+    "requests": 156,
+    "success": 156,
+    "outcomes": {
+     "success": 156
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.8,
+    "output_tokens_per_s": 373.6,
+    "latency_s": {
+     "n": 156,
+     "mean": 0.142067,
+     "p50": 0.111659,
+     "p95": 0.350995,
+     "p99": 0.439844,
+     "min": 0.033409,
+     "max": 0.598271
+    },
+    "ttft_s": {
+     "n": 156,
+     "mean": 0.035285,
+     "p50": 0.015236,
+     "p95": 0.15084,
+     "p99": 0.283721,
+     "min": 0.00514,
+     "max": 0.316617
+    },
+    "queue_wait_s": {
+     "n": 156,
+     "mean": 0.024344,
+     "p50": 0.0003,
+     "p95": 0.144775,
+     "p99": 0.277225,
+     "min": 0.0002,
+     "max": 0.3103
+    },
+    "inference_s": {
+     "n": 156,
+     "mean": 0.111418,
+     "p50": 0.0971,
+     "p95": 0.315575,
+     "p99": 0.32659,
+     "min": 0.0319,
+     "max": 0.3437
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 156,
+     "mean": 0.000913,
+     "p50": 0.000715,
+     "p95": 0.001811,
+     "p99": 0.00402,
+     "min": 0.000433,
+     "max": 0.004822
+    },
+    "send_lag_s": {
+     "n": 156,
+     "mean": -0.000591,
+     "p50": -0.003546,
+     "p95": 0.022974,
+     "p99": 0.024831,
+     "min": -0.02584,
+     "max": 0.029313
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.190039,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.439549,
+     "forge-tiny-1": 0.431972
+    },
+    "utilisation": 0.43576,
+    "waiting": {
+     "n": 39,
+     "mean": 0.205128,
+     "p50": 0.0,
+     "p95": 1.1,
+     "p99": 2.0,
+     "min": 0,
+     "max": 2
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 473.728205,
+     "p50": 473.7,
+     "p95": 475.62,
+     "p99": 475.8,
+     "min": 472.1,
+     "max": 475.8
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.215385,
+     "p50": 224.3,
+     "p95": 224.4,
+     "p99": 224.4,
+     "min": 223.7,
+     "max": 224.4
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6314.722756,
+     "p50": 6320.070312,
+     "p95": 6326.519141,
+     "p99": 6328.339609,
+     "min": 6293.476562,
+     "max": 6328.617188
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 23.787179,
+     "p50": 21.9,
+     "p95": 34.27,
+     "p99": 39.026,
+     "min": 10.3,
+     "max": 39.9
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 5.494872,
+     "p50": 5.7,
+     "p95": 12.77,
+     "p99": 15.448,
+     "min": 0.0,
+     "max": 15.6
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 156,
+    "within_target_rps": 7.8
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 1.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 21.27809,
+    "requests": 304,
+    "success": 304,
+    "outcomes": {
+     "success": 304
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 14.2,
+    "output_tokens_per_s": 713.6,
+    "latency_s": {
+     "n": 304,
+     "mean": 0.442536,
+     "p50": 0.367087,
+     "p95": 1.074997,
+     "p99": 1.274678,
+     "min": 0.038531,
+     "max": 1.345155
+    },
+    "ttft_s": {
+     "n": 304,
+     "mean": 0.317229,
+     "p50": 0.218182,
+     "p95": 0.964769,
+     "p99": 1.035761,
+     "min": 0.005391,
+     "max": 1.079492
+    },
+    "queue_wait_s": {
+     "n": 304,
+     "mean": 0.309905,
+     "p50": 0.2122,
+     "p95": 0.95824,
+     "p99": 1.028105,
+     "min": 0.0002,
+     "max": 1.0723
+    },
+    "inference_s": {
+     "n": 304,
+     "mean": 0.130006,
+     "p50": 0.11865,
+     "p95": 0.33981,
+     "p99": 0.345494,
+     "min": 0.032,
+     "max": 0.3545
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 304,
+     "mean": 0.001095,
+     "p50": 0.00087,
+     "p95": 0.002029,
+     "p99": 0.002774,
+     "min": 0.000537,
+     "max": 0.008609
+    },
+    "send_lag_s": {
+     "n": 304,
+     "mean": -0.006814,
+     "p50": -0.008032,
+     "p95": 0.00062,
+     "p99": 0.018713,
+     "min": -0.019156,
+     "max": 0.024468
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.233555,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.928142,
+     "forge-tiny-1": 0.927661
+    },
+    "utilisation": 0.927901,
+    "waiting": {
+     "n": 42,
+     "mean": 4.571429,
+     "p50": 3.0,
+     "p95": 10.0,
+     "p99": 16.77,
+     "min": 0,
+     "max": 18
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 474.404762,
+     "p50": 474.3,
+     "p95": 475.7,
+     "p99": 476.2,
+     "min": 472.3,
+     "max": 476.2
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 225.535714,
+     "p50": 225.55,
+     "p95": 226.665,
+     "p99": 226.7,
+     "min": 224.4,
+     "max": 226.7
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6296.956101,
+     "p50": 6297.070312,
+     "p95": 6301.660156,
+     "p99": 6304.888008,
+     "min": 6288.957031,
+     "max": 6306.628906
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 36.616667,
+     "p50": 37.15,
+     "p95": 43.3,
+     "p99": 44.839,
+     "min": 23.2,
+     "max": 45.7
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 8.602381,
+     "p50": 9.1,
+     "p95": 16.1,
+     "p99": 18.8,
+     "min": 0.0,
+     "max": 18.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 304,
+    "within_target_rps": 15.2
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 1.5,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 29.892104,
+    "requests": 446,
+    "success": 426,
+    "outcomes": {
+     "success": 426,
+     "timeout": 20
+    },
+    "error_codes": {
+     "deadline_exceeded": 20
+    },
+    "success_rate": 0.955157,
+    "throughput_rps": 13.9,
+    "output_tokens_per_s": 701.6,
+    "latency_s": {
+     "n": 426,
+     "mean": 5.398472,
+     "p50": 5.285204,
+     "p95": 9.683701,
+     "p99": 9.977072,
+     "min": 0.041947,
+     "max": 9.998139
+    },
+    "ttft_s": {
+     "n": 426,
+     "mean": 5.269002,
+     "p50": 5.173372,
+     "p95": 9.481835,
+     "p99": 9.913807,
+     "min": 0.0053,
+     "max": 9.957833
+    },
+    "queue_wait_s": {
+     "n": 426,
+     "mean": 5.261461,
+     "p50": 5.16545,
+     "p95": 9.46555,
+     "p99": 9.904125,
+     "min": 0.0002,
+     "max": 9.9515
+    },
+    "inference_s": {
+     "n": 426,
+     "mean": 0.134323,
+     "p50": 0.12135,
+     "p95": 0.353525,
+     "p99": 0.41575,
+     "min": 0.0359,
+     "max": 0.5443
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 426,
+     "mean": 0.001531,
+     "p50": 0.001174,
+     "p95": 0.003287,
+     "p99": 0.005167,
+     "min": 0.000538,
+     "max": 0.009625
+    },
+    "send_lag_s": {
+     "n": 446,
+     "mean": -0.00787,
+     "p50": -0.007695,
+     "p95": -0.000816,
+     "p99": 0.000896,
+     "min": -0.018992,
+     "max": 0.009434
+    },
+    "retried": 0,
+    "other_cpu_percent": 5.074653,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.991892,
+     "forge-tiny-1": 0.987728
+    },
+    "utilisation": 0.98981,
+    "waiting": {
+     "n": 59,
+     "mean": 82.610169,
+     "p50": 85.0,
+     "p95": 153.4,
+     "p99": 163.84,
+     "min": 0,
+     "max": 165
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 473.938983,
+     "p50": 473.9,
+     "p95": 476.1,
+     "p99": 476.2,
+     "min": 471.3,
+     "max": 476.2
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 236.413559,
+     "p50": 237.6,
+     "p95": 241.4,
+     "p99": 241.4,
+     "min": 227.0,
+     "max": 241.4
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6194.89473,
+     "p50": 6177.210938,
+     "p95": 6305.861328,
+     "p99": 6308.964063,
+     "min": 6160.703125,
+     "max": 6309.167969
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 40.80678,
+     "p50": 38.7,
+     "p95": 51.6,
+     "p99": 62.082,
+     "min": 35.0,
+     "max": 69.1
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 12.230508,
+     "p50": 12.5,
+     "p95": 21.9,
+     "p99": 25.0,
+     "min": 0.0,
+     "max": 25.0
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 74,
+    "within_target_rps": 3.7
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 2.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 29.990268,
+    "requests": 582,
+    "success": 409,
+    "outcomes": {
+     "success": 409,
+     "timeout": 173
+    },
+    "error_codes": {
+     "deadline_exceeded": 173
+    },
+    "success_rate": 0.702749,
+    "throughput_rps": 14.15,
+    "output_tokens_per_s": 700.0,
+    "latency_s": {
+     "n": 409,
+     "mean": 6.336921,
+     "p50": 6.95296,
+     "p95": 9.972622,
+     "p99": 9.990499,
+     "min": 0.039318,
+     "max": 9.999194
+    },
+    "ttft_s": {
+     "n": 409,
+     "mean": 6.226393,
+     "p50": 6.686737,
+     "p95": 9.924418,
+     "p99": 9.948213,
+     "min": 0.005139,
+     "max": 9.961161
+    },
+    "queue_wait_s": {
+     "n": 409,
+     "mean": 6.218836,
+     "p50": 6.6793,
+     "p95": 9.91646,
+     "p99": 9.939428,
+     "min": 0.0002,
+     "max": 9.9527
+    },
+    "inference_s": {
+     "n": 409,
+     "mean": 0.115334,
+     "p50": 0.0483,
+     "p95": 0.34864,
+     "p99": 0.366448,
+     "min": 0.0318,
+     "max": 0.4518
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 409,
+     "mean": 0.00173,
+     "p50": 0.001517,
+     "p95": 0.003313,
+     "p99": 0.007162,
+     "min": 0.000742,
+     "max": 0.009301
+    },
+    "send_lag_s": {
+     "n": 582,
+     "mean": -0.007776,
+     "p50": -0.00792,
+     "p95": -0.000201,
+     "p99": 0.001262,
+     "min": -0.018202,
+     "max": 0.004437
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.700517,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.992522,
+     "forge-tiny-1": 0.989949
+    },
+    "utilisation": 0.991235,
+    "waiting": {
+     "n": 59,
+     "mean": 144.372881,
+     "p50": 145.0,
+     "p95": 264.8,
+     "p99": 277.1,
+     "min": 7,
+     "max": 280
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 473.422034,
+     "p50": 473.2,
+     "p95": 474.7,
+     "p99": 475.8,
+     "min": 472.4,
+     "max": 475.8
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 256.481356,
+     "p50": 257.6,
+     "p95": 265.6,
+     "p99": 265.6,
+     "min": 241.8,
+     "max": 265.6
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6177.991525,
+     "p50": 6176.128906,
+     "p95": 6197.184375,
+     "p99": 6203.329531,
+     "min": 6153.085938,
+     "max": 6203.460938
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 38.4,
+     "p50": 38.3,
+     "p95": 43.76,
+     "p99": 44.846,
+     "min": 34.0,
+     "max": 45.6
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 10.764407,
+     "p50": 9.4,
+     "p95": 19.11,
+     "p99": 21.9,
+     "min": 3.1,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 56,
+    "within_target_rps": 2.8
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 3.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 29.985861,
+    "requests": 906,
+    "success": 339,
+    "outcomes": {
+     "success": 339,
+     "timeout": 567
+    },
+    "error_codes": {
+     "deadline_exceeded": 567
+    },
+    "success_rate": 0.374172,
+    "throughput_rps": 12.9,
+    "output_tokens_per_s": 564.0,
+    "latency_s": {
+     "n": 339,
+     "mean": 6.556874,
+     "p50": 7.41862,
+     "p95": 9.983742,
+     "p99": 9.997228,
+     "min": 0.049904,
+     "max": 9.999663
+    },
+    "ttft_s": {
+     "n": 339,
+     "mean": 6.459152,
+     "p50": 7.23705,
+     "p95": 9.944611,
+     "p99": 9.960265,
+     "min": 0.006192,
+     "max": 9.961702
+    },
+    "queue_wait_s": {
+     "n": 339,
+     "mean": 6.450273,
+     "p50": 7.2279,
+     "p95": 9.9371,
+     "p99": 9.953706,
+     "min": 0.0002,
+     "max": 9.955
+    },
+    "inference_s": {
+     "n": 339,
+     "mean": 0.102672,
+     "p50": 0.0466,
+     "p95": 0.34983,
+     "p99": 0.357136,
+     "min": 0.0359,
+     "max": 0.3667
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 339,
+     "mean": 0.002506,
+     "p50": 0.001832,
+     "p95": 0.004573,
+     "p99": 0.011154,
+     "min": 0.000672,
+     "max": 0.073552
+    },
+    "send_lag_s": {
+     "n": 906,
+     "mean": -0.007717,
+     "p50": -0.007834,
+     "p95": -0.000458,
+     "p99": 0.001293,
+     "min": -0.018926,
+     "max": 0.076364
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.301411,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.98992,
+     "forge-tiny-1": 0.988044
+    },
+    "utilisation": 0.988982,
+    "waiting": {
+     "n": 59,
+     "mean": 262.033898,
+     "p50": 274.0,
+     "p95": 452.2,
+     "p99": 456.42,
+     "min": 7,
+     "max": 457
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 473.549153,
+     "p50": 473.4,
+     "p95": 474.91,
+     "p99": 475.2,
+     "min": 471.6,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 263.437288,
+     "p50": 269.6,
+     "p95": 273.0,
+     "p99": 273.0,
+     "min": 241.9,
+     "max": 273.0
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6162.060381,
+     "p50": 6151.519531,
+     "p95": 6219.426562,
+     "p99": 6227.614219,
+     "min": 6117.175781,
+     "max": 6227.890625
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 38.135593,
+     "p50": 37.7,
+     "p95": 41.82,
+     "p99": 43.672,
+     "min": 34.5,
+     "max": 44.6
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 11.188136,
+     "p50": 9.7,
+     "p95": 18.26,
+     "p99": 21.95,
+     "min": 3.0,
+     "max": 26.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 46,
+    "within_target_rps": 2.3
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 0.5,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 19.908965,
+    "requests": 156,
+    "success": 156,
+    "outcomes": {
+     "success": 156
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.8,
+    "output_tokens_per_s": 373.6,
+    "latency_s": {
+     "n": 156,
+     "mean": 0.158793,
+     "p50": 0.115948,
+     "p95": 0.398446,
+     "p99": 0.470575,
+     "min": 0.03464,
+     "max": 0.631498
+    },
+    "ttft_s": {
+     "n": 156,
+     "mean": 0.046106,
+     "p50": 0.017094,
+     "p95": 0.251713,
+     "p99": 0.317496,
+     "min": 0.005346,
+     "max": 0.353466
+    },
+    "queue_wait_s": {
+     "n": 156,
+     "mean": 0.035124,
+     "p50": 0.0003,
+     "p95": 0.244025,
+     "p99": 0.3096,
+     "min": 0.0002,
+     "max": 0.3474
+    },
+    "inference_s": {
+     "n": 156,
+     "mean": 0.117531,
+     "p50": 0.10015,
+     "p95": 0.332825,
+     "p99": 0.375785,
+     "min": 0.0322,
+     "max": 0.4364
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 156,
+     "mean": 0.000934,
+     "p50": 0.000755,
+     "p95": 0.001787,
+     "p99": 0.002404,
+     "min": 0.000532,
+     "max": 0.004989
+    },
+    "send_lag_s": {
+     "n": 156,
+     "mean": -0.002103,
+     "p50": -0.003795,
+     "p95": 0.019046,
+     "p99": 0.021997,
+     "min": -0.027933,
+     "max": 0.023496
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.982306,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.415878,
+     "forge-tiny-1": 0.503727
+    },
+    "utilisation": 0.459803,
+    "waiting": {
+     "n": 39,
+     "mean": 0.25641,
+     "p50": 0.0,
+     "p95": 2.0,
+     "p99": 3.24,
+     "min": 0,
+     "max": 4
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 473.033333,
+     "p50": 472.8,
+     "p95": 475.6,
+     "p99": 475.6,
+     "min": 471.1,
+     "max": 475.6
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.828205,
+     "p50": 224.9,
+     "p95": 224.91,
+     "p99": 225.0,
+     "min": 224.3,
+     "max": 225.0
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6297.127905,
+     "p50": 6312.066406,
+     "p95": 6334.389844,
+     "p99": 6335.975469,
+     "min": 6246.007812,
+     "max": 6336.132812
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 25.251282,
+     "p50": 23.7,
+     "p95": 39.11,
+     "p99": 44.192,
+     "min": 10.9,
+     "max": 46.7
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 4.630769,
+     "p50": 3.1,
+     "p95": 9.91,
+     "p99": 12.482,
+     "min": 0.0,
+     "max": 12.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 156,
+    "within_target_rps": 7.8
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 1.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 21.143732,
+    "requests": 304,
+    "success": 299,
+    "outcomes": {
+     "success": 299,
+     "rejected": 5
+    },
+    "error_codes": {
+     "queue_full": 5
+    },
+    "success_rate": 0.983553,
+    "throughput_rps": 14.1,
+    "output_tokens_per_s": 712.0,
+    "latency_s": {
+     "n": 299,
+     "mean": 0.55956,
+     "p50": 0.545125,
+     "p95": 1.190609,
+     "p99": 1.277361,
+     "min": 0.039129,
+     "max": 1.501385
+    },
+    "ttft_s": {
+     "n": 299,
+     "mean": 0.430189,
+     "p50": 0.373048,
+     "p95": 1.006676,
+     "p99": 1.170333,
+     "min": 0.005267,
+     "max": 1.237102
+    },
+    "queue_wait_s": {
+     "n": 299,
+     "mean": 0.423029,
+     "p50": 0.3652,
+     "p95": 1.00061,
+     "p99": 1.16402,
+     "min": 0.0002,
+     "max": 1.2263
+    },
+    "inference_s": {
+     "n": 299,
+     "mean": 0.134194,
+     "p50": 0.122,
+     "p95": 0.35073,
+     "p99": 0.357904,
+     "min": 0.0348,
+     "max": 0.3605
+    },
+    "rejection_latency_s": {
+     "n": 5,
+     "mean": 0.00337,
+     "p50": 0.002574,
+     "p95": 0.005535,
+     "p99": 0.00567,
+     "min": 0.001834,
+     "max": 0.005704
+    },
+    "outside_server_s": {
+     "n": 299,
+     "mean": 0.001143,
+     "p50": 0.000878,
+     "p95": 0.002365,
+     "p99": 0.004455,
+     "min": 0.000599,
+     "max": 0.005261
+    },
+    "send_lag_s": {
+     "n": 304,
+     "mean": -0.007322,
+     "p50": -0.008169,
+     "p95": 0.000336,
+     "p99": 0.011189,
+     "min": -0.017609,
+     "max": 0.020372
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.72193,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.941999,
+     "forge-tiny-1": 0.953596
+    },
+    "utilisation": 0.947797,
+    "waiting": {
+     "n": 42,
+     "mean": 6.309524,
+     "p50": 5.5,
+     "p95": 13.0,
+     "p99": 15.0,
+     "min": 0,
+     "max": 15
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.395238,
+     "p50": 473.2,
+     "p95": 475.1,
+     "p99": 475.3,
+     "min": 471.8,
+     "max": 475.3
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 226.307143,
+     "p50": 226.35,
+     "p95": 227.385,
+     "p99": 227.4,
+     "min": 225.1,
+     "max": 227.4
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6315.942057,
+     "p50": 6315.863281,
+     "p95": 6323.875586,
+     "p99": 6326.904609,
+     "min": 6294.710938,
+     "max": 6327.164062
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 37.192857,
+     "p50": 37.4,
+     "p95": 41.475,
+     "p99": 43.375,
+     "min": 24.9,
+     "max": 44.4
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 8.547619,
+     "p50": 9.4,
+     "p95": 15.6,
+     "p99": 15.895,
+     "min": 0.0,
+     "max": 16.1
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 299,
+    "within_target_rps": 14.95
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 1.5,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 21.355667,
+    "requests": 446,
+    "success": 331,
+    "outcomes": {
+     "success": 331,
+     "rejected": 115
+    },
+    "error_codes": {
+     "queue_full": 115
+    },
+    "success_rate": 0.742152,
+    "throughput_rps": 15.7,
+    "output_tokens_per_s": 748.8,
+    "latency_s": {
+     "n": 331,
+     "mean": 0.948425,
+     "p50": 0.995141,
+     "p95": 1.429125,
+     "p99": 1.597774,
+     "min": 0.039349,
+     "max": 1.77816
+    },
+    "ttft_s": {
+     "n": 331,
+     "mean": 0.826376,
+     "p50": 0.873036,
+     "p95": 1.256751,
+     "p99": 1.430449,
+     "min": 0.005505,
+     "max": 1.536035
+    },
+    "queue_wait_s": {
+     "n": 331,
+     "mean": 0.819621,
+     "p50": 0.8646,
+     "p95": 1.2495,
+     "p99": 1.42452,
+     "min": 0.0002,
+     "max": 1.5304
+    },
+    "inference_s": {
+     "n": 331,
+     "mean": 0.126862,
+     "p50": 0.1188,
+     "p95": 0.33865,
+     "p99": 0.36526,
+     "min": 0.0379,
+     "max": 0.4221
+    },
+    "rejection_latency_s": {
+     "n": 115,
+     "mean": 0.00296,
+     "p50": 0.002658,
+     "p95": 0.005567,
+     "p99": 0.008002,
+     "min": 0.001522,
+     "max": 0.009116
+    },
+    "outside_server_s": {
+     "n": 331,
+     "mean": 0.001041,
+     "p50": 0.00085,
+     "p95": 0.001905,
+     "p99": 0.003718,
+     "min": 0.000548,
+     "max": 0.004839
+    },
+    "send_lag_s": {
+     "n": 446,
+     "mean": -0.007912,
+     "p50": -0.008235,
+     "p95": -0.000478,
+     "p99": 0.001093,
+     "min": -0.019719,
+     "max": 0.003921
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.438764,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.977372,
+     "forge-tiny-1": 0.986191
+    },
+    "utilisation": 0.981781,
+    "waiting": {
+     "n": 42,
+     "mean": 12.666667,
+     "p50": 14.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 0,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.061905,
+     "p50": 473.0,
+     "p95": 474.3,
+     "p99": 474.6,
+     "min": 471.5,
+     "max": 474.6
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 228.590476,
+     "p50": 228.7,
+     "p95": 228.795,
+     "p99": 228.8,
+     "min": 227.4,
+     "max": 228.8
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6218.295015,
+     "p50": 6221.25,
+     "p95": 6230.284961,
+     "p99": 6234.558164,
+     "min": 6197.226562,
+     "max": 6236.273438
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 39.061905,
+     "p50": 38.1,
+     "p95": 43.565,
+     "p99": 46.654,
+     "min": 33.0,
+     "max": 46.9
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 10.819048,
+     "p50": 9.4,
+     "p95": 19.275,
+     "p99": 22.313,
+     "min": 0.0,
+     "max": 22.6
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 331,
+    "within_target_rps": 16.55
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 2.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 21.143072,
+    "requests": 582,
+    "success": 354,
+    "outcomes": {
+     "success": 354,
+     "rejected": 228
+    },
+    "error_codes": {
+     "queue_full": 228
+    },
+    "success_rate": 0.608247,
+    "throughput_rps": 16.8,
+    "output_tokens_per_s": 780.8,
+    "latency_s": {
+     "n": 354,
+     "mean": 0.950724,
+     "p50": 0.959824,
+     "p95": 1.483348,
+     "p99": 1.59638,
+     "min": 0.037938,
+     "max": 1.833976
+    },
+    "ttft_s": {
+     "n": 354,
+     "mean": 0.836942,
+     "p50": 0.833177,
+     "p95": 1.321135,
+     "p99": 1.505155,
+     "min": 0.005454,
+     "max": 1.541523
+    },
+    "queue_wait_s": {
+     "n": 354,
+     "mean": 0.830406,
+     "p50": 0.82625,
+     "p95": 1.313465,
+     "p99": 1.499187,
+     "min": 0.0002,
+     "max": 1.5358
+    },
+    "inference_s": {
+     "n": 354,
+     "mean": 0.118411,
+     "p50": 0.11495,
+     "p95": 0.330535,
+     "p99": 0.339435,
+     "min": 0.0349,
+     "max": 0.3527
+    },
+    "rejection_latency_s": {
+     "n": 228,
+     "mean": 0.002967,
+     "p50": 0.002555,
+     "p95": 0.006202,
+     "p99": 0.010086,
+     "min": 0.001498,
+     "max": 0.012243
+    },
+    "outside_server_s": {
+     "n": 354,
+     "mean": 0.00109,
+     "p50": 0.000849,
+     "p95": 0.002003,
+     "p99": 0.003823,
+     "min": 0.000558,
+     "max": 0.006599
+    },
+    "send_lag_s": {
+     "n": 582,
+     "mean": -0.007944,
+     "p50": -0.007945,
+     "p95": -0.000361,
+     "p99": 0.000972,
+     "min": -0.01723,
+     "max": 0.005302
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.364825,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.989816,
+     "forge-tiny-1": 0.99065
+    },
+    "utilisation": 0.990233,
+    "waiting": {
+     "n": 42,
+     "mean": 14.333333,
+     "p50": 16.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 2,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.888095,
+     "p50": 473.7,
+     "p95": 475.58,
+     "p99": 475.718,
+     "min": 472.5,
+     "max": 475.8
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 230.161905,
+     "p50": 230.3,
+     "p95": 230.4,
+     "p99": 230.4,
+     "min": 229.0,
+     "max": 230.4
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6244.226562,
+     "p50": 6250.554688,
+     "p95": 6257.833398,
+     "p99": 6260.572109,
+     "min": 6227.621094,
+     "max": 6261.523438
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 37.897619,
+     "p50": 37.15,
+     "p95": 41.75,
+     "p99": 42.377,
+     "min": 35.0,
+     "max": 42.5
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 10.407143,
+     "p50": 9.4,
+     "p95": 18.8,
+     "p99": 19.095,
+     "min": 3.0,
+     "max": 19.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 354,
+    "within_target_rps": 17.7
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 3.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 21.384509,
+    "requests": 906,
+    "success": 334,
+    "outcomes": {
+     "success": 334,
+     "rejected": 572
+    },
+    "error_codes": {
+     "queue_full": 572
+    },
+    "success_rate": 0.368653,
+    "throughput_rps": 15.8,
+    "output_tokens_per_s": 760.8,
+    "latency_s": {
+     "n": 334,
+     "mean": 1.077116,
+     "p50": 1.111162,
+     "p95": 1.541014,
+     "p99": 1.657371,
+     "min": 0.039719,
+     "max": 1.778852
+    },
+    "ttft_s": {
+     "n": 334,
+     "mean": 0.955048,
+     "p50": 0.971036,
+     "p95": 1.346282,
+     "p99": 1.468453,
+     "min": 0.00654,
+     "max": 1.540019
+    },
+    "queue_wait_s": {
+     "n": 334,
+     "mean": 0.948187,
+     "p50": 0.9649,
+     "p95": 1.339285,
+     "p99": 1.461953,
+     "min": 0.0002,
+     "max": 1.5335
+    },
+    "inference_s": {
+     "n": 334,
+     "mean": 0.126768,
+     "p50": 0.11425,
+     "p95": 0.33377,
+     "p99": 0.376932,
+     "min": 0.037,
+     "max": 0.4358
+    },
+    "rejection_latency_s": {
+     "n": 572,
+     "mean": 0.003509,
+     "p50": 0.002789,
+     "p95": 0.00607,
+     "p99": 0.008529,
+     "min": 0.001546,
+     "max": 0.073228
+    },
+    "outside_server_s": {
+     "n": 334,
+     "mean": 0.001259,
+     "p50": 0.000845,
+     "p95": 0.002137,
+     "p99": 0.004552,
+     "min": 0.00054,
+     "max": 0.050901
+    },
+    "send_lag_s": {
+     "n": 906,
+     "mean": -0.00764,
+     "p50": -0.007759,
+     "p95": -0.000427,
+     "p99": 0.001274,
+     "min": -0.017851,
+     "max": 0.003866
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.976035,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.993937,
+     "forge-tiny-1": 0.98456
+    },
+    "utilisation": 0.989249,
+    "waiting": {
+     "n": 42,
+     "mean": 15.190476,
+     "p50": 16.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 4,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.904762,
+     "p50": 473.9,
+     "p95": 475.1,
+     "p99": 475.2,
+     "min": 472.4,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 231.640476,
+     "p50": 231.7,
+     "p95": 231.7,
+     "p99": 231.7,
+     "min": 230.4,
+     "max": 231.7
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6223.867467,
+     "p50": 6227.71875,
+     "p95": 6242.470508,
+     "p99": 6246.073984,
+     "min": 6191.582031,
+     "max": 6246.820312
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 39.67381,
+     "p50": 38.25,
+     "p95": 45.66,
+     "p99": 53.884,
+     "min": 35.4,
+     "max": 57.0
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 9.364286,
+     "p50": 9.4,
+     "p95": 16.075,
+     "p99": 17.693,
+     "min": 3.0,
+     "max": 18.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 334,
+    "within_target_rps": 16.7
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 0.5,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 19.897426,
+    "requests": 156,
+    "success": 156,
+    "outcomes": {
+     "success": 156
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.8,
+    "output_tokens_per_s": 373.6,
+    "latency_s": {
+     "n": 156,
+     "mean": 0.14315,
+     "p50": 0.108662,
+     "p95": 0.353672,
+     "p99": 0.453102,
+     "min": 0.033751,
+     "max": 0.597855
+    },
+    "ttft_s": {
+     "n": 156,
+     "mean": 0.0358,
+     "p50": 0.014048,
+     "p95": 0.157032,
+     "p99": 0.303953,
+     "min": 0.005179,
+     "max": 0.33422
+    },
+    "queue_wait_s": {
+     "n": 156,
+     "mean": 0.025388,
+     "p50": 0.0004,
+     "p95": 0.150925,
+     "p99": 0.297215,
+     "min": 0.0002,
+     "max": 0.3271
+    },
+    "inference_s": {
+     "n": 156,
+     "mean": 0.112074,
+     "p50": 0.09605,
+     "p95": 0.318025,
+     "p99": 0.32965,
+     "min": 0.0324,
+     "max": 0.3359
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 156,
+     "mean": 0.000982,
+     "p50": 0.000718,
+     "p95": 0.001906,
+     "p99": 0.004057,
+     "min": 0.000493,
+     "max": 0.011841
+    },
+    "send_lag_s": {
+     "n": 156,
+     "mean": -0.002269,
+     "p50": -0.004706,
+     "p95": 0.018476,
+     "p99": 0.024147,
+     "min": -0.027173,
+     "max": 0.02819
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.539047,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.406179,
+     "forge-tiny-1": 0.471412
+    },
+    "utilisation": 0.438796,
+    "waiting": {
+     "n": 39,
+     "mean": 0.25641,
+     "p50": 0.0,
+     "p95": 1.1,
+     "p99": 2.0,
+     "min": 0,
+     "max": 2
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 472.930769,
+     "p50": 473.4,
+     "p95": 474.02,
+     "p99": 474.944,
+     "min": 471.4,
+     "max": 475.4
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.858974,
+     "p50": 224.9,
+     "p95": 225.01,
+     "p99": 225.1,
+     "min": 224.3,
+     "max": 225.1
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6176.42528,
+     "p50": 6173.320312,
+     "p95": 6198.85,
+     "p99": 6199.895781,
+     "min": 6166.574219,
+     "max": 6200.394531
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 24.176923,
+     "p50": 23.7,
+     "p95": 37.95,
+     "p99": 41.438,
+     "min": 11.8,
+     "max": 43.3
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 5.797436,
+     "p50": 5.9,
+     "p95": 15.24,
+     "p99": 15.91,
+     "min": 0.0,
+     "max": 16.1
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 156,
+    "within_target_rps": 7.8
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 1.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 20.891833,
+    "requests": 304,
+    "success": 290,
+    "outcomes": {
+     "success": 290,
+     "rejected": 14
+    },
+    "error_codes": {
+     "overloaded": 14
+    },
+    "success_rate": 0.953947,
+    "throughput_rps": 13.95,
+    "output_tokens_per_s": 709.6,
+    "latency_s": {
+     "n": 290,
+     "mean": 0.427079,
+     "p50": 0.365335,
+     "p95": 0.96419,
+     "p99": 1.179155,
+     "min": 0.038587,
+     "max": 1.415736
+    },
+    "ttft_s": {
+     "n": 290,
+     "mean": 0.297797,
+     "p50": 0.222167,
+     "p95": 0.80735,
+     "p99": 1.008778,
+     "min": 0.005302,
+     "max": 1.12437
+    },
+    "queue_wait_s": {
+     "n": 290,
+     "mean": 0.290486,
+     "p50": 0.21625,
+     "p95": 0.80042,
+     "p99": 1.002451,
+     "min": 0.0002,
+     "max": 1.1176
+    },
+    "inference_s": {
+     "n": 290,
+     "mean": 0.134056,
+     "p50": 0.11965,
+     "p95": 0.346505,
+     "p99": 0.354033,
+     "min": 0.036,
+     "max": 0.3574
+    },
+    "rejection_latency_s": {
+     "n": 14,
+     "mean": 0.003109,
+     "p50": 0.002414,
+     "p95": 0.006543,
+     "p99": 0.008405,
+     "min": 0.001463,
+     "max": 0.00887
+    },
+    "outside_server_s": {
+     "n": 290,
+     "mean": 0.001055,
+     "p50": 0.000854,
+     "p95": 0.001996,
+     "p99": 0.003833,
+     "min": 0.000583,
+     "max": 0.005894
+    },
+    "send_lag_s": {
+     "n": 304,
+     "mean": -0.006963,
+     "p50": -0.007322,
+     "p95": 0.000487,
+     "p99": 0.018287,
+     "min": -0.023931,
+     "max": 0.026626
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.141159,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.924735,
+     "forge-tiny-1": 0.934085
+    },
+    "utilisation": 0.92941,
+    "waiting": {
+     "n": 41,
+     "mean": 4.487805,
+     "p50": 4.0,
+     "p95": 9.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.234146,
+     "p50": 473.2,
+     "p95": 474.4,
+     "p99": 474.5,
+     "min": 471.9,
+     "max": 474.5
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 226.165854,
+     "p50": 226.2,
+     "p95": 226.6,
+     "p99": 226.6,
+     "min": 225.2,
+     "max": 226.6
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6187.759432,
+     "p50": 6192.816406,
+     "p95": 6202.675781,
+     "p99": 6203.317187,
+     "min": 6166.085938,
+     "max": 6203.507812
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 37.34878,
+     "p50": 37.6,
+     "p95": 42.4,
+     "p99": 46.08,
+     "min": 21.8,
+     "max": 48.4
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 8.721951,
+     "p50": 9.4,
+     "p95": 18.2,
+     "p99": 20.24,
+     "min": 0.0,
+     "max": 21.2
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 290,
+    "within_target_rps": 14.5
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 1.5,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 20.838359,
+    "requests": 446,
+    "success": 326,
+    "outcomes": {
+     "success": 326,
+     "rejected": 120
+    },
+    "error_codes": {
+     "overloaded": 120
+    },
+    "success_rate": 0.730942,
+    "throughput_rps": 15.85,
+    "output_tokens_per_s": 772.0,
+    "latency_s": {
+     "n": 326,
+     "mean": 0.598451,
+     "p50": 0.596125,
+     "p95": 1.009209,
+     "p99": 1.216261,
+     "min": 0.038793,
+     "max": 1.349629
+    },
+    "ttft_s": {
+     "n": 326,
+     "mean": 0.477436,
+     "p50": 0.457049,
+     "p95": 0.841908,
+     "p99": 1.097373,
+     "min": 0.005246,
+     "max": 1.142628
+    },
+    "queue_wait_s": {
+     "n": 326,
+     "mean": 0.470927,
+     "p50": 0.45095,
+     "p95": 0.835675,
+     "p99": 1.091425,
+     "min": 0.0002,
+     "max": 1.136
+    },
+    "inference_s": {
+     "n": 326,
+     "mean": 0.125606,
+     "p50": 0.11765,
+     "p95": 0.33045,
+     "p99": 0.3499,
+     "min": 0.0355,
+     "max": 0.3546
+    },
+    "rejection_latency_s": {
+     "n": 120,
+     "mean": 0.002691,
+     "p50": 0.002244,
+     "p95": 0.007638,
+     "p99": 0.009212,
+     "min": 0.001324,
+     "max": 0.010214
+    },
+    "outside_server_s": {
+     "n": 326,
+     "mean": 0.001037,
+     "p50": 0.000829,
+     "p95": 0.002009,
+     "p99": 0.003609,
+     "min": 0.000542,
+     "max": 0.009293
+    },
+    "send_lag_s": {
+     "n": 446,
+     "mean": -0.007725,
+     "p50": -0.007592,
+     "p95": -0.000491,
+     "p99": 0.001641,
+     "min": -0.018515,
+     "max": 0.004994
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.630601,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.977989,
+     "forge-tiny-1": 0.984972
+    },
+    "utilisation": 0.981481,
+    "waiting": {
+     "n": 41,
+     "mean": 7.365854,
+     "p50": 8.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.702439,
+     "p50": 473.5,
+     "p95": 474.6,
+     "p99": 475.5,
+     "min": 472.2,
+     "max": 475.5
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 227.543902,
+     "p50": 227.6,
+     "p95": 227.7,
+     "p99": 227.7,
+     "min": 226.5,
+     "max": 227.7
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6219.876048,
+     "p50": 6216.113281,
+     "p95": 6244.792969,
+     "p99": 6246.369531,
+     "min": 6191.980469,
+     "max": 6246.761719
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 37.726829,
+     "p50": 37.5,
+     "p95": 41.1,
+     "p99": 44.0,
+     "min": 31.5,
+     "max": 45.0
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 8.973171,
+     "p50": 9.4,
+     "p95": 16.1,
+     "p99": 18.56,
+     "min": 0.0,
+     "max": 18.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 326,
+    "within_target_rps": 16.3
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 2.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 21.02869,
+    "requests": 582,
+    "success": 347,
+    "outcomes": {
+     "success": 347,
+     "rejected": 235
+    },
+    "error_codes": {
+     "overloaded": 235
+    },
+    "success_rate": 0.59622,
+    "throughput_rps": 16.75,
+    "output_tokens_per_s": 758.4,
+    "latency_s": {
+     "n": 347,
+     "mean": 0.639455,
+     "p50": 0.612681,
+     "p95": 1.037195,
+     "p99": 1.185037,
+     "min": 0.039256,
+     "max": 1.304295
+    },
+    "ttft_s": {
+     "n": 347,
+     "mean": 0.524184,
+     "p50": 0.498933,
+     "p95": 0.879666,
+     "p99": 0.99894,
+     "min": 0.005476,
+     "max": 1.069685
+    },
+    "queue_wait_s": {
+     "n": 347,
+     "mean": 0.517465,
+     "p50": 0.4924,
+     "p95": 0.87357,
+     "p99": 0.992782,
+     "min": 0.0002,
+     "max": 1.0618
+    },
+    "inference_s": {
+     "n": 347,
+     "mean": 0.120062,
+     "p50": 0.1198,
+     "p95": 0.33754,
+     "p99": 0.346232,
+     "min": 0.0365,
+     "max": 0.3618
+    },
+    "rejection_latency_s": {
+     "n": 235,
+     "mean": 0.002594,
+     "p50": 0.002251,
+     "p95": 0.004533,
+     "p99": 0.007943,
+     "min": 0.001455,
+     "max": 0.010786
+    },
+    "outside_server_s": {
+     "n": 347,
+     "mean": 0.00106,
+     "p50": 0.000865,
+     "p95": 0.00187,
+     "p99": 0.002687,
+     "min": 0.000638,
+     "max": 0.005877
+    },
+    "send_lag_s": {
+     "n": 582,
+     "mean": -0.007782,
+     "p50": -0.007802,
+     "p95": -0.000447,
+     "p99": 0.001406,
+     "min": -0.01744,
+     "max": 0.003366
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.91949,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.987813,
+     "forge-tiny-1": 0.991786
+    },
+    "utilisation": 0.989799,
+    "waiting": {
+     "n": 42,
+     "mean": 8.833333,
+     "p50": 9.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.547619,
+     "p50": 473.6,
+     "p95": 475.6,
+     "p99": 476.0,
+     "min": 471.7,
+     "max": 476.0
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 228.721429,
+     "p50": 228.7,
+     "p95": 229.0,
+     "p99": 229.0,
+     "min": 227.7,
+     "max": 229.0
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6245.338356,
+     "p50": 6244.392578,
+     "p95": 6252.492773,
+     "p99": 6256.299531,
+     "min": 6239.273438,
+     "max": 6257.824219
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 37.728571,
+     "p50": 37.7,
+     "p95": 39.57,
+     "p99": 40.272,
+     "min": 36.0,
+     "max": 40.6
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 10.290476,
+     "p50": 9.4,
+     "p95": 16.075,
+     "p99": 19.522,
+     "min": 3.1,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 347,
+    "within_target_rps": 17.35
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 3.0,
+    "trial": 0,
+    "duration_s": 20,
+    "elapsed_s": 20.664043,
+    "requests": 906,
+    "success": 306,
+    "outcomes": {
+     "success": 306,
+     "rejected": 600
+    },
+    "error_codes": {
+     "overloaded": 600
+    },
+    "success_rate": 0.337748,
+    "throughput_rps": 14.7,
+    "output_tokens_per_s": 732.8,
+    "latency_s": {
+     "n": 306,
+     "mean": 0.765779,
+     "p50": 0.757819,
+     "p95": 1.152048,
+     "p99": 1.262049,
+     "min": 0.04079,
+     "max": 1.320867
+    },
+    "ttft_s": {
+     "n": 306,
+     "mean": 0.636487,
+     "p50": 0.633905,
+     "p95": 0.957578,
+     "p99": 1.049662,
+     "min": 0.006199,
+     "max": 1.150273
+    },
+    "queue_wait_s": {
+     "n": 306,
+     "mean": 0.629599,
+     "p50": 0.6279,
+     "p95": 0.950525,
+     "p99": 1.042585,
+     "min": 0.0002,
+     "max": 1.1441
+    },
+    "inference_s": {
+     "n": 306,
+     "mean": 0.134189,
+     "p50": 0.1249,
+     "p95": 0.34805,
+     "p99": 0.35536,
+     "min": 0.0366,
+     "max": 0.3747
+    },
+    "rejection_latency_s": {
+     "n": 600,
+     "mean": 0.002849,
+     "p50": 0.002511,
+     "p95": 0.005346,
+     "p99": 0.008367,
+     "min": 0.001429,
+     "max": 0.010247
+    },
+    "outside_server_s": {
+     "n": 306,
+     "mean": 0.001076,
+     "p50": 0.000872,
+     "p95": 0.001929,
+     "p99": 0.002885,
+     "min": 0.000683,
+     "max": 0.003993
+    },
+    "send_lag_s": {
+     "n": 906,
+     "mean": -0.007731,
+     "p50": -0.007815,
+     "p95": -0.000536,
+     "p99": 0.000877,
+     "min": -0.017069,
+     "max": 0.00307
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.482658,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.991218,
+     "forge-tiny-1": 0.994266
+    },
+    "utilisation": 0.992742,
+    "waiting": {
+     "n": 41,
+     "mean": 9.292683,
+     "p50": 10.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.368293,
+     "p50": 473.3,
+     "p95": 474.6,
+     "p99": 475.24,
+     "min": 471.4,
+     "max": 475.4
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 230.04878,
+     "p50": 230.1,
+     "p95": 230.1,
+     "p99": 230.1,
+     "min": 229.0,
+     "max": 230.1
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6247.721418,
+     "p50": 6247.902344,
+     "p95": 6255.726562,
+     "p99": 6257.292969,
+     "min": 6240.574219,
+     "max": 6257.964844
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 38.109756,
+     "p50": 37.4,
+     "p95": 43.1,
+     "p99": 44.1,
+     "min": 35.3,
+     "max": 44.3
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 9.460976,
+     "p50": 9.4,
+     "p95": 18.8,
+     "p99": 20.44,
+     "min": 3.0,
+     "max": 21.2
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 306,
+    "within_target_rps": 15.3
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 0.5,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.107223,
+    "requests": 157,
+    "success": 157,
+    "outcomes": {
+     "success": 157
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.75,
+    "output_tokens_per_s": 412.8,
+    "latency_s": {
+     "n": 157,
+     "mean": 0.18407,
+     "p50": 0.129576,
+     "p95": 0.432443,
+     "p99": 0.550036,
+     "min": 0.036754,
+     "max": 0.648834
+    },
+    "ttft_s": {
+     "n": 157,
+     "mean": 0.056729,
+     "p50": 0.020866,
+     "p95": 0.236169,
+     "p99": 0.431474,
+     "min": 0.005351,
+     "max": 0.472958
+    },
+    "queue_wait_s": {
+     "n": 157,
+     "mean": 0.045603,
+     "p50": 0.0006,
+     "p95": 0.22912,
+     "p99": 0.425132,
+     "min": 0.0002,
+     "max": 0.4659
+    },
+    "inference_s": {
+     "n": 157,
+     "mean": 0.132294,
+     "p50": 0.104,
+     "p95": 0.33342,
+     "p99": 0.34034,
+     "min": 0.0319,
+     "max": 0.3524
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 157,
+     "mean": 0.000997,
+     "p50": 0.000764,
+     "p95": 0.001889,
+     "p99": 0.003344,
+     "min": 0.000523,
+     "max": 0.004583
+    },
+    "send_lag_s": {
+     "n": 157,
+     "mean": -0.001668,
+     "p50": -0.004849,
+     "p95": 0.020416,
+     "p99": 0.023554,
+     "min": -0.024352,
+     "max": 0.02656
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.227626,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.527764,
+     "forge-tiny-1": 0.504093
+    },
+    "utilisation": 0.515929,
+    "waiting": {
+     "n": 39,
+     "mean": 0.435897,
+     "p50": 0.0,
+     "p95": 3.0,
+     "p99": 3.62,
+     "min": 0,
+     "max": 4
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 472.697436,
+     "p50": 472.4,
+     "p95": 475.11,
+     "p99": 475.2,
+     "min": 470.9,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 225.061538,
+     "p50": 225.0,
+     "p95": 225.5,
+     "p99": 225.5,
+     "min": 224.4,
+     "max": 225.5
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6222.391827,
+     "p50": 6212.742188,
+     "p95": 6293.014844,
+     "p99": 6298.482656,
+     "min": 6205.324219,
+     "max": 6299.058594
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 25.474359,
+     "p50": 25.5,
+     "p95": 37.35,
+     "p99": 39.598,
+     "min": 6.7,
+     "max": 40.7
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 6.523077,
+     "p50": 6.1,
+     "p95": 12.77,
+     "p99": 15.448,
+     "min": 0.0,
+     "max": 15.6
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 157,
+    "within_target_rps": 7.85
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 1.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.384535,
+    "requests": 281,
+    "success": 276,
+    "outcomes": {
+     "success": 276,
+     "rejected": 5
+    },
+    "error_codes": {
+     "queue_full": 5
+    },
+    "success_rate": 0.982206,
+    "throughput_rps": 13.65,
+    "output_tokens_per_s": 741.6,
+    "latency_s": {
+     "n": 276,
+     "mean": 0.593606,
+     "p50": 0.636403,
+     "p95": 1.021254,
+     "p99": 1.070888,
+     "min": 0.037175,
+     "max": 1.133747
+    },
+    "ttft_s": {
+     "n": 276,
+     "mean": 0.458248,
+     "p50": 0.499815,
+     "p95": 0.875962,
+     "p99": 0.918832,
+     "min": 0.005361,
+     "max": 0.971101
+    },
+    "queue_wait_s": {
+     "n": 276,
+     "mean": 0.451305,
+     "p50": 0.4938,
+     "p95": 0.8688,
+     "p99": 0.91185,
+     "min": 0.0002,
+     "max": 0.9641
+    },
+    "inference_s": {
+     "n": 276,
+     "mean": 0.140019,
+     "p50": 0.1189,
+     "p95": 0.33395,
+     "p99": 0.3397,
+     "min": 0.0328,
+     "max": 0.3493
+    },
+    "rejection_latency_s": {
+     "n": 5,
+     "mean": 0.002801,
+     "p50": 0.002844,
+     "p95": 0.004023,
+     "p99": 0.00425,
+     "min": 0.001981,
+     "max": 0.004306
+    },
+    "outside_server_s": {
+     "n": 276,
+     "mean": 0.001088,
+     "p50": 0.000851,
+     "p95": 0.002198,
+     "p99": 0.003033,
+     "min": 0.000475,
+     "max": 0.004718
+    },
+    "send_lag_s": {
+     "n": 281,
+     "mean": -0.007698,
+     "p50": -0.008104,
+     "p95": -8.8e-05,
+     "p99": 0.017595,
+     "min": -0.025194,
+     "max": 0.026778
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.312298,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.935315,
+     "forge-tiny-1": 0.958174
+    },
+    "utilisation": 0.946744,
+    "waiting": {
+     "n": 40,
+     "mean": 6.325,
+     "p50": 7.0,
+     "p95": 13.05,
+     "p99": 15.22,
+     "min": 0,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 40,
+     "mean": 473.525,
+     "p50": 473.45,
+     "p95": 475.105,
+     "p99": 475.2,
+     "min": 471.7,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 40,
+     "mean": 226.81,
+     "p50": 226.9,
+     "p95": 227.6,
+     "p99": 227.6,
+     "min": 225.8,
+     "max": 227.6
+    },
+    "available_mb": {
+     "n": 40,
+     "mean": 6313.449023,
+     "p50": 6313.041016,
+     "p95": 6320.6875,
+     "p99": 6321.516797,
+     "min": 6304.53125,
+     "max": 6321.714844
+    },
+    "cpu_percent": {
+     "n": 40,
+     "mean": 37.115,
+     "p50": 37.0,
+     "p95": 41.71,
+     "p99": 44.532,
+     "min": 28.7,
+     "max": 45.0
+    },
+    "client_cpu_percent": {
+     "n": 40,
+     "mean": 10.0375,
+     "p50": 9.1,
+     "p95": 21.27,
+     "p99": 23.637,
+     "min": 0.0,
+     "max": 24.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 276,
+    "within_target_rps": 13.8
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 1.5,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 21.233347,
+    "requests": 430,
+    "success": 288,
+    "outcomes": {
+     "success": 288,
+     "rejected": 142
+    },
+    "error_codes": {
+     "queue_full": 142
+    },
+    "success_rate": 0.669767,
+    "throughput_rps": 13.5,
+    "output_tokens_per_s": 759.2,
+    "latency_s": {
+     "n": 288,
+     "mean": 1.132719,
+     "p50": 1.139368,
+     "p95": 1.66456,
+     "p99": 1.896164,
+     "min": 0.046341,
+     "max": 1.936486
+    },
+    "ttft_s": {
+     "n": 288,
+     "mean": 0.991123,
+     "p50": 1.005702,
+     "p95": 1.478114,
+     "p99": 1.564918,
+     "min": 0.006592,
+     "max": 1.787198
+    },
+    "queue_wait_s": {
+     "n": 288,
+     "mean": 0.984497,
+     "p50": 0.99935,
+     "p95": 1.47,
+     "p99": 1.556614,
+     "min": 0.0003,
+     "max": 1.7802
+    },
+    "inference_s": {
+     "n": 288,
+     "mean": 0.146242,
+     "p50": 0.11995,
+     "p95": 0.340095,
+     "p99": 0.352254,
+     "min": 0.039,
+     "max": 0.4032
+    },
+    "rejection_latency_s": {
+     "n": 142,
+     "mean": 0.002604,
+     "p50": 0.002079,
+     "p95": 0.004459,
+     "p99": 0.007895,
+     "min": 0.001552,
+     "max": 0.010371
+    },
+    "outside_server_s": {
+     "n": 288,
+     "mean": 0.001091,
+     "p50": 0.000857,
+     "p95": 0.002096,
+     "p99": 0.003564,
+     "min": 0.000612,
+     "max": 0.006542
+    },
+    "send_lag_s": {
+     "n": 430,
+     "mean": -0.007426,
+     "p50": -0.007514,
+     "p95": -0.000495,
+     "p99": 0.000963,
+     "min": -0.016776,
+     "max": 0.002234
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.64912,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.994438,
+     "forge-tiny-1": 0.987113
+    },
+    "utilisation": 0.990775,
+    "waiting": {
+     "n": 42,
+     "mean": 13.547619,
+     "p50": 14.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 0,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.509524,
+     "p50": 473.7,
+     "p95": 474.89,
+     "p99": 475.2,
+     "min": 471.7,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 228.657143,
+     "p50": 228.7,
+     "p95": 228.8,
+     "p99": 228.8,
+     "min": 227.8,
+     "max": 228.8
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6291.730283,
+     "p50": 6288.375,
+     "p95": 6307.363672,
+     "p99": 6307.898242,
+     "min": 6279.972656,
+     "max": 6308.066406
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 38.395238,
+     "p50": 37.8,
+     "p95": 41.28,
+     "p99": 47.995,
+     "min": 35.7,
+     "max": 48.2
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 11.004762,
+     "p50": 12.1,
+     "p95": 18.8,
+     "p99": 18.8,
+     "min": 3.1,
+     "max": 18.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 288,
+    "within_target_rps": 14.4
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 2.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 21.408344,
+    "requests": 577,
+    "success": 272,
+    "outcomes": {
+     "success": 272,
+     "rejected": 305
+    },
+    "error_codes": {
+     "queue_full": 305
+    },
+    "success_rate": 0.471404,
+    "throughput_rps": 12.7,
+    "output_tokens_per_s": 739.2,
+    "latency_s": {
+     "n": 272,
+     "mean": 1.282713,
+     "p50": 1.31289,
+     "p95": 1.703391,
+     "p99": 1.871023,
+     "min": 0.09664,
+     "max": 1.942877
+    },
+    "ttft_s": {
+     "n": 272,
+     "mean": 1.131565,
+     "p50": 1.182535,
+     "p95": 1.526037,
+     "p99": 1.715419,
+     "min": 0.008248,
+     "max": 1.81684
+    },
+    "queue_wait_s": {
+     "n": 272,
+     "mean": 1.124666,
+     "p50": 1.1761,
+     "p95": 1.51956,
+     "p99": 1.708929,
+     "min": 0.0005,
+     "max": 1.8087
+    },
+    "inference_s": {
+     "n": 272,
+     "mean": 0.156004,
+     "p50": 0.1261,
+     "p95": 0.350425,
+     "p99": 0.357864,
+     "min": 0.0386,
+     "max": 0.3723
+    },
+    "rejection_latency_s": {
+     "n": 305,
+     "mean": 0.003063,
+     "p50": 0.002593,
+     "p95": 0.005724,
+     "p99": 0.010541,
+     "min": 0.001633,
+     "max": 0.017415
+    },
+    "outside_server_s": {
+     "n": 272,
+     "mean": 0.001131,
+     "p50": 0.000893,
+     "p95": 0.002201,
+     "p99": 0.003338,
+     "min": 0.000618,
+     "max": 0.003996
+    },
+    "send_lag_s": {
+     "n": 577,
+     "mean": -0.007726,
+     "p50": -0.007842,
+     "p95": -0.000711,
+     "p99": 0.001048,
+     "min": -0.018757,
+     "max": 0.004262
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.268619,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.995343,
+     "forge-tiny-1": 0.985429
+    },
+    "utilisation": 0.990386,
+    "waiting": {
+     "n": 42,
+     "mean": 14.619048,
+     "p50": 16.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 2,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 472.895238,
+     "p50": 472.9,
+     "p95": 473.9,
+     "p99": 474.6,
+     "min": 471.4,
+     "max": 474.6
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 229.845238,
+     "p50": 229.9,
+     "p95": 229.9,
+     "p99": 229.9,
+     "min": 228.8,
+     "max": 229.9
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6307.158761,
+     "p50": 6308.894531,
+     "p95": 6314.193164,
+     "p99": 6315.63543,
+     "min": 6293.800781,
+     "max": 6315.976562
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 38.197619,
+     "p50": 38.05,
+     "p95": 41.09,
+     "p99": 42.231,
+     "min": 35.6,
+     "max": 42.6
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 11.595238,
+     "p50": 12.1,
+     "p95": 21.745,
+     "p99": 25.558,
+     "min": 3.0,
+     "max": 28.1
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 272,
+    "within_target_rps": 13.6
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 3.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 21.232768,
+    "requests": 863,
+    "success": 284,
+    "outcomes": {
+     "success": 284,
+     "rejected": 579
+    },
+    "error_codes": {
+     "queue_full": 579
+    },
+    "success_rate": 0.329085,
+    "throughput_rps": 13.3,
+    "output_tokens_per_s": 755.2,
+    "latency_s": {
+     "n": 284,
+     "mean": 1.262238,
+     "p50": 1.340267,
+     "p95": 1.681102,
+     "p99": 1.791494,
+     "min": 0.115459,
+     "max": 1.811326
+    },
+    "ttft_s": {
+     "n": 284,
+     "mean": 1.118392,
+     "p50": 1.207226,
+     "p95": 1.473604,
+     "p99": 1.547834,
+     "min": 0.007341,
+     "max": 1.584412
+    },
+    "queue_wait_s": {
+     "n": 284,
+     "mean": 1.111344,
+     "p50": 1.19865,
+     "p95": 1.467385,
+     "p99": 1.541444,
+     "min": 0.0003,
+     "max": 1.5789
+    },
+    "inference_s": {
+     "n": 284,
+     "mean": 0.148599,
+     "p50": 0.12165,
+     "p95": 0.343385,
+     "p99": 0.349685,
+     "min": 0.0384,
+     "max": 0.3523
+    },
+    "rejection_latency_s": {
+     "n": 579,
+     "mean": 0.003307,
+     "p50": 0.002844,
+     "p95": 0.007043,
+     "p99": 0.011941,
+     "min": 0.001595,
+     "max": 0.063332
+    },
+    "outside_server_s": {
+     "n": 284,
+     "mean": 0.001219,
+     "p50": 0.000874,
+     "p95": 0.002382,
+     "p99": 0.004803,
+     "min": 0.000644,
+     "max": 0.026144
+    },
+    "send_lag_s": {
+     "n": 863,
+     "mean": -0.00747,
+     "p50": -0.00742,
+     "p95": -0.000206,
+     "p99": 0.00096,
+     "min": -0.017275,
+     "max": 0.002636
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.72278,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.994067,
+     "forge-tiny-1": 0.988503
+    },
+    "utilisation": 0.991285,
+    "waiting": {
+     "n": 42,
+     "mean": 14.857143,
+     "p50": 16.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 1,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.419048,
+     "p50": 473.6,
+     "p95": 474.4,
+     "p99": 475.3,
+     "min": 471.7,
+     "max": 475.3
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 231.547619,
+     "p50": 231.6,
+     "p95": 231.6,
+     "p99": 231.6,
+     "min": 230.5,
+     "max": 231.6
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6218.006975,
+     "p50": 6217.453125,
+     "p95": 6228.575195,
+     "p99": 6229.69,
+     "min": 6207.183594,
+     "max": 6230.324219
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 38.338095,
+     "p50": 38.15,
+     "p95": 42.09,
+     "p99": 42.277,
+     "min": 35.5,
+     "max": 42.4
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 9.747619,
+     "p50": 9.4,
+     "p95": 16.075,
+     "p99": 20.834,
+     "min": 0.0,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 284,
+    "within_target_rps": 14.2
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 0.5,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.125478,
+    "requests": 157,
+    "success": 157,
+    "outcomes": {
+     "success": 157
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.75,
+    "output_tokens_per_s": 412.8,
+    "latency_s": {
+     "n": 157,
+     "mean": 0.180831,
+     "p50": 0.125986,
+     "p95": 0.43066,
+     "p99": 0.523963,
+     "min": 0.03631,
+     "max": 0.617211
+    },
+    "ttft_s": {
+     "n": 157,
+     "mean": 0.053623,
+     "p50": 0.017517,
+     "p95": 0.236501,
+     "p99": 0.406758,
+     "min": 0.005382,
+     "max": 0.463621
+    },
+    "queue_wait_s": {
+     "n": 157,
+     "mean": 0.043141,
+     "p50": 0.0007,
+     "p95": 0.22906,
+     "p99": 0.400408,
+     "min": 0.0002,
+     "max": 0.4566
+    },
+    "inference_s": {
+     "n": 157,
+     "mean": 0.132102,
+     "p50": 0.1043,
+     "p95": 0.3355,
+     "p99": 0.340676,
+     "min": 0.0319,
+     "max": 0.3485
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 157,
+     "mean": 0.001094,
+     "p50": 0.000765,
+     "p95": 0.002121,
+     "p99": 0.004869,
+     "min": 0.000528,
+     "max": 0.011031
+    },
+    "send_lag_s": {
+     "n": 157,
+     "mean": -0.002659,
+     "p50": -0.00458,
+     "p95": 0.019352,
+     "p99": 0.028467,
+     "min": -0.024333,
+     "max": 0.029286
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.51393,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.515486,
+     "forge-tiny-1": 0.514105
+    },
+    "utilisation": 0.514796,
+    "waiting": {
+     "n": 39,
+     "mean": 0.230769,
+     "p50": 0.0,
+     "p95": 1.1,
+     "p99": 2.62,
+     "min": 0,
+     "max": 3
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 473.520513,
+     "p50": 473.3,
+     "p95": 475.34,
+     "p99": 475.7,
+     "min": 470.7,
+     "max": 475.7
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.307692,
+     "p50": 224.2,
+     "p95": 224.7,
+     "p99": 224.824,
+     "min": 223.9,
+     "max": 224.9
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6231.679888,
+     "p50": 6232.867188,
+     "p95": 6237.940234,
+     "p99": 6239.362812,
+     "min": 6220.355469,
+     "max": 6239.917969
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 25.071795,
+     "p50": 25.1,
+     "p95": 36.95,
+     "p99": 37.586,
+     "min": 4.7,
+     "max": 37.7
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 6.605128,
+     "p50": 6.1,
+     "p95": 12.81,
+     "p99": 16.84,
+     "min": 0.0,
+     "max": 17.6
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 157,
+    "within_target_rps": 7.85
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 1.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.41537,
+    "requests": 281,
+    "success": 254,
+    "outcomes": {
+     "success": 254,
+     "rejected": 27
+    },
+    "error_codes": {
+     "overloaded": 27
+    },
+    "success_rate": 0.903915,
+    "throughput_rps": 12.55,
+    "output_tokens_per_s": 693.6,
+    "latency_s": {
+     "n": 254,
+     "mean": 0.56187,
+     "p50": 0.568179,
+     "p95": 1.039078,
+     "p99": 1.196566,
+     "min": 0.038474,
+     "max": 1.321595
+    },
+    "ttft_s": {
+     "n": 254,
+     "mean": 0.415509,
+     "p50": 0.414253,
+     "p95": 0.862937,
+     "p99": 1.004832,
+     "min": 0.005552,
+     "max": 1.06254
+    },
+    "queue_wait_s": {
+     "n": 254,
+     "mean": 0.408237,
+     "p50": 0.40735,
+     "p95": 0.856445,
+     "p99": 0.997248,
+     "min": 0.0002,
+     "max": 1.056
+    },
+    "inference_s": {
+     "n": 254,
+     "mean": 0.151246,
+     "p50": 0.12355,
+     "p95": 0.351735,
+     "p99": 0.384376,
+     "min": 0.0341,
+     "max": 0.4274
+    },
+    "rejection_latency_s": {
+     "n": 27,
+     "mean": 0.002436,
+     "p50": 0.002297,
+     "p95": 0.004352,
+     "p99": 0.00461,
+     "min": 0.001515,
+     "max": 0.004694
+    },
+    "outside_server_s": {
+     "n": 254,
+     "mean": 0.001109,
+     "p50": 0.000877,
+     "p95": 0.00222,
+     "p99": 0.003075,
+     "min": 0.000504,
+     "max": 0.005226
+    },
+    "send_lag_s": {
+     "n": 281,
+     "mean": -0.006937,
+     "p50": -0.007231,
+     "p95": 0.000838,
+     "p99": 0.014948,
+     "min": -0.017627,
+     "max": 0.02127
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.437693,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.949156,
+     "forge-tiny-1": 0.930886
+    },
+    "utilisation": 0.940021,
+    "waiting": {
+     "n": 40,
+     "mean": 5.375,
+     "p50": 6.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 40,
+     "mean": 474.08,
+     "p50": 474.0,
+     "p95": 475.36,
+     "p99": 476.5,
+     "min": 471.1,
+     "max": 476.5
+    },
+    "gateway_rss_mb": {
+     "n": 40,
+     "mean": 225.67,
+     "p50": 225.7,
+     "p95": 225.9,
+     "p99": 225.9,
+     "min": 225.1,
+     "max": 225.9
+    },
+    "available_mb": {
+     "n": 40,
+     "mean": 6220.038672,
+     "p50": 6230.527344,
+     "p95": 6242.012305,
+     "p99": 6248.548477,
+     "min": 6188.300781,
+     "max": 6250.347656
+    },
+    "cpu_percent": {
+     "n": 40,
+     "mean": 38.0225,
+     "p50": 37.95,
+     "p95": 44.295,
+     "p99": 48.54,
+     "min": 28.1,
+     "max": 50.1
+    },
+    "client_cpu_percent": {
+     "n": 40,
+     "mean": 8.635,
+     "p50": 9.1,
+     "p95": 15.625,
+     "p99": 16.1,
+     "min": 3.1,
+     "max": 16.1
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 254,
+    "within_target_rps": 12.7
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 1.5,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 21.363083,
+    "requests": 430,
+    "success": 277,
+    "outcomes": {
+     "success": 277,
+     "rejected": 153
+    },
+    "error_codes": {
+     "overloaded": 153
+    },
+    "success_rate": 0.644186,
+    "throughput_rps": 13.3,
+    "output_tokens_per_s": 773.6,
+    "latency_s": {
+     "n": 277,
+     "mean": 0.768075,
+     "p50": 0.750785,
+     "p95": 1.182035,
+     "p99": 1.348893,
+     "min": 0.04618,
+     "max": 1.528921
+    },
+    "ttft_s": {
+     "n": 277,
+     "mean": 0.619539,
+     "p50": 0.634095,
+     "p95": 0.972767,
+     "p99": 1.082362,
+     "min": 0.007096,
+     "max": 1.211253
+    },
+    "queue_wait_s": {
+     "n": 277,
+     "mean": 0.612913,
+     "p50": 0.6284,
+     "p95": 0.96694,
+     "p99": 1.072056,
+     "min": 0.0003,
+     "max": 1.2033
+    },
+    "inference_s": {
+     "n": 277,
+     "mean": 0.153245,
+     "p50": 0.1189,
+     "p95": 0.3476,
+     "p99": 0.408356,
+     "min": 0.0343,
+     "max": 0.4305
+    },
+    "rejection_latency_s": {
+     "n": 153,
+     "mean": 0.002374,
+     "p50": 0.002167,
+     "p95": 0.004232,
+     "p99": 0.005473,
+     "min": 0.001368,
+     "max": 0.008109
+    },
+    "outside_server_s": {
+     "n": 277,
+     "mean": 0.001109,
+     "p50": 0.00085,
+     "p95": 0.002254,
+     "p99": 0.004445,
+     "min": 0.00063,
+     "max": 0.005578
+    },
+    "send_lag_s": {
+     "n": 430,
+     "mean": -0.008012,
+     "p50": -0.008202,
+     "p95": -0.000504,
+     "p99": 0.00035,
+     "min": -0.018029,
+     "max": 0.001336
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.55989,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.993526,
+     "forge-tiny-1": 0.992063
+    },
+    "utilisation": 0.992795,
+    "waiting": {
+     "n": 42,
+     "mean": 7.857143,
+     "p50": 9.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.72381,
+     "p50": 473.8,
+     "p95": 475.0,
+     "p99": 475.2,
+     "min": 472.0,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 227.328571,
+     "p50": 227.4,
+     "p95": 227.5,
+     "p99": 227.5,
+     "min": 225.9,
+     "max": 227.5
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6196.614025,
+     "p50": 6190.111328,
+     "p95": 6230.544727,
+     "p99": 6232.934297,
+     "min": 6185.042969,
+     "max": 6233.257812
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 38.283333,
+     "p50": 37.7,
+     "p95": 41.095,
+     "p99": 47.783,
+     "min": 35.9,
+     "max": 49.3
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 9.278571,
+     "p50": 9.4,
+     "p95": 15.58,
+     "p99": 15.6,
+     "min": 0.0,
+     "max": 15.6
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 277,
+    "within_target_rps": 13.85
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 2.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.616267,
+    "requests": 577,
+    "success": 292,
+    "outcomes": {
+     "success": 292,
+     "rejected": 285
+    },
+    "error_codes": {
+     "overloaded": 285
+    },
+    "success_rate": 0.506066,
+    "throughput_rps": 14.15,
+    "output_tokens_per_s": 773.6,
+    "latency_s": {
+     "n": 292,
+     "mean": 0.76497,
+     "p50": 0.775987,
+     "p95": 1.090919,
+     "p99": 1.268923,
+     "min": 0.09699,
+     "max": 1.399283
+    },
+    "ttft_s": {
+     "n": 292,
+     "mean": 0.629466,
+     "p50": 0.650624,
+     "p95": 0.92325,
+     "p99": 1.034538,
+     "min": 0.007379,
+     "max": 1.070683
+    },
+    "queue_wait_s": {
+     "n": 292,
+     "mean": 0.622983,
+     "p50": 0.64445,
+     "p95": 0.91682,
+     "p99": 1.027602,
+     "min": 0.0003,
+     "max": 1.0634
+    },
+    "inference_s": {
+     "n": 292,
+     "mean": 0.140169,
+     "p50": 0.12005,
+     "p95": 0.336915,
+     "p99": 0.344504,
+     "min": 0.0375,
+     "max": 0.373
+    },
+    "rejection_latency_s": {
+     "n": 285,
+     "mean": 0.002489,
+     "p50": 0.001936,
+     "p95": 0.005194,
+     "p99": 0.008342,
+     "min": 0.001282,
+     "max": 0.010062
+    },
+    "outside_server_s": {
+     "n": 292,
+     "mean": 0.001027,
+     "p50": 0.000839,
+     "p95": 0.001832,
+     "p99": 0.002641,
+     "min": 0.000636,
+     "max": 0.005174
+    },
+    "send_lag_s": {
+     "n": 577,
+     "mean": -0.007649,
+     "p50": -0.007404,
+     "p95": -0.000629,
+     "p99": 0.000878,
+     "min": -0.017906,
+     "max": 0.001582
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.122098,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.989412,
+     "forge-tiny-1": 0.994211
+    },
+    "utilisation": 0.991811,
+    "waiting": {
+     "n": 41,
+     "mean": 9.04878,
+     "p50": 10.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.890244,
+     "p50": 474.0,
+     "p95": 475.7,
+     "p99": 475.94,
+     "min": 472.6,
+     "max": 476.1
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 228.417073,
+     "p50": 228.5,
+     "p95": 228.5,
+     "p99": 228.5,
+     "min": 227.6,
+     "max": 228.5
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6271.383861,
+     "p50": 6274.886719,
+     "p95": 6284.851562,
+     "p99": 6286.111719,
+     "min": 6237.078125,
+     "max": 6286.769531
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 38.070732,
+     "p50": 37.7,
+     "p95": 41.1,
+     "p99": 43.76,
+     "min": 35.6,
+     "max": 45.4
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 10.887805,
+     "p50": 9.7,
+     "p95": 19.3,
+     "p99": 23.2,
+     "min": 0.0,
+     "max": 25.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 292,
+    "within_target_rps": 14.6
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 3.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.67066,
+    "requests": 863,
+    "success": 294,
+    "outcomes": {
+     "success": 294,
+     "rejected": 569
+    },
+    "error_codes": {
+     "overloaded": 569
+    },
+    "success_rate": 0.340672,
+    "throughput_rps": 14.1,
+    "output_tokens_per_s": 738.4,
+    "latency_s": {
+     "n": 294,
+     "mean": 0.795091,
+     "p50": 0.789951,
+     "p95": 1.18843,
+     "p99": 1.264777,
+     "min": 0.11483,
+     "max": 1.452418
+    },
+    "ttft_s": {
+     "n": 294,
+     "mean": 0.660196,
+     "p50": 0.658987,
+     "p95": 1.002579,
+     "p99": 1.108284,
+     "min": 0.007296,
+     "max": 1.128818
+    },
+    "queue_wait_s": {
+     "n": 294,
+     "mean": 0.653291,
+     "p50": 0.6525,
+     "p95": 0.996275,
+     "p99": 1.101085,
+     "min": 0.0003,
+     "max": 1.1224
+    },
+    "inference_s": {
+     "n": 294,
+     "mean": 0.139725,
+     "p50": 0.12405,
+     "p95": 0.348535,
+     "p99": 0.352314,
+     "min": 0.0396,
+     "max": 0.355
+    },
+    "rejection_latency_s": {
+     "n": 569,
+     "mean": 0.00299,
+     "p50": 0.002482,
+     "p95": 0.007241,
+     "p99": 0.009858,
+     "min": 0.001431,
+     "max": 0.014449
+    },
+    "outside_server_s": {
+     "n": 294,
+     "mean": 0.001105,
+     "p50": 0.000872,
+     "p95": 0.002127,
+     "p99": 0.00269,
+     "min": 0.000693,
+     "max": 0.004988
+    },
+    "send_lag_s": {
+     "n": 863,
+     "mean": -0.007634,
+     "p50": -0.007639,
+     "p95": -0.000368,
+     "p99": 0.001547,
+     "min": -0.019531,
+     "max": 0.005659
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.343284,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.992038,
+     "forge-tiny-1": 0.993516
+    },
+    "utilisation": 0.992777,
+    "waiting": {
+     "n": 41,
+     "mean": 9.512195,
+     "p50": 10.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 1,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.843902,
+     "p50": 473.9,
+     "p95": 474.8,
+     "p99": 475.4,
+     "min": 472.9,
+     "max": 475.4
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 229.641463,
+     "p50": 229.6,
+     "p95": 229.9,
+     "p99": 230.0,
+     "min": 228.5,
+     "max": 230.0
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6272.077458,
+     "p50": 6271.910156,
+     "p95": 6279.070312,
+     "p99": 6280.641406,
+     "min": 6265.488281,
+     "max": 6281.386719
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 38.22439,
+     "p50": 37.8,
+     "p95": 42.2,
+     "p99": 44.82,
+     "min": 35.5,
+     "max": 46.3
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 11.282927,
+     "p50": 12.1,
+     "p95": 18.8,
+     "p99": 22.1,
+     "min": 3.1,
+     "max": 24.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 294,
+    "within_target_rps": 14.7
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 0.5,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.12471,
+    "requests": 157,
+    "success": 157,
+    "outcomes": {
+     "success": 157
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.75,
+    "output_tokens_per_s": 412.8,
+    "latency_s": {
+     "n": 157,
+     "mean": 0.180292,
+     "p50": 0.12459,
+     "p95": 0.435816,
+     "p99": 0.515528,
+     "min": 0.033294,
+     "max": 0.615964
+    },
+    "ttft_s": {
+     "n": 157,
+     "mean": 0.053214,
+     "p50": 0.01573,
+     "p95": 0.213793,
+     "p99": 0.396845,
+     "min": 0.005293,
+     "max": 0.456157
+    },
+    "queue_wait_s": {
+     "n": 157,
+     "mean": 0.043373,
+     "p50": 0.0006,
+     "p95": 0.20672,
+     "p99": 0.389796,
+     "min": 0.0002,
+     "max": 0.45
+    },
+    "inference_s": {
+     "n": 157,
+     "mean": 0.131946,
+     "p50": 0.1034,
+     "p95": 0.33196,
+     "p99": 0.339808,
+     "min": 0.0319,
+     "max": 0.3434
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 157,
+     "mean": 0.001078,
+     "p50": 0.000771,
+     "p95": 0.002432,
+     "p99": 0.004914,
+     "min": 0.000536,
+     "max": 0.006087
+    },
+    "send_lag_s": {
+     "n": 157,
+     "mean": -0.003504,
+     "p50": -0.005229,
+     "p95": 0.01678,
+     "p99": 0.02344,
+     "min": -0.03048,
+     "max": 0.031938
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.837481,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.496617,
+     "forge-tiny-1": 0.531881
+    },
+    "utilisation": 0.514249,
+    "waiting": {
+     "n": 39,
+     "mean": 0.205128,
+     "p50": 0.0,
+     "p95": 2.0,
+     "p99": 2.62,
+     "min": 0,
+     "max": 3
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 473.920513,
+     "p50": 474.0,
+     "p95": 475.42,
+     "p99": 475.6,
+     "min": 471.2,
+     "max": 475.6
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.782051,
+     "p50": 224.7,
+     "p95": 225.1,
+     "p99": 225.224,
+     "min": 224.3,
+     "max": 225.3
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6273.661558,
+     "p50": 6278.507812,
+     "p95": 6283.768359,
+     "p99": 6287.981484,
+     "min": 6246.777344,
+     "max": 6288.609375
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 25.361538,
+     "p50": 25.8,
+     "p95": 36.61,
+     "p99": 37.32,
+     "min": 3.0,
+     "max": 37.7
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 6.002564,
+     "p50": 6.1,
+     "p95": 12.54,
+     "p99": 14.326,
+     "min": 0.0,
+     "max": 15.2
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 157,
+    "within_target_rps": 7.85
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 1.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 20.395177,
+    "requests": 281,
+    "success": 281,
+    "outcomes": {
+     "success": 281
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 13.9,
+    "output_tokens_per_s": 750.4,
+    "latency_s": {
+     "n": 281,
+     "mean": 0.525983,
+     "p50": 0.540007,
+     "p95": 0.913833,
+     "p99": 0.985428,
+     "min": 0.035509,
+     "max": 1.088284
+    },
+    "ttft_s": {
+     "n": 281,
+     "mean": 0.394304,
+     "p50": 0.40808,
+     "p95": 0.782326,
+     "p99": 0.857987,
+     "min": 0.005306,
+     "max": 0.875567
+    },
+    "queue_wait_s": {
+     "n": 281,
+     "mean": 0.387304,
+     "p50": 0.4016,
+     "p95": 0.7764,
+     "p99": 0.85104,
+     "min": 0.0002,
+     "max": 0.8682
+    },
+    "inference_s": {
+     "n": 281,
+     "mean": 0.136125,
+     "p50": 0.1156,
+     "p95": 0.3285,
+     "p99": 0.34818,
+     "min": 0.0313,
+     "max": 0.3783
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 281,
+     "mean": 0.001153,
+     "p50": 0.000848,
+     "p95": 0.002296,
+     "p99": 0.004188,
+     "min": 0.00054,
+     "max": 0.011305
+    },
+    "send_lag_s": {
+     "n": 281,
+     "mean": -0.00709,
+     "p50": -0.007673,
+     "p95": 0.000859,
+     "p99": 0.020111,
+     "min": -0.020752,
+     "max": 0.025816
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.387702,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.925296,
+     "forge-tiny-1": 0.948468
+    },
+    "utilisation": 0.936882,
+    "waiting": {
+     "n": 40,
+     "mean": 5.575,
+     "p50": 6.0,
+     "p95": 12.0,
+     "p99": 14.44,
+     "min": 0,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 40,
+     "mean": 468.395,
+     "p50": 468.2,
+     "p95": 469.925,
+     "p99": 470.4,
+     "min": 466.4,
+     "max": 470.4
+    },
+    "gateway_rss_mb": {
+     "n": 40,
+     "mean": 223.98,
+     "p50": 224.0,
+     "p95": 225.0,
+     "p99": 225.0,
+     "min": 222.6,
+     "max": 225.0
+    },
+    "available_mb": {
+     "n": 40,
+     "mean": 6470.344238,
+     "p50": 6470.458984,
+     "p95": 6480.112109,
+     "p99": 6481.971797,
+     "min": 6462.355469,
+     "max": 6482.273438
+    },
+    "cpu_percent": {
+     "n": 40,
+     "mean": 37.045,
+     "p50": 37.35,
+     "p95": 42.045,
+     "p99": 45.654,
+     "min": 28.8,
+     "max": 46.2
+    },
+    "client_cpu_percent": {
+     "n": 40,
+     "mean": 8.9425,
+     "p50": 9.4,
+     "p95": 15.6,
+     "p99": 17.552,
+     "min": 3.0,
+     "max": 18.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 281,
+    "within_target_rps": 14.05
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 1.5,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 29.360512,
+    "requests": 430,
+    "success": 430,
+    "outcomes": {
+     "success": 430
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 14.8,
+    "output_tokens_per_s": 801.6,
+    "latency_s": {
+     "n": 430,
+     "mean": 4.59606,
+     "p50": 4.619426,
+     "p95": 8.451715,
+     "p99": 9.173568,
+     "min": 0.034154,
+     "max": 9.474666
+    },
+    "ttft_s": {
+     "n": 430,
+     "mean": 4.464825,
+     "p50": 4.480147,
+     "p95": 8.365337,
+     "p99": 9.048566,
+     "min": 0.005212,
+     "max": 9.282947
+    },
+    "queue_wait_s": {
+     "n": 430,
+     "mean": 4.457705,
+     "p50": 4.47325,
+     "p95": 8.359185,
+     "p99": 9.042729,
+     "min": 0.0002,
+     "max": 9.2738
+    },
+    "inference_s": {
+     "n": 430,
+     "mean": 0.135708,
+     "p50": 0.1146,
+     "p95": 0.32765,
+     "p99": 0.354401,
+     "min": 0.0327,
+     "max": 0.3932
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 430,
+     "mean": 0.001686,
+     "p50": 0.001001,
+     "p95": 0.002762,
+     "p99": 0.00592,
+     "min": 0.000546,
+     "max": 0.055131
+    },
+    "send_lag_s": {
+     "n": 430,
+     "mean": -0.007616,
+     "p50": -0.007543,
+     "p95": -0.000732,
+     "p99": 0.003178,
+     "min": -0.021405,
+     "max": 0.009905
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.824963,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.992636,
+     "forge-tiny-1": 0.993213
+    },
+    "utilisation": 0.992924,
+    "waiting": {
+     "n": 58,
+     "mean": 66.068966,
+     "p50": 67.0,
+     "p95": 121.6,
+     "p99": 130.29,
+     "min": 3,
+     "max": 132
+    },
+    "workers_rss_mb": {
+     "n": 58,
+     "mean": 469.163793,
+     "p50": 469.55,
+     "p95": 470.7,
+     "p99": 471.5,
+     "min": 466.8,
+     "max": 471.5
+    },
+    "gateway_rss_mb": {
+     "n": 58,
+     "mean": 232.1,
+     "p50": 232.6,
+     "p95": 235.9,
+     "p99": 235.9,
+     "min": 225.3,
+     "max": 235.9
+    },
+    "available_mb": {
+     "n": 58,
+     "mean": 6359.34173,
+     "p50": 6324.380859,
+     "p95": 6450.941016,
+     "p99": 6453.620352,
+     "min": 6313.027344,
+     "max": 6455.328125
+    },
+    "cpu_percent": {
+     "n": 58,
+     "mean": 38.57069,
+     "p50": 37.75,
+     "p95": 43.225,
+     "p99": 50.033,
+     "min": 35.5,
+     "max": 51.8
+    },
+    "client_cpu_percent": {
+     "n": 58,
+     "mean": 11.031034,
+     "p50": 9.4,
+     "p95": 19.3,
+     "p99": 21.501,
+     "min": 3.1,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 82,
+    "within_target_rps": 4.1
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 2.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 29.911129,
+    "requests": 577,
+    "success": 423,
+    "outcomes": {
+     "success": 423,
+     "timeout": 154
+    },
+    "error_codes": {
+     "deadline_exceeded": 154
+    },
+    "success_rate": 0.733102,
+    "throughput_rps": 15.0,
+    "output_tokens_per_s": 813.6,
+    "latency_s": {
+     "n": 423,
+     "mean": 6.27361,
+     "p50": 6.591533,
+     "p95": 9.982366,
+     "p99": 9.99799,
+     "min": 0.092482,
+     "max": 10.000003
+    },
+    "ttft_s": {
+     "n": 423,
+     "mean": 6.161947,
+     "p50": 6.409354,
+     "p95": 9.944112,
+     "p99": 9.960197,
+     "min": 0.007136,
+     "max": 9.963361
+    },
+    "queue_wait_s": {
+     "n": 423,
+     "mean": 6.155078,
+     "p50": 6.4031,
+     "p95": 9.93619,
+     "p99": 9.954004,
+     "min": 0.0003,
+     "max": 9.9558
+    },
+    "inference_s": {
+     "n": 423,
+     "mean": 0.116101,
+     "p50": 0.1112,
+     "p95": 0.31945,
+     "p99": 0.327012,
+     "min": 0.0349,
+     "max": 0.3287
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 423,
+     "mean": 0.001544,
+     "p50": 0.001347,
+     "p95": 0.002843,
+     "p99": 0.005716,
+     "min": 0.000673,
+     "max": 0.010854
+    },
+    "send_lag_s": {
+     "n": 577,
+     "mean": -0.007815,
+     "p50": -0.007652,
+     "p95": -0.000905,
+     "p99": 0.000862,
+     "min": -0.017207,
+     "max": 0.00351
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.967626,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.990906,
+     "forge-tiny-1": 0.992935
+    },
+    "utilisation": 0.99192,
+    "waiting": {
+     "n": 59,
+     "mean": 139.661017,
+     "p50": 129.0,
+     "p95": 263.5,
+     "p99": 272.26,
+     "min": 4,
+     "max": 274
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 468.667797,
+     "p50": 468.8,
+     "p95": 470.4,
+     "p99": 470.8,
+     "min": 466.6,
+     "max": 470.8
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 249.438983,
+     "p50": 250.9,
+     "p95": 259.3,
+     "p99": 259.3,
+     "min": 235.9,
+     "max": 259.3
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6327.716962,
+     "p50": 6318.425781,
+     "p95": 6366.673437,
+     "p99": 6369.505938,
+     "min": 6296.894531,
+     "max": 6372.125
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 37.574576,
+     "p50": 37.5,
+     "p95": 40.24,
+     "p99": 41.32,
+     "min": 34.9,
+     "max": 41.9
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 9.405085,
+     "p50": 9.4,
+     "p95": 18.85,
+     "p99": 23.314,
+     "min": 0.0,
+     "max": 24.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 56,
+    "within_target_rps": 2.8
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 3.0,
+    "trial": 1,
+    "duration_s": 20,
+    "elapsed_s": 29.969623,
+    "requests": 863,
+    "success": 336,
+    "outcomes": {
+     "success": 336,
+     "timeout": 527
+    },
+    "error_codes": {
+     "deadline_exceeded": 527
+    },
+    "success_rate": 0.38934,
+    "throughput_rps": 12.15,
+    "output_tokens_per_s": 606.4,
+    "latency_s": {
+     "n": 336,
+     "mean": 6.878107,
+     "p50": 8.079232,
+     "p95": 9.995242,
+     "p99": 9.999781,
+     "min": 0.11666,
+     "max": 10.077047
+    },
+    "ttft_s": {
+     "n": 336,
+     "mean": 6.775076,
+     "p50": 7.919779,
+     "p95": 9.950412,
+     "p99": 9.962075,
+     "min": 0.013191,
+     "max": 9.962999
+    },
+    "queue_wait_s": {
+     "n": 336,
+     "mean": 6.766491,
+     "p50": 7.9133,
+     "p95": 9.9418,
+     "p99": 9.9555,
+     "min": 0.0007,
+     "max": 9.9565
+    },
+    "inference_s": {
+     "n": 336,
+     "mean": 0.107589,
+     "p50": 0.04415,
+     "p95": 0.32895,
+     "p99": 0.333325,
+     "min": 0.0383,
+     "max": 0.3603
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 336,
+     "mean": 0.002548,
+     "p50": 0.001662,
+     "p95": 0.004164,
+     "p99": 0.026619,
+     "min": 0.000683,
+     "max": 0.089247
+    },
+    "send_lag_s": {
+     "n": 863,
+     "mean": -0.007293,
+     "p50": -0.007433,
+     "p95": -1.4e-05,
+     "p99": 0.005517,
+     "min": -0.026247,
+     "max": 0.024144
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.428663,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.990639,
+     "forge-tiny-1": 0.990413
+    },
+    "utilisation": 0.990526,
+    "waiting": {
+     "n": 59,
+     "mean": 254.220339,
+     "p50": 253.0,
+     "p95": 444.3,
+     "p99": 447.42,
+     "min": 11,
+     "max": 448
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 468.413559,
+     "p50": 468.4,
+     "p95": 470.2,
+     "p99": 470.5,
+     "min": 466.7,
+     "max": 470.5
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 260.042373,
+     "p50": 266.5,
+     "p95": 269.8,
+     "p99": 269.8,
+     "min": 240.4,
+     "max": 269.8
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6320.67651,
+     "p50": 6325.679688,
+     "p95": 6337.859375,
+     "p99": 6340.032969,
+     "min": 6288.652344,
+     "max": 6340.21875
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 38.235593,
+     "p50": 37.8,
+     "p95": 41.12,
+     "p99": 43.18,
+     "min": 35.2,
+     "max": 45.5
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 12.108475,
+     "p50": 12.5,
+     "p95": 21.27,
+     "p99": 23.608,
+     "min": 3.1,
+     "max": 25.0
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 44,
+    "within_target_rps": 2.2
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 0.5,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.025457,
+    "requests": 159,
+    "success": 159,
+    "outcomes": {
+     "success": 159
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.85,
+    "output_tokens_per_s": 394.4,
+    "latency_s": {
+     "n": 159,
+     "mean": 0.142937,
+     "p50": 0.118874,
+     "p95": 0.332667,
+     "p99": 0.360629,
+     "min": 0.035885,
+     "max": 0.381117
+    },
+    "ttft_s": {
+     "n": 159,
+     "mean": 0.026602,
+     "p50": 0.014939,
+     "p95": 0.095956,
+     "p99": 0.15228,
+     "min": 0.00528,
+     "max": 0.202855
+    },
+    "queue_wait_s": {
+     "n": 159,
+     "mean": 0.015892,
+     "p50": 0.0003,
+     "p95": 0.08948,
+     "p99": 0.14549,
+     "min": 0.0002,
+     "max": 0.1967
+    },
+    "inference_s": {
+     "n": 159,
+     "mean": 0.120999,
+     "p50": 0.1049,
+     "p95": 0.3171,
+     "p99": 0.336624,
+     "min": 0.0312,
+     "max": 0.3391
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 159,
+     "mean": 0.000925,
+     "p50": 0.000733,
+     "p95": 0.001722,
+     "p99": 0.005248,
+     "min": 0.000545,
+     "max": 0.005721
+    },
+    "send_lag_s": {
+     "n": 159,
+     "mean": -0.002393,
+     "p50": -0.005999,
+     "p95": 0.021518,
+     "p99": 0.02649,
+     "min": -0.026566,
+     "max": 0.030464
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.249716,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.436959,
+     "forge-tiny-1": 0.522436
+    },
+    "utilisation": 0.479698,
+    "waiting": {
+     "n": 39,
+     "mean": 0.153846,
+     "p50": 0.0,
+     "p95": 1.0,
+     "p99": 1.62,
+     "min": 0,
+     "max": 2
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 474.315385,
+     "p50": 474.6,
+     "p95": 475.7,
+     "p99": 475.7,
+     "min": 472.2,
+     "max": 475.7
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.584615,
+     "p50": 224.6,
+     "p95": 224.7,
+     "p99": 224.7,
+     "min": 224.2,
+     "max": 224.7
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6337.046775,
+     "p50": 6336.621094,
+     "p95": 6347.679297,
+     "p99": 6354.020547,
+     "min": 6329.304688,
+     "max": 6354.203125
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 25.202564,
+     "p50": 26.0,
+     "p95": 34.9,
+     "p99": 39.522,
+     "min": 6.0,
+     "max": 40.7
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 5.684615,
+     "p50": 6.1,
+     "p95": 12.5,
+     "p99": 12.5,
+     "min": 0.0,
+     "max": 12.5
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 159,
+    "within_target_rps": 7.95
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 1.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.672554,
+    "requests": 290,
+    "success": 282,
+    "outcomes": {
+     "success": 282,
+     "rejected": 8
+    },
+    "error_codes": {
+     "overloaded": 8
+    },
+    "success_rate": 0.972414,
+    "throughput_rps": 13.65,
+    "output_tokens_per_s": 699.2,
+    "latency_s": {
+     "n": 282,
+     "mean": 0.482743,
+     "p50": 0.437381,
+     "p95": 0.930137,
+     "p99": 1.067204,
+     "min": 0.037529,
+     "max": 1.180536
+    },
+    "ttft_s": {
+     "n": 282,
+     "mean": 0.351644,
+     "p50": 0.316896,
+     "p95": 0.76925,
+     "p99": 0.852491,
+     "min": 0.005597,
+     "max": 0.887029
+    },
+    "queue_wait_s": {
+     "n": 282,
+     "mean": 0.344466,
+     "p50": 0.30735,
+     "p95": 0.76293,
+     "p99": 0.846209,
+     "min": 0.0002,
+     "max": 0.8792
+    },
+    "inference_s": {
+     "n": 282,
+     "mean": 0.135974,
+     "p50": 0.12245,
+     "p95": 0.34378,
+     "p99": 0.362192,
+     "min": 0.0342,
+     "max": 0.4006
+    },
+    "rejection_latency_s": {
+     "n": 8,
+     "mean": 0.002349,
+     "p50": 0.002271,
+     "p95": 0.003458,
+     "p99": 0.003616,
+     "min": 0.001596,
+     "max": 0.003656
+    },
+    "outside_server_s": {
+     "n": 282,
+     "mean": 0.001053,
+     "p50": 0.000861,
+     "p95": 0.002267,
+     "p99": 0.003325,
+     "min": 0.000629,
+     "max": 0.005854
+    },
+    "send_lag_s": {
+     "n": 290,
+     "mean": -0.007819,
+     "p50": -0.008538,
+     "p95": -0.000171,
+     "p99": 0.018105,
+     "min": -0.021986,
+     "max": 0.023525
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.073702,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.910222,
+     "forge-tiny-1": 0.942251
+    },
+    "utilisation": 0.926237,
+    "waiting": {
+     "n": 41,
+     "mean": 4.804878,
+     "p50": 5.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 474.017073,
+     "p50": 474.1,
+     "p95": 474.9,
+     "p99": 475.1,
+     "min": 472.5,
+     "max": 475.1
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 225.821951,
+     "p50": 225.9,
+     "p95": 226.4,
+     "p99": 226.4,
+     "min": 224.7,
+     "max": 226.4
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6344.541921,
+     "p50": 6349.433594,
+     "p95": 6356.460938,
+     "p99": 6360.229688,
+     "min": 6325.089844,
+     "max": 6361.265625
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 37.258537,
+     "p50": 37.7,
+     "p95": 44.2,
+     "p99": 46.7,
+     "min": 15.0,
+     "max": 46.9
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 10.590244,
+     "p50": 9.4,
+     "p95": 18.8,
+     "p99": 20.66,
+     "min": 0.0,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 282,
+    "within_target_rps": 14.1
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 1.5,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.544796,
+    "requests": 452,
+    "success": 311,
+    "outcomes": {
+     "success": 311,
+     "rejected": 141
+    },
+    "error_codes": {
+     "overloaded": 141
+    },
+    "success_rate": 0.688053,
+    "throughput_rps": 15.25,
+    "output_tokens_per_s": 774.4,
+    "latency_s": {
+     "n": 311,
+     "mean": 0.65575,
+     "p50": 0.664694,
+     "p95": 0.972595,
+     "p99": 1.079544,
+     "min": 0.040846,
+     "max": 1.165354
+    },
+    "ttft_s": {
+     "n": 311,
+     "mean": 0.529716,
+     "p50": 0.540208,
+     "p95": 0.771032,
+     "p99": 0.856218,
+     "min": 0.005743,
+     "max": 0.986349
+    },
+    "queue_wait_s": {
+     "n": 311,
+     "mean": 0.523111,
+     "p50": 0.5333,
+     "p95": 0.76455,
+     "p99": 0.85038,
+     "min": 0.0002,
+     "max": 0.9784
+    },
+    "inference_s": {
+     "n": 311,
+     "mean": 0.130635,
+     "p50": 0.1176,
+     "p95": 0.33445,
+     "p99": 0.34559,
+     "min": 0.0391,
+     "max": 0.3488
+    },
+    "rejection_latency_s": {
+     "n": 141,
+     "mean": 0.002832,
+     "p50": 0.002253,
+     "p95": 0.008043,
+     "p99": 0.012698,
+     "min": 0.001426,
+     "max": 0.01535
+    },
+    "outside_server_s": {
+     "n": 311,
+     "mean": 0.001098,
+     "p50": 0.000833,
+     "p95": 0.002095,
+     "p99": 0.004728,
+     "min": 0.0006,
+     "max": 0.011819
+    },
+    "send_lag_s": {
+     "n": 452,
+     "mean": -0.007726,
+     "p50": -0.00775,
+     "p95": -0.000563,
+     "p99": 0.000898,
+     "min": -0.019994,
+     "max": 0.002217
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.281586,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.982922,
+     "forge-tiny-1": 0.992896
+    },
+    "utilisation": 0.987909,
+    "waiting": {
+     "n": 41,
+     "mean": 7.902439,
+     "p50": 9.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 474.426829,
+     "p50": 474.3,
+     "p95": 476.0,
+     "p99": 476.4,
+     "min": 472.6,
+     "max": 476.4
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 227.546341,
+     "p50": 227.5,
+     "p95": 227.8,
+     "p99": 227.8,
+     "min": 226.4,
+     "max": 227.8
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6328.924066,
+     "p50": 6323.949219,
+     "p95": 6343.21875,
+     "p99": 6345.064844,
+     "min": 6317.648438,
+     "max": 6345.425781
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 37.829268,
+     "p50": 37.4,
+     "p95": 40.5,
+     "p99": 46.68,
+     "min": 32.4,
+     "max": 49.6
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 10.109756,
+     "p50": 9.7,
+     "p95": 15.6,
+     "p99": 17.16,
+     "min": 0.0,
+     "max": 18.2
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 311,
+    "within_target_rps": 15.55
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 2.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.685912,
+    "requests": 608,
+    "success": 316,
+    "outcomes": {
+     "success": 316,
+     "rejected": 292
+    },
+    "error_codes": {
+     "overloaded": 292
+    },
+    "success_rate": 0.519737,
+    "throughput_rps": 15.2,
+    "output_tokens_per_s": 734.4,
+    "latency_s": {
+     "n": 316,
+     "mean": 0.714214,
+     "p50": 0.72398,
+     "p95": 0.99504,
+     "p99": 1.153682,
+     "min": 0.06688,
+     "max": 1.280443
+    },
+    "ttft_s": {
+     "n": 316,
+     "mean": 0.588937,
+     "p50": 0.603906,
+     "p95": 0.83553,
+     "p99": 0.939163,
+     "min": 0.007186,
+     "max": 0.99347
+    },
+    "queue_wait_s": {
+     "n": 316,
+     "mean": 0.582103,
+     "p50": 0.5974,
+     "p95": 0.8294,
+     "p99": 0.93223,
+     "min": 0.0002,
+     "max": 0.987
+    },
+    "inference_s": {
+     "n": 316,
+     "mean": 0.130137,
+     "p50": 0.12405,
+     "p95": 0.3472,
+     "p99": 0.35037,
+     "min": 0.0386,
+     "max": 0.3579
+    },
+    "rejection_latency_s": {
+     "n": 292,
+     "mean": 0.002751,
+     "p50": 0.002344,
+     "p95": 0.006189,
+     "p99": 0.009027,
+     "min": 0.00142,
+     "max": 0.012509
+    },
+    "outside_server_s": {
+     "n": 316,
+     "mean": 0.001079,
+     "p50": 0.00088,
+     "p95": 0.001953,
+     "p99": 0.003535,
+     "min": 0.000698,
+     "max": 0.005109
+    },
+    "send_lag_s": {
+     "n": 608,
+     "mean": -0.007587,
+     "p50": -0.007435,
+     "p95": -0.000226,
+     "p99": 0.001607,
+     "min": -0.016468,
+     "max": 0.00381
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.97018,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.994375,
+     "forge-tiny-1": 0.991858
+    },
+    "utilisation": 0.993116,
+    "waiting": {
+     "n": 41,
+     "mean": 9.04878,
+     "p50": 10.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 2,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 474.378049,
+     "p50": 474.4,
+     "p95": 475.6,
+     "p99": 475.9,
+     "min": 473.1,
+     "max": 475.9
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 228.792683,
+     "p50": 228.9,
+     "p95": 229.1,
+     "p99": 229.1,
+     "min": 228.1,
+     "max": 229.1
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6329.76572,
+     "p50": 6326.050781,
+     "p95": 6343.9375,
+     "p99": 6345.707812,
+     "min": 6317.9375,
+     "max": 6346.117188
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 37.763415,
+     "p50": 37.4,
+     "p95": 41.1,
+     "p99": 42.02,
+     "min": 34.7,
+     "max": 42.1
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 11.078049,
+     "p50": 12.1,
+     "p95": 19.3,
+     "p99": 23.2,
+     "min": 3.1,
+     "max": 25.8
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 316,
+    "within_target_rps": 15.8
+   },
+   {
+    "part": "overload",
+    "arm": "admission",
+    "load_factor": 3.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.897447,
+    "requests": 903,
+    "success": 311,
+    "outcomes": {
+     "success": 311,
+     "rejected": 592
+    },
+    "error_codes": {
+     "overloaded": 592
+    },
+    "success_rate": 0.344408,
+    "throughput_rps": 14.95,
+    "output_tokens_per_s": 762.4,
+    "latency_s": {
+     "n": 311,
+     "mean": 0.757599,
+     "p50": 0.755283,
+     "p95": 1.054334,
+     "p99": 1.188521,
+     "min": 0.09482,
+     "max": 1.254047
+    },
+    "ttft_s": {
+     "n": 311,
+     "mean": 0.629133,
+     "p50": 0.640297,
+     "p95": 0.865443,
+     "p99": 0.909608,
+     "min": 0.008113,
+     "max": 1.103343
+    },
+    "queue_wait_s": {
+     "n": 311,
+     "mean": 0.622441,
+     "p50": 0.6325,
+     "p95": 0.8581,
+     "p99": 0.90321,
+     "min": 0.0003,
+     "max": 1.0955
+    },
+    "inference_s": {
+     "n": 311,
+     "mean": 0.133144,
+     "p50": 0.1182,
+     "p95": 0.33885,
+     "p99": 0.39143,
+     "min": 0.0362,
+     "max": 0.398
+    },
+    "rejection_latency_s": {
+     "n": 592,
+     "mean": 0.002859,
+     "p50": 0.002363,
+     "p95": 0.006946,
+     "p99": 0.009635,
+     "min": 0.001295,
+     "max": 0.010633
+    },
+    "outside_server_s": {
+     "n": 311,
+     "mean": 0.001092,
+     "p50": 0.000846,
+     "p95": 0.002093,
+     "p99": 0.004596,
+     "min": 0.00065,
+     "max": 0.006961
+    },
+    "send_lag_s": {
+     "n": 903,
+     "mean": -0.007718,
+     "p50": -0.007741,
+     "p95": -0.000691,
+     "p99": 0.000737,
+     "min": -0.017948,
+     "max": 0.002706
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.308549,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.986026,
+     "forge-tiny-1": 0.994137
+    },
+    "utilisation": 0.990082,
+    "waiting": {
+     "n": 41,
+     "mean": 9.341463,
+     "p50": 10.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 3,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 474.295122,
+     "p50": 474.3,
+     "p95": 475.8,
+     "p99": 476.0,
+     "min": 472.5,
+     "max": 476.0
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 230.085366,
+     "p50": 230.1,
+     "p95": 230.3,
+     "p99": 230.3,
+     "min": 229.8,
+     "max": 230.3
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6280.244855,
+     "p50": 6301.332031,
+     "p95": 6312.421875,
+     "p99": 6314.471094,
+     "min": 6225.238281,
+     "max": 6314.746094
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 39.0,
+     "p50": 38.4,
+     "p95": 44.7,
+     "p99": 47.22,
+     "min": 34.7,
+     "max": 48.1
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 10.4,
+     "p50": 9.7,
+     "p95": 18.8,
+     "p99": 21.62,
+     "min": 0.0,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 311,
+    "within_target_rps": 15.55
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 0.5,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.01527,
+    "requests": 159,
+    "success": 159,
+    "outcomes": {
+     "success": 159
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.9,
+    "output_tokens_per_s": 400.8,
+    "latency_s": {
+     "n": 159,
+     "mean": 0.133944,
+     "p50": 0.114276,
+     "p95": 0.30784,
+     "p99": 0.350786,
+     "min": 0.032651,
+     "max": 0.37755
+    },
+    "ttft_s": {
+     "n": 159,
+     "mean": 0.023968,
+     "p50": 0.009992,
+     "p95": 0.094061,
+     "p99": 0.140008,
+     "min": 0.005017,
+     "max": 0.190138
+    },
+    "queue_wait_s": {
+     "n": 159,
+     "mean": 0.014121,
+     "p50": 0.0003,
+     "p95": 0.08696,
+     "p99": 0.133686,
+     "min": 0.0002,
+     "max": 0.1839
+    },
+    "inference_s": {
+     "n": 159,
+     "mean": 0.114541,
+     "p50": 0.1009,
+     "p95": 0.29541,
+     "p99": 0.319546,
+     "min": 0.0313,
+     "max": 0.3285
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 159,
+     "mean": 0.000868,
+     "p50": 0.000692,
+     "p95": 0.00155,
+     "p99": 0.003805,
+     "min": 0.000475,
+     "max": 0.004815
+    },
+    "send_lag_s": {
+     "n": 159,
+     "mean": -0.002586,
+     "p50": -0.005723,
+     "p95": 0.015578,
+     "p99": 0.021527,
+     "min": -0.024533,
+     "max": 0.031228
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.34662,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.462481,
+     "forge-tiny-1": 0.446255
+    },
+    "utilisation": 0.454368,
+    "waiting": {
+     "n": 39,
+     "mean": 0.102564,
+     "p50": 0.0,
+     "p95": 1.0,
+     "p99": 1.0,
+     "min": 0,
+     "max": 1
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 473.664103,
+     "p50": 473.6,
+     "p95": 475.32,
+     "p99": 475.5,
+     "min": 471.3,
+     "max": 475.5
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 225.030769,
+     "p50": 225.0,
+     "p95": 225.2,
+     "p99": 225.2,
+     "min": 224.6,
+     "max": 225.2
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6324.651042,
+     "p50": 6324.472656,
+     "p95": 6328.803906,
+     "p99": 6332.218437,
+     "min": 6319.820312,
+     "max": 6332.613281
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 23.710256,
+     "p50": 25.2,
+     "p95": 32.71,
+     "p99": 33.482,
+     "min": 7.4,
+     "max": 33.9
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 4.725641,
+     "p50": 3.1,
+     "p95": 12.14,
+     "p99": 12.5,
+     "min": 0.0,
+     "max": 12.5
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 159,
+    "within_target_rps": 7.95
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 1.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.692149,
+    "requests": 290,
+    "success": 290,
+    "outcomes": {
+     "success": 290
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 14.05,
+    "output_tokens_per_s": 712.0,
+    "latency_s": {
+     "n": 290,
+     "mean": 0.399965,
+     "p50": 0.357219,
+     "p95": 0.821677,
+     "p99": 0.993148,
+     "min": 0.038791,
+     "max": 1.090356
+    },
+    "ttft_s": {
+     "n": 290,
+     "mean": 0.27461,
+     "p50": 0.225785,
+     "p95": 0.685151,
+     "p99": 0.763978,
+     "min": 0.005745,
+     "max": 0.876403
+    },
+    "queue_wait_s": {
+     "n": 290,
+     "mean": 0.267661,
+     "p50": 0.2194,
+     "p95": 0.67904,
+     "p99": 0.757136,
+     "min": 0.0002,
+     "max": 0.8706
+    },
+    "inference_s": {
+     "n": 290,
+     "mean": 0.12997,
+     "p50": 0.11825,
+     "p95": 0.33471,
+     "p99": 0.343111,
+     "min": 0.0319,
+     "max": 0.3732
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 290,
+     "mean": 0.001034,
+     "p50": 0.000837,
+     "p95": 0.001894,
+     "p99": 0.003559,
+     "min": 0.000511,
+     "max": 0.006571
+    },
+    "send_lag_s": {
+     "n": 290,
+     "mean": -0.007317,
+     "p50": -0.007925,
+     "p95": 0.000677,
+     "p99": 0.015393,
+     "min": -0.018879,
+     "max": 0.023984
+    },
+    "retried": 0,
+    "other_cpu_percent": 1.925538,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.899606,
+     "forge-tiny-1": 0.920147
+    },
+    "utilisation": 0.909877,
+    "waiting": {
+     "n": 41,
+     "mean": 3.707317,
+     "p50": 3.0,
+     "p95": 8.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 474.034146,
+     "p50": 474.2,
+     "p95": 474.9,
+     "p99": 475.4,
+     "min": 472.3,
+     "max": 475.4
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 226.263415,
+     "p50": 226.2,
+     "p95": 226.9,
+     "p99": 226.9,
+     "min": 225.2,
+     "max": 226.9
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6202.371951,
+     "p50": 6202.960938,
+     "p95": 6207.902344,
+     "p99": 6208.967188,
+     "min": 6191.402344,
+     "max": 6209.460938
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 35.660976,
+     "p50": 37.0,
+     "p95": 40.1,
+     "p99": 41.3,
+     "min": 14.4,
+     "max": 41.9
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 9.629268,
+     "p50": 9.4,
+     "p95": 18.2,
+     "p99": 22.52,
+     "min": 0.0,
+     "max": 25.0
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 290,
+    "within_target_rps": 14.5
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 1.5,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 29.689872,
+    "requests": 452,
+    "success": 452,
+    "outcomes": {
+     "success": 452
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 15.25,
+    "output_tokens_per_s": 767.2,
+    "latency_s": {
+     "n": 452,
+     "mean": 4.761684,
+     "p50": 4.253941,
+     "p95": 9.545817,
+     "p99": 9.708472,
+     "min": 0.039142,
+     "max": 9.828547
+    },
+    "ttft_s": {
+     "n": 452,
+     "mean": 4.636227,
+     "p50": 4.135955,
+     "p95": 9.463041,
+     "p99": 9.644175,
+     "min": 0.00589,
+     "max": 9.663952
+    },
+    "queue_wait_s": {
+     "n": 452,
+     "mean": 4.629044,
+     "p50": 4.12985,
+     "p95": 9.456845,
+     "p99": 9.636136,
+     "min": 0.0002,
+     "max": 9.656
+    },
+    "inference_s": {
+     "n": 452,
+     "mean": 0.130061,
+     "p50": 0.1179,
+     "p95": 0.33327,
+     "p99": 0.339796,
+     "min": 0.0376,
+     "max": 0.3584
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 452,
+     "mean": 0.001449,
+     "p50": 0.000966,
+     "p95": 0.002734,
+     "p99": 0.008034,
+     "min": 0.00066,
+     "max": 0.012733
+    },
+    "send_lag_s": {
+     "n": 452,
+     "mean": -0.007722,
+     "p50": -0.007772,
+     "p95": -0.000663,
+     "p99": 0.001046,
+     "min": -0.017053,
+     "max": 0.008644
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.512947,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.985127,
+     "forge-tiny-1": 0.993275
+    },
+    "utilisation": 0.989201,
+    "waiting": {
+     "n": 59,
+     "mean": 70.915254,
+     "p50": 64.0,
+     "p95": 138.4,
+     "p99": 145.0,
+     "min": 0,
+     "max": 145
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 474.391525,
+     "p50": 474.3,
+     "p95": 476.2,
+     "p99": 476.5,
+     "min": 472.0,
+     "max": 476.5
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 235.976271,
+     "p50": 235.1,
+     "p95": 241.0,
+     "p99": 241.0,
+     "min": 227.1,
+     "max": 241.0
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6255.936507,
+     "p50": 6251.976562,
+     "p95": 6280.123828,
+     "p99": 6283.706094,
+     "min": 6224.234375,
+     "max": 6284.675781
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 38.288136,
+     "p50": 37.7,
+     "p95": 42.49,
+     "p99": 44.178,
+     "min": 35.7,
+     "max": 44.7
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 10.308475,
+     "p50": 9.4,
+     "p95": 18.8,
+     "p99": 21.494,
+     "min": 0.0,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 89,
+    "within_target_rps": 4.45
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 2.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 29.987767,
+    "requests": 608,
+    "success": 394,
+    "outcomes": {
+     "success": 394,
+     "timeout": 214
+    },
+    "error_codes": {
+     "deadline_exceeded": 214
+    },
+    "success_rate": 0.648026,
+    "throughput_rps": 14.45,
+    "output_tokens_per_s": 733.6,
+    "latency_s": {
+     "n": 394,
+     "mean": 6.388029,
+     "p50": 6.935352,
+     "p95": 9.978902,
+     "p99": 9.988767,
+     "min": 0.071305,
+     "max": 9.994584
+    },
+    "ttft_s": {
+     "n": 394,
+     "mean": 6.275895,
+     "p50": 6.842381,
+     "p95": 9.930438,
+     "p99": 9.94662,
+     "min": 0.00603,
+     "max": 9.954127
+    },
+    "queue_wait_s": {
+     "n": 394,
+     "mean": 6.268447,
+     "p50": 6.83575,
+     "p95": 9.922235,
+     "p99": 9.939214,
+     "min": 0.0002,
+     "max": 9.9414
+    },
+    "inference_s": {
+     "n": 394,
+     "mean": 0.116925,
+     "p50": 0.1213,
+     "p95": 0.34504,
+     "p99": 0.360887,
+     "min": 0.0403,
+     "max": 0.3744
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 394,
+     "mean": 0.001677,
+     "p50": 0.001433,
+     "p95": 0.003379,
+     "p99": 0.005136,
+     "min": 0.00074,
+     "max": 0.009472
+    },
+    "send_lag_s": {
+     "n": 608,
+     "mean": -0.007682,
+     "p50": -0.007691,
+     "p95": -0.000451,
+     "p99": 0.001681,
+     "min": -0.017184,
+     "max": 0.004032
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.470615,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.991699,
+     "forge-tiny-1": 0.992446
+    },
+    "utilisation": 0.992072,
+    "waiting": {
+     "n": 59,
+     "mean": 155.389831,
+     "p50": 144.0,
+     "p95": 290.2,
+     "p99": 307.46,
+     "min": 8,
+     "max": 315
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 473.849153,
+     "p50": 473.8,
+     "p95": 475.36,
+     "p99": 476.0,
+     "min": 471.9,
+     "max": 476.0
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 256.410169,
+     "p50": 257.5,
+     "p95": 267.8,
+     "p99": 267.8,
+     "min": 241.0,
+     "max": 267.8
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6185.940877,
+     "p50": 6180.785156,
+     "p95": 6222.948438,
+     "p99": 6224.222969,
+     "min": 6164.539062,
+     "max": 6224.730469
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 38.233898,
+     "p50": 37.7,
+     "p95": 41.75,
+     "p99": 43.942,
+     "min": 35.6,
+     "max": 44.0
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 10.950847,
+     "p50": 9.7,
+     "p95": 16.31,
+     "p99": 19.01,
+     "min": 3.0,
+     "max": 19.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 49,
+    "within_target_rps": 2.45
+   },
+   {
+    "part": "overload",
+    "arm": "unprotected",
+    "load_factor": 3.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 29.981259,
+    "requests": 903,
+    "success": 366,
+    "outcomes": {
+     "success": 366,
+     "timeout": 537
+    },
+    "error_codes": {
+     "deadline_exceeded": 537
+    },
+    "success_rate": 0.405316,
+    "throughput_rps": 13.5,
+    "output_tokens_per_s": 625.6,
+    "latency_s": {
+     "n": 366,
+     "mean": 6.770516,
+     "p50": 7.694362,
+     "p95": 9.994695,
+     "p99": 10.000487,
+     "min": 0.10797,
+     "max": 10.058695
+    },
+    "ttft_s": {
+     "n": 366,
+     "mean": 6.675405,
+     "p50": 7.505757,
+     "p95": 9.95344,
+     "p99": 9.962894,
+     "min": 0.009918,
+     "max": 10.010719
+    },
+    "queue_wait_s": {
+     "n": 366,
+     "mean": 6.666619,
+     "p50": 7.49835,
+     "p95": 9.9424,
+     "p99": 9.953535,
+     "min": 0.0003,
+     "max": 9.9562
+    },
+    "inference_s": {
+     "n": 366,
+     "mean": 0.099627,
+     "p50": 0.04465,
+     "p95": 0.328125,
+     "p99": 0.347895,
+     "min": 0.0373,
+     "max": 0.3579
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 366,
+     "mean": 0.002632,
+     "p50": 0.001643,
+     "p95": 0.003739,
+     "p99": 0.016801,
+     "min": 0.000668,
+     "max": 0.106395
+    },
+    "send_lag_s": {
+     "n": 903,
+     "mean": -0.007238,
+     "p50": -0.007637,
+     "p95": -0.000271,
+     "p99": 0.004251,
+     "min": -0.019769,
+     "max": 0.077166
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.701328,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.990074,
+     "forge-tiny-1": 0.989656
+    },
+    "utilisation": 0.989865,
+    "waiting": {
+     "n": 59,
+     "mean": 263.372881,
+     "p50": 269.0,
+     "p95": 464.2,
+     "p99": 474.62,
+     "min": 13,
+     "max": 481
+    },
+    "workers_rss_mb": {
+     "n": 59,
+     "mean": 474.238983,
+     "p50": 474.2,
+     "p95": 475.3,
+     "p99": 476.6,
+     "min": 472.5,
+     "max": 476.6
+    },
+    "gateway_rss_mb": {
+     "n": 59,
+     "mean": 264.208475,
+     "p50": 271.1,
+     "p95": 275.6,
+     "p99": 275.6,
+     "min": 240.6,
+     "max": 275.6
+    },
+    "available_mb": {
+     "n": 59,
+     "mean": 6190.817135,
+     "p50": 6173.011719,
+     "p95": 6238.858984,
+     "p99": 6242.029375,
+     "min": 6155.242188,
+     "max": 6243.402344
+    },
+    "cpu_percent": {
+     "n": 59,
+     "mean": 38.532203,
+     "p50": 37.6,
+     "p95": 44.11,
+     "p99": 47.176,
+     "min": 35.6,
+     "max": 48.8
+    },
+    "client_cpu_percent": {
+     "n": 59,
+     "mean": 11.369492,
+     "p50": 9.4,
+     "p95": 24.37,
+     "p99": 28.948,
+     "min": 3.1,
+     "max": 34.4
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 44,
+    "within_target_rps": 2.2
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 0.5,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.014864,
+    "requests": 159,
+    "success": 159,
+    "outcomes": {
+     "success": 159
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 7.9,
+    "output_tokens_per_s": 400.8,
+    "latency_s": {
+     "n": 159,
+     "mean": 0.142609,
+     "p50": 0.119319,
+     "p95": 0.318363,
+     "p99": 0.397026,
+     "min": 0.033345,
+     "max": 0.439802
+    },
+    "ttft_s": {
+     "n": 159,
+     "mean": 0.026492,
+     "p50": 0.01166,
+     "p95": 0.103851,
+     "p99": 0.182909,
+     "min": 0.005028,
+     "max": 0.233662
+    },
+    "queue_wait_s": {
+     "n": 159,
+     "mean": 0.016289,
+     "p50": 0.0003,
+     "p95": 0.09706,
+     "p99": 0.17599,
+     "min": 0.0002,
+     "max": 0.2264
+    },
+    "inference_s": {
+     "n": 159,
+     "mean": 0.120643,
+     "p50": 0.106,
+     "p95": 0.31277,
+     "p99": 0.355438,
+     "min": 0.032,
+     "max": 0.4009
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 159,
+     "mean": 0.001006,
+     "p50": 0.000721,
+     "p95": 0.002286,
+     "p99": 0.00494,
+     "min": 0.000539,
+     "max": 0.011153
+    },
+    "send_lag_s": {
+     "n": 159,
+     "mean": -0.002917,
+     "p50": -0.005395,
+     "p95": 0.018552,
+     "p99": 0.023468,
+     "min": -0.02815,
+     "max": 0.028822
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.530655,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.486405,
+     "forge-tiny-1": 0.47048
+    },
+    "utilisation": 0.478443,
+    "waiting": {
+     "n": 39,
+     "mean": 0.128205,
+     "p50": 0.0,
+     "p95": 1.0,
+     "p99": 1.62,
+     "min": 0,
+     "max": 2
+    },
+    "workers_rss_mb": {
+     "n": 39,
+     "mean": 472.794872,
+     "p50": 472.9,
+     "p95": 473.82,
+     "p99": 474.0,
+     "min": 471.4,
+     "max": 474.0
+    },
+    "gateway_rss_mb": {
+     "n": 39,
+     "mean": 224.738462,
+     "p50": 224.7,
+     "p95": 224.9,
+     "p99": 224.9,
+     "min": 224.4,
+     "max": 224.9
+    },
+    "available_mb": {
+     "n": 39,
+     "mean": 6244.529848,
+     "p50": 6244.628906,
+     "p95": 6250.648047,
+     "p99": 6252.359375,
+     "min": 6227.707031,
+     "max": 6252.65625
+    },
+    "cpu_percent": {
+     "n": 39,
+     "mean": 25.512821,
+     "p50": 24.8,
+     "p95": 36.04,
+     "p99": 40.246,
+     "min": 11.5,
+     "max": 41.5
+    },
+    "client_cpu_percent": {
+     "n": 39,
+     "mean": 5.310256,
+     "p50": 3.1,
+     "p95": 12.18,
+     "p99": 18.48,
+     "min": 0.0,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 159,
+    "within_target_rps": 7.95
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 1.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.609596,
+    "requests": 290,
+    "success": 290,
+    "outcomes": {
+     "success": 290
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 14.1,
+    "output_tokens_per_s": 714.4,
+    "latency_s": {
+     "n": 290,
+     "mean": 0.477032,
+     "p50": 0.459546,
+     "p95": 0.854461,
+     "p99": 1.016221,
+     "min": 0.038365,
+     "max": 1.095802
+    },
+    "ttft_s": {
+     "n": 290,
+     "mean": 0.348724,
+     "p50": 0.330411,
+     "p95": 0.687361,
+     "p99": 0.796581,
+     "min": 0.00573,
+     "max": 0.913734
+    },
+    "queue_wait_s": {
+     "n": 290,
+     "mean": 0.341779,
+     "p50": 0.324,
+     "p95": 0.68046,
+     "p99": 0.790304,
+     "min": 0.0002,
+     "max": 0.9057
+    },
+    "inference_s": {
+     "n": 290,
+     "mean": 0.132989,
+     "p50": 0.12075,
+     "p95": 0.342155,
+     "p99": 0.352761,
+     "min": 0.0338,
+     "max": 0.3732
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 290,
+     "mean": 0.001051,
+     "p50": 0.000857,
+     "p95": 0.002213,
+     "p99": 0.003387,
+     "min": 0.000599,
+     "max": 0.005007
+    },
+    "send_lag_s": {
+     "n": 290,
+     "mean": -0.007424,
+     "p50": -0.008177,
+     "p95": -4.8e-05,
+     "p99": 0.012112,
+     "min": -0.021374,
+     "max": 0.024352
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.388133,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.924664,
+     "forge-tiny-1": 0.944701
+    },
+    "utilisation": 0.934683,
+    "waiting": {
+     "n": 41,
+     "mean": 4.804878,
+     "p50": 5.0,
+     "p95": 10.0,
+     "p99": 10.0,
+     "min": 0,
+     "max": 10
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.360976,
+     "p50": 473.6,
+     "p95": 473.9,
+     "p99": 474.5,
+     "min": 471.4,
+     "max": 474.5
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 226.060976,
+     "p50": 226.1,
+     "p95": 226.9,
+     "p99": 226.9,
+     "min": 224.9,
+     "max": 226.9
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6228.884527,
+     "p50": 6223.667969,
+     "p95": 6243.542969,
+     "p99": 6243.910156,
+     "min": 6211.777344,
+     "max": 6243.996094
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 36.912195,
+     "p50": 37.5,
+     "p95": 41.3,
+     "p99": 42.12,
+     "min": 16.4,
+     "max": 42.4
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 11.204878,
+     "p50": 9.4,
+     "p95": 21.9,
+     "p99": 28.1,
+     "min": 3.0,
+     "max": 28.1
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 290,
+    "within_target_rps": 14.5
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 1.5,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 21.101784,
+    "requests": 452,
+    "success": 306,
+    "outcomes": {
+     "success": 306,
+     "rejected": 146
+    },
+    "error_codes": {
+     "queue_full": 146
+    },
+    "success_rate": 0.676991,
+    "throughput_rps": 14.45,
+    "output_tokens_per_s": 758.4,
+    "latency_s": {
+     "n": 306,
+     "mean": 1.073774,
+     "p50": 1.099423,
+     "p95": 1.442895,
+     "p99": 1.577278,
+     "min": 0.042623,
+     "max": 1.791256
+    },
+    "ttft_s": {
+     "n": 306,
+     "mean": 0.942199,
+     "p50": 0.956137,
+     "p95": 1.2901,
+     "p99": 1.344597,
+     "min": 0.006445,
+     "max": 1.456415
+    },
+    "queue_wait_s": {
+     "n": 306,
+     "mean": 0.935487,
+     "p50": 0.9499,
+     "p95": 1.2834,
+     "p99": 1.3371,
+     "min": 0.0002,
+     "max": 1.4504
+    },
+    "inference_s": {
+     "n": 306,
+     "mean": 0.136333,
+     "p50": 0.12075,
+     "p95": 0.3416,
+     "p99": 0.346495,
+     "min": 0.0393,
+     "max": 0.3543
+    },
+    "rejection_latency_s": {
+     "n": 146,
+     "mean": 0.003065,
+     "p50": 0.00257,
+     "p95": 0.009084,
+     "p99": 0.010311,
+     "min": 0.001605,
+     "max": 0.01191
+    },
+    "outside_server_s": {
+     "n": 306,
+     "mean": 0.001079,
+     "p50": 0.000851,
+     "p95": 0.002159,
+     "p99": 0.004092,
+     "min": 0.000644,
+     "max": 0.005965
+    },
+    "send_lag_s": {
+     "n": 452,
+     "mean": -0.007655,
+     "p50": -0.007801,
+     "p95": -0.000175,
+     "p99": 0.001067,
+     "min": -0.020689,
+     "max": 0.002977
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.097954,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.981581,
+     "forge-tiny-1": 0.993454
+    },
+    "utilisation": 0.987518,
+    "waiting": {
+     "n": 42,
+     "mean": 13.738095,
+     "p50": 15.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 0,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 473.652381,
+     "p50": 473.5,
+     "p95": 475.0,
+     "p99": 475.1,
+     "min": 472.4,
+     "max": 475.1
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 228.161905,
+     "p50": 228.2,
+     "p95": 228.5,
+     "p99": 228.5,
+     "min": 226.9,
+     "max": 228.5
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6221.362537,
+     "p50": 6221.117188,
+     "p95": 6232.144922,
+     "p99": 6235.743047,
+     "min": 6210.039062,
+     "max": 6236.957031
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 38.064286,
+     "p50": 37.65,
+     "p95": 43.445,
+     "p99": 48.135,
+     "min": 31.8,
+     "max": 50.8
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 11.633333,
+     "p50": 9.7,
+     "p95": 21.9,
+     "p99": 23.316,
+     "min": 3.0,
+     "max": 24.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 306,
+    "within_target_rps": 15.3
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 2.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 21.347546,
+    "requests": 608,
+    "success": 299,
+    "outcomes": {
+     "success": 299,
+     "rejected": 309
+    },
+    "error_codes": {
+     "queue_full": 309
+    },
+    "success_rate": 0.491776,
+    "throughput_rps": 14.05,
+    "output_tokens_per_s": 722.4,
+    "latency_s": {
+     "n": 299,
+     "mean": 1.175116,
+     "p50": 1.190497,
+     "p95": 1.58058,
+     "p99": 1.767226,
+     "min": 0.059071,
+     "max": 1.978059
+    },
+    "ttft_s": {
+     "n": 299,
+     "mean": 1.038281,
+     "p50": 1.069371,
+     "p95": 1.444894,
+     "p99": 1.59567,
+     "min": 0.006913,
+     "max": 1.711457
+    },
+    "queue_wait_s": {
+     "n": 299,
+     "mean": 1.031248,
+     "p50": 1.0623,
+     "p95": 1.43803,
+     "p99": 1.588426,
+     "min": 0.0002,
+     "max": 1.7036
+    },
+    "inference_s": {
+     "n": 299,
+     "mean": 0.141853,
+     "p50": 0.1259,
+     "p95": 0.34871,
+     "p99": 0.407046,
+     "min": 0.0395,
+     "max": 0.4165
+    },
+    "rejection_latency_s": {
+     "n": 309,
+     "mean": 0.003059,
+     "p50": 0.002599,
+     "p95": 0.006925,
+     "p99": 0.009778,
+     "min": 0.001635,
+     "max": 0.010695
+    },
+    "outside_server_s": {
+     "n": 299,
+     "mean": 0.001127,
+     "p50": 0.000906,
+     "p95": 0.002101,
+     "p99": 0.00332,
+     "min": 0.000699,
+     "max": 0.004866
+    },
+    "send_lag_s": {
+     "n": 608,
+     "mean": -0.007782,
+     "p50": -0.007608,
+     "p95": -0.000496,
+     "p99": 0.000594,
+     "min": -0.01849,
+     "max": 0.001382
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.177796,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.994456,
+     "forge-tiny-1": 0.990561
+    },
+    "utilisation": 0.992509,
+    "waiting": {
+     "n": 42,
+     "mean": 14.738095,
+     "p50": 16.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 3,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 42,
+     "mean": 472.7,
+     "p50": 473.2,
+     "p95": 473.8,
+     "p99": 473.9,
+     "min": 469.6,
+     "max": 473.9
+    },
+    "gateway_rss_mb": {
+     "n": 42,
+     "mean": 229.804762,
+     "p50": 229.8,
+     "p95": 230.095,
+     "p99": 230.1,
+     "min": 228.5,
+     "max": 230.1
+    },
+    "available_mb": {
+     "n": 42,
+     "mean": 6225.707775,
+     "p50": 6228.873047,
+     "p95": 6234.080078,
+     "p99": 6236.748789,
+     "min": 6192.082031,
+     "max": 6238.335938
+    },
+    "cpu_percent": {
+     "n": 42,
+     "mean": 39.002381,
+     "p50": 38.1,
+     "p95": 47.62,
+     "p99": 51.611,
+     "min": 35.5,
+     "max": 52.8
+    },
+    "client_cpu_percent": {
+     "n": 42,
+     "mean": 11.335714,
+     "p50": 9.7,
+     "p95": 16.1,
+     "p99": 19.095,
+     "min": 3.0,
+     "max": 19.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 299,
+    "within_target_rps": 14.95
+   },
+   {
+    "part": "overload",
+    "arm": "queue_bound",
+    "load_factor": 3.0,
+    "trial": 2,
+    "duration_s": 20,
+    "elapsed_s": 20.727792,
+    "requests": 903,
+    "success": 309,
+    "outcomes": {
+     "success": 309,
+     "rejected": 594
+    },
+    "error_codes": {
+     "queue_full": 594
+    },
+    "success_rate": 0.342193,
+    "throughput_rps": 14.55,
+    "output_tokens_per_s": 760.0,
+    "latency_s": {
+     "n": 309,
+     "mean": 1.149648,
+     "p50": 1.184009,
+     "p95": 1.487453,
+     "p99": 1.646214,
+     "min": 0.087662,
+     "max": 1.728172
+    },
+    "ttft_s": {
+     "n": 309,
+     "mean": 1.02088,
+     "p50": 1.066507,
+     "p95": 1.340081,
+     "p99": 1.421654,
+     "min": 0.007593,
+     "max": 1.526595
+    },
+    "queue_wait_s": {
+     "n": 309,
+     "mean": 1.014161,
+     "p50": 1.0589,
+     "p95": 1.33406,
+     "p99": 1.415108,
+     "min": 0.0003,
+     "max": 1.521
+    },
+    "inference_s": {
+     "n": 309,
+     "mean": 0.13345,
+     "p50": 0.1211,
+     "p95": 0.3405,
+     "p99": 0.348076,
+     "min": 0.0383,
+     "max": 0.4154
+    },
+    "rejection_latency_s": {
+     "n": 594,
+     "mean": 0.003233,
+     "p50": 0.002808,
+     "p95": 0.006887,
+     "p99": 0.010197,
+     "min": 0.001541,
+     "max": 0.015172
+    },
+    "outside_server_s": {
+     "n": 309,
+     "mean": 0.001118,
+     "p50": 0.000877,
+     "p95": 0.002464,
+     "p99": 0.003773,
+     "min": 0.000658,
+     "max": 0.004802
+    },
+    "send_lag_s": {
+     "n": 903,
+     "mean": -0.007849,
+     "p50": -0.008088,
+     "p95": -0.00081,
+     "p99": 0.000783,
+     "min": -0.017546,
+     "max": 0.001952
+    },
+    "retried": 0,
+    "other_cpu_percent": 2.650911,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.994475,
+     "forge-tiny-1": 0.993648
+    },
+    "utilisation": 0.994061,
+    "waiting": {
+     "n": 41,
+     "mean": 15.463415,
+     "p50": 16.0,
+     "p95": 16.0,
+     "p99": 16.0,
+     "min": 5,
+     "max": 16
+    },
+    "workers_rss_mb": {
+     "n": 41,
+     "mean": 473.092683,
+     "p50": 473.3,
+     "p95": 474.4,
+     "p99": 474.6,
+     "min": 471.2,
+     "max": 474.6
+    },
+    "gateway_rss_mb": {
+     "n": 41,
+     "mean": 231.560976,
+     "p50": 231.6,
+     "p95": 231.8,
+     "p99": 231.8,
+     "min": 230.8,
+     "max": 231.8
+    },
+    "available_mb": {
+     "n": 41,
+     "mean": 6182.783632,
+     "p50": 6183.570312,
+     "p95": 6188.683594,
+     "p99": 6190.61875,
+     "min": 6174.855469,
+     "max": 6191.734375
+    },
+    "cpu_percent": {
+     "n": 41,
+     "mean": 38.497561,
+     "p50": 37.8,
+     "p95": 43.6,
+     "p99": 44.02,
+     "min": 35.6,
+     "max": 44.1
+    },
+    "client_cpu_percent": {
+     "n": 41,
+     "mean": 10.626829,
+     "p50": 9.4,
+     "p95": 21.9,
+     "p99": 22.32,
+     "min": 0.0,
+     "max": 22.6
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "within_target": 309,
+    "within_target_rps": 15.45
+   }
+  ]
+ },
+ "memory": {
+  "skipped": false,
+  "ballast_peak_mb": 1800,
+  "arms": {
+   "without": {
+    "part": "memory",
+    "arm": "without",
+    "duration_s": 32,
+    "elapsed_s": 32.210071,
+    "requests": 506,
+    "success": 506,
+    "outcomes": {
+     "success": 506
+    },
+    "error_codes": {},
+    "success_rate": 1.0,
+    "throughput_rps": 15.6875,
+    "output_tokens_per_s": 759.0,
+    "latency_s": {
+     "n": 506,
+     "mean": 0.254104,
+     "p50": 0.213719,
+     "p95": 0.507895,
+     "p99": 0.669448,
+     "min": 0.043671,
+     "max": 0.836401
+    },
+    "ttft_s": {
+     "n": 506,
+     "mean": 0.132147,
+     "p50": 0.123094,
+     "p95": 0.326628,
+     "p99": 0.349398,
+     "min": 0.009412,
+     "max": 0.43223
+    },
+    "queue_wait_s": {
+     "n": 506,
+     "mean": 0.125756,
+     "p50": 0.1171,
+     "p95": 0.32075,
+     "p99": 0.343195,
+     "min": 0.001,
+     "max": 0.4235
+    },
+    "inference_s": {
+     "n": 506,
+     "mean": 0.126655,
+     "p50": 0.1167,
+     "p95": 0.3351,
+     "p99": 0.38347,
+     "min": 0.0364,
+     "max": 0.4917
+    },
+    "rejection_latency_s": {
+     "n": 0,
+     "mean": null,
+     "p50": null,
+     "p95": null,
+     "p99": null,
+     "min": null,
+     "max": null
+    },
+    "outside_server_s": {
+     "n": 506,
+     "mean": 0.001005,
+     "p50": 0.000914,
+     "p95": 0.00132,
+     "p99": 0.003361,
+     "min": 0.000575,
+     "max": 0.005648
+    },
+    "send_lag_s": {
+     "n": 506,
+     "mean": 0.0,
+     "p50": 0.0,
+     "p95": 0.0,
+     "p99": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.824162,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.99315,
+     "forge-tiny-1": 0.993931
+    },
+    "utilisation": 0.993541,
+    "waiting": {
+     "n": 64,
+     "mean": 1.921875,
+     "p50": 2.0,
+     "p95": 2.0,
+     "p99": 2.0,
+     "min": 1,
+     "max": 2
+    },
+    "workers_rss_mb": {
+     "n": 64,
+     "mean": 473.94375,
+     "p50": 473.6,
+     "p95": 476.285,
+     "p99": 476.4,
+     "min": 472.5,
+     "max": 476.4
+    },
+    "gateway_rss_mb": {
+     "n": 64,
+     "mean": 225.073437,
+     "p50": 225.1,
+     "p95": 225.1,
+     "p99": 225.1,
+     "min": 224.6,
+     "max": 225.1
+    },
+    "available_mb": {
+     "n": 64,
+     "mean": 5463.002563,
+     "p50": 5781.443359,
+     "p95": 6166.159961,
+     "p99": 6168.859141,
+     "min": 4295.710938,
+     "max": 6169.011719
+    },
+    "cpu_percent": {
+     "n": 64,
+     "mean": 39.878125,
+     "p50": 38.25,
+     "p95": 47.62,
+     "p99": 59.344,
+     "min": 34.8,
+     "max": 60.1
+    },
+    "client_cpu_percent": {
+     "n": 64,
+     "mean": 10.564063,
+     "p50": 9.7,
+     "p95": 18.71,
+     "p99": 20.262,
+     "min": 0.0,
+     "max": 21.9
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "floor_mb": 5152.75,
+    "steps": [
+     {
+      "ballast_mb": 0,
+      "requests": 138,
+      "success": 138,
+      "rejected": 0,
+      "available_mb": {
+       "n": 15,
+       "mean": 6154.419792,
+       "p50": 6150.082031,
+       "p95": 6168.842187,
+       "p99": 6168.977813,
+       "min": 6139.980469,
+       "max": 6169.011719
+      }
+     },
+     {
+      "ballast_mb": 900,
+      "requests": 120,
+      "success": 120,
+      "rejected": 0,
+      "available_mb": {
+       "n": 16,
+       "mean": 5294.189941,
+       "p50": 5259.621093,
+       "p95": 5447.237305,
+       "p99": 5880.031836,
+       "min": 5190.933594,
+       "max": 5988.230469
+      }
+     },
+     {
+      "ballast_mb": 1800,
+      "requests": 117,
+      "success": 117,
+      "rejected": 0,
+      "available_mb": {
+       "n": 16,
+       "mean": 4403.755859,
+       "p50": 4299.751954,
+       "p95": 4914.770508,
+       "p99": 5442.679102,
+       "min": 4295.710938,
+       "max": 5574.65625
+      }
+     },
+     {
+      "ballast_mb": 0,
+      "requests": 131,
+      "success": 131,
+      "rejected": 0,
+      "available_mb": {
+       "n": 16,
+       "mean": 6003.841064,
+       "p50": 6093.039062,
+       "p95": 6100.796875,
+       "p99": 6101.18125,
+       "min": 4657.214844,
+       "max": 6101.277344
+      }
+     }
+    ]
+   },
+   "with": {
+    "part": "memory",
+    "arm": "with",
+    "duration_s": 32,
+    "elapsed_s": 32.195848,
+    "requests": 500,
+    "success": 380,
+    "outcomes": {
+     "success": 380,
+     "rejected": 120
+    },
+    "error_codes": {
+     "resource_exhausted": 120
+    },
+    "success_rate": 0.76,
+    "throughput_rps": 11.75,
+    "output_tokens_per_s": 564.5,
+    "latency_s": {
+     "n": 380,
+     "mean": 0.25556,
+     "p50": 0.213982,
+     "p95": 0.538433,
+     "p99": 0.692944,
+     "min": 0.043913,
+     "max": 0.797787
+    },
+    "ttft_s": {
+     "n": 380,
+     "mean": 0.13252,
+     "p50": 0.123768,
+     "p95": 0.324039,
+     "p99": 0.380607,
+     "min": 0.008182,
+     "max": 0.481292
+    },
+    "queue_wait_s": {
+     "n": 380,
+     "mean": 0.12584,
+     "p50": 0.1174,
+     "p95": 0.317605,
+     "p99": 0.371292,
+     "min": 0.0006,
+     "max": 0.4713
+    },
+    "inference_s": {
+     "n": 380,
+     "mean": 0.127943,
+     "p50": 0.1187,
+     "p95": 0.339175,
+     "p99": 0.418663,
+     "min": 0.0384,
+     "max": 0.4714
+    },
+    "rejection_latency_s": {
+     "n": 120,
+     "mean": 0.005081,
+     "p50": 0.005323,
+     "p95": 0.011174,
+     "p99": 0.011758,
+     "min": 0.001149,
+     "max": 0.011786
+    },
+    "outside_server_s": {
+     "n": 380,
+     "mean": 0.00106,
+     "p50": 0.000944,
+     "p95": 0.0017,
+     "p99": 0.002652,
+     "min": 0.000692,
+     "max": 0.004605
+    },
+    "send_lag_s": {
+     "n": 500,
+     "mean": 0.0,
+     "p50": 0.0,
+     "p95": 0.0,
+     "p99": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "retried": 0,
+    "other_cpu_percent": 3.85416,
+    "worker_utilisation": {
+     "forge-tiny-0": 0.751006,
+     "forge-tiny-1": 0.757684
+    },
+    "utilisation": 0.754345,
+    "waiting": {
+     "n": 63,
+     "mean": 1.428571,
+     "p50": 2.0,
+     "p95": 2.0,
+     "p99": 2.0,
+     "min": 0,
+     "max": 2
+    },
+    "workers_rss_mb": {
+     "n": 63,
+     "mean": 473.557143,
+     "p50": 473.7,
+     "p95": 474.4,
+     "p99": 475.2,
+     "min": 471.7,
+     "max": 475.2
+    },
+    "gateway_rss_mb": {
+     "n": 63,
+     "mean": 224.825397,
+     "p50": 224.8,
+     "p95": 224.9,
+     "p99": 224.9,
+     "min": 224.4,
+     "max": 224.9
+    },
+    "available_mb": {
+     "n": 63,
+     "mean": 5436.62531,
+     "p50": 6026.25,
+     "p95": 6112.484375,
+     "p99": 6114.921094,
+     "min": 4256.5625,
+     "max": 6116.035156
+    },
+    "cpu_percent": {
+     "n": 63,
+     "mean": 31.915873,
+     "p50": 37.7,
+     "p95": 46.39,
+     "p99": 53.922,
+     "min": 1.0,
+     "max": 55.1
+    },
+    "client_cpu_percent": {
+     "n": 63,
+     "mean": 9.225397,
+     "p50": 9.1,
+     "p95": 19.25,
+     "p99": 22.812,
+     "min": 0.0,
+     "max": 24.3
+    },
+    "generator_limited": false,
+    "disturbed": false,
+    "floor_mb": 5060.636719,
+    "steps": [
+     {
+      "ballast_mb": 0,
+      "requests": 132,
+      "success": 132,
+      "rejected": 0,
+      "available_mb": {
+       "n": 15,
+       "mean": 6109.24401,
+       "p50": 6110.257812,
+       "p95": 6114.777343,
+       "p99": 6115.783594,
+       "min": 6090.953125,
+       "max": 6116.035156
+      }
+     },
+     {
+      "ballast_mb": 900,
+      "requests": 119,
+      "success": 119,
+      "rejected": 0,
+      "available_mb": {
+       "n": 16,
+       "mean": 5268.544678,
+       "p50": 5218.167969,
+       "p95": 5430.515625,
+       "p99": 5907.103125,
+       "min": 5208.289062,
+       "max": 6026.25
+      }
+     },
+     {
+      "ballast_mb": 1800,
+      "requests": 115,
+      "success": 7,
+      "rejected": 108,
+      "available_mb": {
+       "n": 16,
+       "mean": 4359.965332,
+       "p50": 4286.652343,
+       "p95": 4577.206055,
+       "p99": 5173.041211,
+       "min": 4256.5625,
+       "max": 5322.0
+      }
+     },
+     {
+      "ballast_mb": 0,
+      "requests": 134,
+      "success": 122,
+      "rejected": 12,
+      "available_mb": {
+       "n": 16,
+       "mean": 6050.785889,
+       "p50": 6051.15625,
+       "p95": 6055.523438,
+       "p99": 6057.754687,
+       "min": 6043.378906,
+       "max": 6058.3125
+      }
+     }
+    ]
+   }
+  }
+ }
+}

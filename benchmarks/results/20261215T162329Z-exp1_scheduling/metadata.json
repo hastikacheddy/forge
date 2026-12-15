@@ -1,0 +1,1203 @@
+{
+ "experiment": "exp1_scheduling",
+ "profile": "full",
+ "seed": 20261215,
+ "params": {
+  "common": {
+   "backend": "pytorch",
+   "memory_floor_mb": 700,
+   "sample_interval_s": 0.5,
+   "warmup_rounds": 4,
+   "max_other_cpu_percent": 8,
+   "max_attempts": 8,
+   "quiet_cpu_percent": 4,
+   "max_wait_s": 21600,
+   "max_standstill_s": 10,
+   "fake_options": {}
+  },
+  "scenarios": [
+   "one_slot",
+   "two_slots",
+   "saturated"
+  ],
+  "workers": 3,
+  "threads": 1,
+  "load": 0.6,
+  "saturated_clients": 12,
+  "calibration_s": 12,
+  "duration_s": 30,
+  "trials": 4
+ },
+ "started_at": "2026-12-15T16:23:29+00:00",
+ "git_commit": "b494cb7309ded9083e5a972a43c6b79b9aa4e9aa",
+ "git_dirty": false,
+ "machine": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "physical_cores": 6,
+  "logical_cores": 12,
+  "ram_total_mb": 16206,
+  "ram_available_mb_at_start": 6504,
+  "cpu_percent_at_start": 12.9,
+  "on_mains_power": true,
+  "python": "3.12.10",
+  "packages": {
+   "torch": "2.15.0+cpu",
+   "fastapi": "0.168.0",
+   "uvicorn": "0.56.0",
+   "httpx": "0.29.0",
+   "pydantic": "2.14.4"
+  }
+ },
+ "gateway_configs": {
+  "one_slot/calibration": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "least_loaded",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "one_slot/fifo": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "fifo",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "one_slot/least_loaded": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "least_loaded",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "one_slot/resource_aware": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "resource_aware",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "two_slots/calibration": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 2,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "least_loaded",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "two_slots/fifo": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 2,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "fifo",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "two_slots/least_loaded": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 2,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "least_loaded",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "two_slots/resource_aware": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 2,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "resource_aware",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "saturated/fifo": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "fifo",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "saturated/least_loaded": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "least_loaded",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  },
+  "saturated/resource_aware": {
+   "checkpoint_root": "models/checkpoints",
+   "log_level": "INFO",
+   "execution": {
+    "mode": "workers"
+   },
+   "registry": {
+    "db_path": "var/registry.db",
+    "auto_register": true
+   },
+   "models": [
+    {
+     "id": "forge-tiny",
+     "version": "1.0.0",
+     "backend": "pytorch",
+     "replicas": 3,
+     "max_concurrency": 1,
+     "torch_threads": 1,
+     "backend_options": {
+      "ignore_stop_tokens": true
+     }
+    }
+   ],
+   "workers": {
+    "max_workers": 4,
+    "heartbeat_interval_s": 1.0,
+    "heartbeat_timeout_s": 5.0,
+    "startup_timeout_s": 60,
+    "shutdown_grace_s": 10,
+    "drain_timeout_s": 30,
+    "log_dir": "var/workers",
+    "restart": {
+     "max_restarts": 3,
+     "window_s": 300,
+     "backoff_initial_s": 0.5,
+     "backoff_max_s": 30
+    }
+   },
+   "gateway": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "request_timeout_s": 60,
+    "max_request_timeout_s": 300,
+    "max_waiting_per_model": 8,
+    "default_max_tokens": 64,
+    "max_messages": 64,
+    "max_message_chars": 8000
+   },
+   "scheduler": {
+    "policy": "resource_aware",
+    "max_queue_per_model": 64,
+    "max_queue_total": 64,
+    "priority": {
+     "default": 5,
+     "max_client": 7,
+     "aging_s": 10
+    },
+    "resource_aware": {
+     "load_weight": 1.0,
+     "cpu_weight": 1.0,
+     "memory_weight": 0.5,
+     "worker_rss_ceiling_mb": 1024,
+     "worker_cpu_ceiling_percent": 90
+    }
+   },
+   "admission": {
+    "enabled": false,
+    "min_available_memory_mb": 512,
+    "max_memory_percent": 95,
+    "max_cpu_percent": 98,
+    "max_in_flight": 64,
+    "worker_memory_estimate_mb": 300
+   },
+   "resources": {
+    "sample_interval_s": 1.0,
+    "cpu_window_s": 5.0,
+    "gpu": "off",
+    "gpu_interval_s": 5.0
+   },
+   "reliability": {
+    "max_retries": 1,
+    "stall_timeout_s": 30,
+    "cancel_grace_s": 5,
+    "circuit_breaker": {
+     "enabled": true,
+     "failure_threshold": 5,
+     "open_s": 10,
+     "half_open_max": 1
+    }
+   },
+   "routing": {
+    "aliases": {}
+   },
+   "auth": {
+    "enabled": true
+   },
+   "rate_limit": {
+    "enabled": false,
+    "requests_per_minute": 120,
+    "burst": 20
+   }
+  }
+ },
+ "notes": [],
+ "repeated": [
+  {
+   "phase": "calibration",
+   "attempt": 1,
+   "other_cpu_percent": 11.0,
+   "p50_ms": 526.9
+  },
+  {
+   "scenario": "two_slots",
+   "policy": "least_loaded",
+   "trial": 1,
+   "attempt": 1,
+   "other_cpu_percent": 8.7,
+   "p50_ms": 161.6
+  },
+  {
+   "scenario": "saturated",
+   "policy": "least_loaded",
+   "trial": 0,
+   "attempt": 1,
+   "other_cpu_percent": 8.2,
+   "p50_ms": 553.6
+  }
+ ],
+ "duration_s": 2031.8,
+ "completed": true
+}

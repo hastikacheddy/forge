@@ -55,7 +55,7 @@ Observations:
   slower than 2. Threads help prefill on longer prompts.
 * Implication for later milestones: several worker processes with 1–2 threads
   each should use this CPU better than one worker with 6 threads. Experiment 2
-  will test this rather than assume it.
+  later confirmed this ([findings](benchmark_report.md)).
 
 ## Live gateway check (Milestone 2 plumbing with this model)
 

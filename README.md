@@ -1,89 +1,55 @@
-# FORGE — local-first LLM orchestration & inference management
+# FORGE
 
-FORGE is an orchestration platform for serving locally trained language
-models: gateway, control plane, model registry, worker supervision, scheduling,
-admission control, streaming, failure recovery and observability. The language
-model is a deliberately small workload (~3.5M parameters) trained from scratch
-in this repository. The engineering focus is the infrastructure around it.
+FORGE serves locally trained language models on one machine. It takes requests through
+an OpenAI-style API, spreads them over worker processes, streams the answers, and keeps
+going when a worker crashes or the machine is overloaded.
 
-Design, hardware report and risks: [`docs/00_hardware_and_plan.md`](docs/00_hardware_and_plan.md).
-Known limitations: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+The subject is the infrastructure, not the model. The included model is deliberately
+tiny (3.5 million parameters, trained from scratch in this repository) and can only
+answer questions like those in its synthetic training text.
 
-## Status
+**Release 0.1.0.** Tested on Windows 11 with Python 3.12, CPU only.
 
-Only features that are implemented **and tested** are listed as done.
+## What it does
 
-| Milestone | State |
+* **API:** `/v1/chat/completions` with JSON or streaming, API keys, rate limits,
+  deadlines, and cancellation when a client disconnects.
+* **Workers:** each runs in its own process and is watched, restarted and drained.
+* **Scheduling:** a bounded queue per model and four policies (`fifo`, `least_loaded`,
+  `resource_aware`, `priority`) that can be switched while running.
+* **Admission control:** refuses work early when memory, CPU or the number of requests
+  is over a limit.
+* **Recovery:** retries on another worker, but only before the first token. Includes
+  a stall timeout and a circuit breaker.
+* **Model registry:** versions with checksums, and switching versions without downtime.
+* **Observability:** Prometheus metrics, a Grafana dashboard, example alerts, and JSON
+  logs that follow a request by its id.
+
+It does not batch requests, use the GPU or span several machines. See the
+[limitations](docs/LIMITATIONS.md).
+
+## Measured
+
+On a laptop with 6 cores, with this tiny model and 16 to 128 output tokens per request:
+
+| | |
 |---|---|
-| 1. Model & inference baseline | done (see below) |
-| 2. Inference API (gateway, SSE) | done, in-process execution (see [`docs/api.md`](docs/api.md)) |
-| 3. Worker management | done (see [`docs/workers.md`](docs/workers.md)) |
-| 4. Scheduler & routing | done (see [`docs/scheduling.md`](docs/scheduling.md)) |
-| 5. Reliability | done (see [`docs/reliability.md`](docs/reliability.md)) |
-| 6. Observability | done; dashboard and alerts checked in Prometheus and Grafana (see [`docs/observability.md`](docs/observability.md)) |
-| 7. Benchmarking | done (see [findings](docs/benchmark_report.md) and [how to run them](docs/benchmarking.md)) |
-| 8. Release | not started |
+| Overload at 3× capacity | 15.4 answers per second within 2 s with a queue limit, 2.2 without |
+| 4 workers × 1 thread or 1 worker × 6 threads | 23.3 or 8.7 requests/s, at four times the memory |
+| `least_loaded` instead of `fifo` | about 20% lower median latency with two slots per worker, otherwise no difference found |
+| Worker killed under load | replaced after 4.5 s; one request lost per kill |
+| Version switch under load | no failed requests (6 switches, 1,284 requests) |
 
-### Milestone 1 contents
+![Overload with and without protection](docs/benchmarks/exp6-overload.png)
 
-* `models/training/corpus.py`: seeded synthetic corpus generator (stories + chat transcripts).
-* `models/tokenizer/bpe.py`: byte-level BPE (train / encode / decode / streaming decoder).
-* `models/tokenizer/chat.py`: chat template shared by training and inference; client text cannot inject control tokens.
-* `models/architecture/transformer.py`: decoder-only Transformer with a KV cache.
-* `models/architecture/generation.py`: sampling (greedy / temperature / top-k / top-p / seed), stop tokens, cancellation hook.
-* `models/registry/artifact.py`: weights, tokenizer, config and metadata saved separately, with SHA-256 verification on load.
-* `models/training/train.py`: reproducible training from `configs/train/forge-tiny.yaml`.
-* `scripts/smoke_test.py`, `scripts/model_card.py`, `benchmarks/experiments/baseline_inference.py`.
+The [findings](docs/benchmark_report.md) explain what these numbers do and do not show.
+Raw data is in `benchmarks/results/`.
 
-### Milestone 2 contents
+## Quick start (Windows, PowerShell)
 
-* `apps/gateway/`: FastAPI gateway. `/health`, `/ready`, `/metrics`, `/v1/models` and `/v1/chat/completions` (JSON and SSE).
-* API-key auth (keys from env only), per-key token-bucket rate limiting, server request IDs plus client correlation IDs, one error schema.
-* Per-request deadlines (`X-Forge-Timeout`), client-disconnect cancellation down to the backend, bounded waiting with `503` + `Retry-After`.
-* `backends/base.py`: backend interface; `backends/pytorch_backend/`: the first implementation.
-* `forge_core/execution/`: the `Executor` interface the gateway depends on, and the in-process `LocalExecutor`.
-* Structured JSON logs with request and correlation IDs; an initial set of Prometheus metrics that keeps queue wait separate from inference time.
-
-### Milestone 3 contents
-
-* `workers/runtime/`: the inference worker process. It loads one model through the backend interface, streams tokens, honours `cancel`, sends heartbeats and exits if the control plane goes away.
-* `workers/protocols/framing.py`: length-prefixed JSON protocol; workers dial in and authenticate with a per-incarnation token.
-* `workers/supervisor/`: explicit worker state machine (STARTING/READY/BUSY/DRAINING/UNHEALTHY/STOPPED). Covers start-up timeout, heartbeat-based hang detection, crash detection, restart with backoff and a restart budget, graceful drain and shutdown.
-* `models/registry/registry.py`: SQLite model registry with checksum verification at registration and before every load, and immutable versions.
-* `forge_core/control_plane/`: deployments of N workers per model behind the gateway's `Executor` interface; `execution.mode: workers` is now the default.
-* Admin API: `/admin/workers`, `/admin/queue`, `/admin/models`, `POST /admin/models/{id}/load|unload` (idempotent).
-* `backends/fake_backend.py`: deterministic backend with fault injection (crash, inference error, slow or failing load) for orchestration tests.
-
-### Milestone 4 contents
-
-* `forge_core/scheduler/`: a bounded queue per model with four deterministic policies: `fifo`, `least_loaded` (default), `resource_aware`, and `priority` with aging. The policy can be switched live (`PUT /admin/scheduler`). A full queue gets `503 queue_full` with `Retry-After`; a request that waits past its deadline gets `504`.
-* `X-Forge-Priority` request header (0–9); client keys are clamped to a configurable maximum.
-* `forge_core/router/`: routing with aliases and `model@version` pins, plus early rejection of requests that cannot run (not loaded, unavailable, `max_tokens` over the context length).
-* `forge_core/resource_manager/`: host monitor (psutil, plus `nvidia-smi` when present) and admission control for requests (`resource_exhausted`, `overloaded`) and model loads (`409 insufficient_memory`). `GET /admin/resources` exposes both.
-
-### Milestone 5 contents
-
-* Retry on another worker, only while no token has been produced; never after partial output.
-* Stall timeout for running requests, and recycling of workers that do not confirm a cancel.
-* `forge_core/reliability/`: per-model circuit breaker (`503 circuit_open` with `Retry-After`).
-* `POST /admin/models/{id}/replace`: switch to another registered version without downtime; rolls back if the new version does not start.
-
-### Milestone 6 contents
-
-* `observability/metrics/`: request metrics (queue wait and inference time kept separate) and a collector that reads queue, worker, memory and reliability state at scrape time.
-* Request tracing in JSON logs: each lifecycle stage has a line with the request id, in the gateway and in the worker. Prompts and outputs are never logged.
-* `observability/dashboards/`, `observability/prometheus/`, `observability/grafana/`: Grafana dashboard, scrape config, example alerts with rule tests, and provisioning.
-
-### Milestone 7 contents
-
-* `apps/benchmark/`: `python -m apps.benchmark run` runs six experiments against real gateway processes; `report` rebuilds every table and chart from the saved raw data.
-* `benchmarks/harness/`: load generator (closed and open loop), gateway launcher, recorder, statistics. It measures its own delay and warns if that could distort a result.
-* `benchmarks/experiments/`: scheduling, concurrency, model lifecycle, failure recovery, streaming, admission control.
-* `benchmarks/results/`: raw measurements, configuration and machine details of the published runs.
-
-## Setup (Windows 11, PowerShell)
-
-Requires Python 3.11+. Keep the virtual environment **outside** OneDrive-synced folders.
+Needs Python 3.11 or newer. Keep the virtual environment outside synced folders such as
+OneDrive. On Linux the steps should be the same with `python3 -m venv` and
+`source .../bin/activate`, but this has not been tested.
 
 ```powershell
 py -3.12 -m venv $env:USERPROFILE\.venvs\forge
@@ -98,41 +64,55 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
 ```powershell
-pip install -e ".[dev]"
+pip install -e ".[dev]" -c constraints.txt
 ```
 
-On Linux, the same commands work with `python3 -m venv` and `source .../bin/activate`.
-
-## Usage
-
-```powershell
-python -m models.training.train --config configs/train/forge-tiny.yaml
-```
-
-```powershell
-python scripts/smoke_test.py
-```
-
-```powershell
-python scripts/model_card.py
-```
-
-```powershell
-python benchmarks/experiments/baseline_inference.py --threads 1 2 6 --repeats 5
-```
-
-```powershell
-python -m apps.benchmark run
-```
-
-```powershell
-python scripts/register_model.py forge-tiny 1.0.0
-```
+Start the gateway. The trained model is included:
 
 ```powershell
 $env:FORGE_API_KEYS = "dev-key"; $env:FORGE_ADMIN_API_KEYS = "dev-admin-key"; python -m apps.gateway
 ```
 
+Ask something from a second terminal:
+
 ```powershell
-python -m pytest -q
+$body = @{ model = "forge-tiny"; messages = @(@{ role = "user"; content = "What color is the sky?" }) } | ConvertTo-Json; (Invoke-RestMethod http://127.0.0.1:8000/v1/chat/completions -Method Post -ContentType application/json -Headers @{ Authorization = "Bearer dev-key" } -Body $body).choices[0].message.content
 ```
+
+For real use, choose long random keys ([deployment](docs/deployment.md)).
+
+## Other commands
+
+| Command | Purpose |
+|---|---|
+| `python -m pytest -q` | all tests (about 8 minutes) |
+| `python -m apps.benchmark run` | all benchmarks (about two hours) |
+| `python -m models.training.train --config configs/train/forge-tiny.yaml` | train the model (about 50 minutes); refuses to overwrite an existing version |
+| `python scripts/register_model.py --list` | registered models |
+
+## Documentation
+
+| | |
+|---|---|
+| [Technical report](docs/technical_report.md) | architecture, decisions, measurements, limitations |
+| [Deployment](docs/deployment.md) | install, configure, operate, troubleshoot |
+| [API](docs/api.md) | endpoints, headers, errors |
+| [Benchmark findings](docs/benchmark_report.md), [results](docs/benchmarks/results.md), [method](docs/benchmarking.md) | what was measured and how to repeat it |
+| [Workers](docs/workers.md), [scheduling](docs/scheduling.md), [reliability](docs/reliability.md), [observability](docs/observability.md) | how each part works |
+| [Adding a backend](docs/backends.md) | interface, and how llama.cpp, MLX and vLLM would fit |
+| [Model card](docs/model/forge-tiny-1.0.0.md), [first measurements](docs/milestone1_results.md) | the included model |
+| [Limitations](docs/LIMITATIONS.md) | what is missing or untested |
+| [Original plan](docs/00_hardware_and_plan.md) | hardware report and milestones |
+
+## Repository
+
+| Folder | Content |
+|---|---|
+| `apps/` | gateway and benchmark commands |
+| `forge_core/` | configuration, control plane, scheduler, router, admission, reliability |
+| `workers/` | worker process, its protocol and the supervisor |
+| `backends/` | PyTorch backend, and a fake one for tests |
+| `models/` | tokenizer, architecture, training, registry, trained model |
+| `observability/` | metrics, dashboard, alerts |
+| `benchmarks/` | experiments, load generator, raw results |
+| `tests/` | unit and integration tests |

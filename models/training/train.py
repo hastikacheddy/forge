@@ -23,7 +23,7 @@ import torch
 import yaml
 
 from models.architecture.transformer import ForgeGPT, ModelConfig
-from models.registry.artifact import save_artifact
+from models.registry.artifact import artifact_dir, save_artifact
 from models.tokenizer.bpe import BPETokenizer
 from models.training.corpus import write_corpus
 
@@ -189,6 +189,13 @@ def run(cfg: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     return meta
 
 
+def refuse_existing_version(cfg: dict[str, Any], repo_root: Path) -> None:
+    """Versions never change once written, so stop before training for an hour, not after."""
+    d = artifact_dir(repo_root / cfg["output"]["checkpoint_root"], cfg["model_id"], cfg["version"])
+    if d.exists():
+        raise SystemExit(f"{cfg['model_id']} {cfg['version']} already exists; set a new version in the config")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", type=Path, default=Path("configs/train/forge-tiny.yaml"))
@@ -198,6 +205,7 @@ def main() -> None:
     if args.max_steps is not None:
         cfg["training"]["max_steps"] = args.max_steps
     repo_root = Path(__file__).resolve().parents[2]
+    refuse_existing_version(cfg, repo_root)
     meta = run(cfg, repo_root)
     print(json.dumps({k: meta[k] for k in ("parameter_count", "checkpoint_bytes")}, indent=2))
 

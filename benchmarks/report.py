@@ -369,6 +369,8 @@ SECTIONS: dict[str, Callable[[Cell, Path, Path], list[str]]] = {
     "exp1_scheduling": exp1, "exp2_concurrency": exp2, "exp3_lifecycle": exp3, "exp4_failures": exp4,
     "exp5_streaming": exp5, "exp6_admission": exp6}
 
+STARTS_WORKERS = {"exp3_lifecycle", "exp4_failures"}
+
 
 def build(results: Path = RESULTS, out: Path = OUT) -> Path:
     runs = latest_runs(results)
@@ -399,7 +401,10 @@ def build(results: Path = RESULTS, out: Path = OUT) -> Path:
             md += ["No complete run.", ""]
             continue
         md += section(json.loads((runs[n] / "summary.json").read_text(encoding="utf-8")), runs[n], out)
-        md += [f"> {note}" for note in metas[n]["notes"]] + ([""] if metas[n]["notes"] else [])
+        notes = metas[n]["notes"]
+        if n in STARTS_WORKERS and any("other programs" in note for note in notes):
+            notes = [*notes, "Workers started during this measurement count as other programs, so this is an upper limit."]
+        md += ["\n>\n".join(f"> {note}" for note in notes), ""] if notes else []
     path = out / "results.md"
     path.write_text("\n".join(md).rstrip() + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path}")
