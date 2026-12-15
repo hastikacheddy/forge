@@ -20,7 +20,7 @@ Only features that are implemented **and tested** are listed as done.
 | 3. Worker management | done (see [`docs/workers.md`](docs/workers.md)) |
 | 4. Scheduler & routing | done (see [`docs/scheduling.md`](docs/scheduling.md)) |
 | 5. Reliability | done (see [`docs/reliability.md`](docs/reliability.md)) |
-| 6. Observability | metrics and logs done; the Grafana dashboard is built but not yet run (see [`docs/observability.md`](docs/observability.md)) |
+| 6. Observability | done; dashboard and alerts checked in Prometheus and Grafana (see [`docs/observability.md`](docs/observability.md)) |
 | 7. Benchmarking | not started |
 | 8. Release | not started |
 
@@ -72,7 +72,7 @@ Only features that are implemented **and tested** are listed as done.
 
 * `observability/metrics/`: request metrics (queue wait and inference time kept separate) and a collector that reads queue, worker, memory and reliability state at scrape time.
 * Request tracing in JSON logs: each lifecycle stage has a line with the request id, in the gateway and in the worker. Prompts and outputs are never logged.
-* `observability/dashboards/`, `observability/prometheus/`, `observability/grafana/`: Grafana dashboard, scrape config, example alerts and provisioning.
+* `observability/dashboards/`, `observability/prometheus/`, `observability/grafana/`: Grafana dashboard, scrape config, example alerts with rule tests, and provisioning.
 
 ## Setup (Windows 11, PowerShell)
 

@@ -18,8 +18,8 @@ M = 'model=~"$model"'
 RATE = "$__rate_interval"
 
 
-def quantile(q: float, metric: str) -> str:
-    return f"histogram_quantile({q}, sum by (le) (rate({metric}_bucket{{{M}}}[{RATE}])))"
+def quantile(q: float, metric: str, match: str = M) -> str:
+    return f"histogram_quantile({q}, sum by (le) (rate({metric}_bucket{{{match}}}[{RATE}])))"
 
 
 def rate(metric: str, by: str = "", match: str = M) -> str:
@@ -27,12 +27,29 @@ def rate(metric: str, by: str = "", match: str = M) -> str:
     return f"sum by ({by}) ({inner})" if by else f"sum({inner})"
 
 
+OUTCOME_COLOURS = {"success": "green", "error": "red", "rejected": "orange", "timeout": "purple",
+                   "client_error": "yellow", "cancelled": "gray"}
+
+
+def field_config(title: str, unit: str) -> dict[str, Any]:
+    defaults: dict[str, Any] = {"unit": unit, "min": 0}
+    overrides: list[dict[str, Any]] = []
+    if title == "Requests by outcome":
+        defaults["custom"] = {"scaleDistribution": {"type": "symlog", "log": 10, "linearThreshold": 1}}
+        overrides = [{"matcher": {"id": "byName", "options": name},
+                      "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": colour}}]}
+                     for name, colour in OUTCOME_COLOURS.items()]
+    elif title == "Timeouts and retries":
+        defaults["custom"] = {"axisSoftMax": 1}  # otherwise an all-zero chart is scaled to 100
+    return {"defaults": defaults, "overrides": overrides}
+
+
 # (title, unit, description, [(expr, legend)])
 Panel = tuple[str, str, str, list[tuple[str, str]]]
 
 ROWS: list[tuple[str, list[Panel]]] = [
     ("Traffic", [
-        ("Requests by outcome", "reqps", "success / error / rejected / timeout / cancelled / client_error",
+        ("Requests by outcome", "reqps", "Logarithmic above 1 req/s, so a burst of rejections does not hide the rest",
          [(rate("forge_requests_total", "status"), "{{status}}")]),
         ("Active requests and queue depth", "short", "Active counts queued and running requests",
          [(f"sum(forge_active_requests{{{M}}})", "active"), (f"sum(forge_queue_depth{{{M}}})", "queued")]),
@@ -50,8 +67,9 @@ ROWS: list[tuple[str, list[Panel]]] = [
          [(quantile(q, "forge_inter_token_latency_seconds"), f"p{int(q * 100)}") for q in (0.5, 0.95)]),
         ("Decode speed per request", "short", "Tokens per second after the first token",
          [(quantile(0.5, "forge_request_tokens_per_second"), "median")]),
-        ("End-to-end duration", "s", "Request receipt to last byte",
-         [(quantile(q, "forge_request_duration_seconds"), f"p{int(q * 100)}") for q in (0.5, 0.95)]),
+        # Refusals finish in milliseconds; including them would make an overloaded gateway look fast.
+        ("End-to-end duration (successful)", "s", "Request receipt to last byte, successful requests only",
+         [(quantile(q, "forge_request_duration_seconds", f'{M}, status="success"'), f"p{int(q * 100)}") for q in (0.5, 0.95)]),
     ]),
     ("Workers", [
         ("Worker utilisation", "percentunit", "Share of slot time spent on requests",
@@ -92,7 +110,7 @@ def build() -> dict[str, Any]:
             panels.append({
                 "id": pid, "type": "timeseries", "title": name, "description": desc, "datasource": DS,
                 "gridPos": {"h": 8, "w": 8, "x": (i % 3) * 8, "y": y + (i // 3) * 8},
-                "fieldConfig": {"defaults": {"unit": unit, "min": 0}, "overrides": []},
+                "fieldConfig": field_config(name, unit),
                 "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
                 "targets": [{"refId": chr(65 + j), "datasource": DS, "expr": expr, "legendFormat": legend}
                             for j, (expr, legend) in enumerate(targets)],

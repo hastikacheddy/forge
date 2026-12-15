@@ -138,9 +138,12 @@ in_process mode the M2 semaphore still applies.
 
 ## Milestone 6 — observability
 
-* **The dashboard and alerts have not been run.** Prometheus and Grafana are
-  not installed here. Tests check that the files parse and that every metric
-  they use is exported, but not the queries' results or the rendering.
+* **Alert thresholds are not tuned.** Each alert was shown to fire on its fault
+  (low memory only in a `promtool` test), but only short runs were used, so
+  false-alarm rates are unknown. No Alertmanager is configured, so alerts are
+  visible in Prometheus but nobody is notified.
+* **Prometheus and Grafana are not part of the test suite.** The tests check
+  files and metric names; `promtool test rules` has to be run by hand.
 * **In-process mode has fewer metrics.** Queue, worker, memory and model-load
   metrics come from the control plane, so they exist in workers mode only.
 * **Worker memory and CPU lag by up to one heartbeat** (1 s by default).

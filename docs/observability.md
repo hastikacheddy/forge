@@ -18,7 +18,7 @@ machine (`gateway.host: 127.0.0.1`).
 | **Inference duration** | `forge_inference_duration_seconds` (histogram) |
 | Time to first token (includes queue wait) | `forge_time_to_first_token_seconds` (histogram) |
 | Inter-token latency | `forge_inter_token_latency_seconds` (histogram) |
-| End-to-end duration | `forge_request_duration_seconds` (histogram) |
+| End-to-end duration, by outcome | `forge_request_duration_seconds{model,status}` (histogram) |
 | Output tokens per second, overall | `rate(forge_output_tokens_total[1m])` |
 | Output tokens per second, per request | `forge_request_tokens_per_second` (histogram) |
 | Worker utilisation | `rate(forge_worker_busy_slot_seconds_total[1m]) / forge_worker_slots` |
@@ -54,6 +54,8 @@ error code.
   time, so they cannot drift from what `/admin/*` reports.
 - The `model` label is the resolved model id, or `unknown`. Client-supplied
   names never become label values, so a client cannot create unlimited series.
+- Refused requests finish in milliseconds. Filter `forge_request_duration_seconds`
+  by `status="success"`, or an overloaded gateway will look fast.
 - A worker that has not sent telemetry yet has no memory sample, rather than
   a false zero.
 
@@ -101,29 +103,68 @@ Files:
   `build_dashboard.py` and regenerate it; do not edit the JSON.
 - `observability/grafana/provisioning/`: data source and dashboard provisioning.
 
-With Prometheus on the PATH, from the repository root:
+Both tools have portable Windows builds (zip files) that need no installer.
+Neither has to be on this machine for FORGE to run. The commands below bind them
+to localhost; by default both listen on all network interfaces. Run them from
+the repository root, with each program on the PATH or replaced by its full path.
+
+Start Prometheus:
 
 ```powershell
-prometheus --config.file=observability/prometheus/prometheus.yml --storage.tsdb.path=var/prometheus
+prometheus --config.file=observability/prometheus/prometheus.yml --storage.tsdb.path=var/prometheus --web.listen-address=127.0.0.1:9090
 ```
 
-For Grafana, set these variables before starting the server:
+Start Grafana in a second terminal, where `<grafana>` is the extracted folder:
 
 ```powershell
 $env:GF_PATHS_PROVISIONING = "$PWD\observability\grafana\provisioning"
+$env:FORGE_DASHBOARDS = "$PWD\observability\dashboards"
+$env:GF_SERVER_HTTP_ADDR = "127.0.0.1"
+& "<grafana>\bin\grafana.exe" server --homepath "<grafana>"
 ```
 
-```powershell
-$env:FORGE_DASHBOARDS = "$PWD\observability\dashboards"
-```
+Then open <http://127.0.0.1:3000/d/forge-overview>. The first start took about
+1.5 minutes in one run and 12 seconds in another. If you set `GF_PATHS_DATA`, create the folder
+first: Grafana exits if it does not exist.
 
 Alternatively, import `forge-overview.json` in the Grafana UI. The data source
 must have the uid `forge-prometheus`.
 
-**Not yet verified:** Prometheus and Grafana are not installed on the
-development machine. The tests check that the files parse, that the dashboard
-is up to date, and that every metric used in a panel or alert is exported by
-the gateway. They do not execute the queries or render the dashboard.
+To test the alert rules, from `observability/prometheus`:
+
+```powershell
+promtool test rules alerts_test.yml
+```
+
+## Verified in Prometheus and Grafana (2026-12-15)
+
+Run with Prometheus 3.17.0 and Grafana 13.4.0 on Windows 11, with one
+`forge-tiny` worker and one fake-backend worker for fault injection.
+
+![FORGE dashboard during the check](images/grafana-dashboard.jpg)
+
+The data source and dashboard were provisioned from the files above, and all 27
+panel queries returned data. From left to right, the screenshot shows normal
+traffic, a flood from 24 clients, then failures and crashes of the second model.
+
+| Alert | Raised by | Fired |
+|---|---|---|
+| `ForgeQueueNearLimit` | flood from 24 clients | yes |
+| `ForgeHighFailureRate` | backend errors mixed with successes | yes |
+| `ForgeCircuitOpen` | 5 consecutive backend errors | yes |
+| `ForgeWorkerRestarting` | repeated worker crashes | yes |
+| `ForgeModelNotServing` | worker out of restarts | yes |
+| `ForgeGatewayDown` | gateway stopped | yes |
+| `ForgeHostMemoryLow` | not triggered live | `promtool` test only |
+
+No alert fired during 45 s of normal traffic before the faults.
+
+The first run exposed two defects, both fixed:
+
+- End-to-end duration included refused requests, so it fell to almost zero
+  during the flood. It is now split by outcome.
+- The failure-rate alert counted refusals in its denominator, which diluted
+  real failures. It now uses executed requests only.
 
 ## Live check (real `forge-tiny`, 1 worker, 2026-12-15)
 

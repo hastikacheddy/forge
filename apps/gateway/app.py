@@ -434,7 +434,7 @@ class _RequestTracker:
         now = time.perf_counter()
         self.m.active_requests.labels(self.model).dec()
         self.m.requests_total.labels(self.model, status).inc()
-        self.m.e2e_duration.labels(self.model).observe(now - self.received)
+        self.m.e2e_duration.labels(self.model, status).observe(now - self.received)
         if self.exec_start is not None:
             self.m.inference_duration.labels(self.model).observe(now - self.exec_start)
         tokens = completion_tokens if completion_tokens is not None else self.tokens

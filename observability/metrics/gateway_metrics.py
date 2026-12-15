@@ -41,8 +41,8 @@ class GatewayMetrics:
         self.inference_duration = Histogram("forge_inference_duration_seconds",
                                             "Execution start to completion (excludes queue wait)",
                                             ["model"], buckets=LATENCY_BUCKETS, registry=r)
-        self.e2e_duration = Histogram("forge_request_duration_seconds", "End-to-end request duration",
-                                      ["model"], buckets=LATENCY_BUCKETS, registry=r)
+        self.e2e_duration = Histogram("forge_request_duration_seconds", "End-to-end request duration by outcome",
+                                      ["model", "status"], buckets=LATENCY_BUCKETS, registry=r)
         self.output_tokens = Counter("forge_output_tokens_total", "Generated tokens", ["model"], registry=r)
         self.tokens_per_second = Histogram("forge_request_tokens_per_second",
                                            "Per-request decode speed after the first token (2+ tokens)",

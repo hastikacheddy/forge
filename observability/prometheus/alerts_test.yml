@@ -1,0 +1,79 @@
+# Rule tests for alerts.yml. Run from this directory:
+#   promtool test rules alerts_test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+tests:
+  - name: healthy system raises nothing
+    interval: 15s
+    input_series:
+      - {series: 'up{job="forge"}', values: "1x60"}
+      - {series: 'forge_model_serving{model="m", version="1"}', values: "1x60"}
+      - {series: 'forge_circuit_state{model="m", state="open"}', values: "0x60"}
+      - {series: 'forge_worker_restarts_total{model="m", worker_id="m-0"}', values: "0x60"}
+      - {series: 'forge_requests_total{model="m", status="success"}', values: "0+100x60"}
+      - {series: 'forge_requests_total{model="m", status="error"}', values: "0+1x60"}
+      - {series: 'forge_requests_total{model="m", status="rejected"}', values: "0+900x60"}
+      - {series: 'forge_queue_depth{model="m"}', values: "4x60"}
+      - {series: 'forge_queue_limit{model="m"}', values: "16x60"}
+      - {series: forge_system_memory_available_bytes, values: "50x60"}
+      - {series: forge_system_memory_total_bytes, values: "100x60"}
+    alert_rule_test:
+      - {eval_time: 10m, alertname: ForgeGatewayDown}
+      - {eval_time: 10m, alertname: ForgeModelNotServing}
+      - {eval_time: 10m, alertname: ForgeCircuitOpen}
+      - {eval_time: 10m, alertname: ForgeWorkerRestarting}
+      - {eval_time: 10m, alertname: ForgeHighFailureRate}
+      - {eval_time: 10m, alertname: ForgeQueueNearLimit}
+      - {eval_time: 10m, alertname: ForgeHostMemoryLow}
+
+  - name: every fault raises its alert
+    interval: 15s
+    input_series:
+      - {series: 'up{job="forge"}', values: "0x60"}
+      - {series: 'forge_model_serving{model="m", version="1"}', values: "0x60"}
+      - {series: 'forge_circuit_state{model="m", state="open"}', values: "1x60"}
+      - {series: 'forge_worker_restarts_total{model="m", worker_id="m-0"}', values: "0+1x60"}
+      # 10% of executed requests fail, but only 1% of all requests including refusals.
+      - {series: 'forge_requests_total{model="m", status="success"}', values: "0+90x60"}
+      - {series: 'forge_requests_total{model="m", status="error"}', values: "0+10x60"}
+      - {series: 'forge_requests_total{model="m", status="rejected"}', values: "0+900x60"}
+      - {series: 'forge_queue_depth{model="m"}', values: "15x60"}
+      - {series: 'forge_queue_limit{model="m"}', values: "16x60"}
+      - {series: forge_system_memory_available_bytes, values: "4x60"}
+      - {series: forge_system_memory_total_bytes, values: "100x60"}
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ForgeGatewayDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: forge}
+            exp_annotations: {summary: "The FORGE gateway is not answering scrapes"}
+      - eval_time: 10m
+        alertname: ForgeModelNotServing
+        exp_alerts:
+          - exp_labels: {severity: critical, model: m, version: "1"}
+            exp_annotations: {summary: "No worker is serving m 1"}
+      - eval_time: 10m
+        alertname: ForgeCircuitOpen
+        exp_alerts:
+          - exp_labels: {severity: critical, model: m, state: open}
+            exp_annotations: {summary: "Circuit breaker open for m"}
+      - eval_time: 10m
+        alertname: ForgeWorkerRestarting
+        exp_alerts:
+          - exp_labels: {severity: warning, model: m, worker_id: m-0}
+            exp_annotations: {summary: "Worker m-0 restarted repeatedly in 5 minutes"}
+      - eval_time: 10m
+        alertname: ForgeHighFailureRate
+        exp_alerts:
+          - exp_labels: {severity: warning, model: m}
+            exp_annotations: {summary: "More than 5% of executed requests to m fail"}
+      - eval_time: 10m
+        alertname: ForgeQueueNearLimit
+        exp_alerts:
+          - exp_labels: {severity: warning, model: m}
+            exp_annotations: {summary: "Queue for m is over 80% full"}
+      - eval_time: 10m
+        alertname: ForgeHostMemoryLow
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "Less than 5% of host memory is available; admission control may reject requests"}

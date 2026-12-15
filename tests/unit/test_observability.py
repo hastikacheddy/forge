@@ -48,10 +48,24 @@ def test_tracker_separates_queue_and_inference_time() -> None:
     get = m.registry.get_sample_value
     assert get("forge_queue_wait_seconds_sum", {"model": "m"}) == 2.0
     assert 1.0 <= get("forge_inference_duration_seconds_sum", {"model": "m"}) < 1.5
-    assert 3.0 <= get("forge_request_duration_seconds_sum", {"model": "m"}) < 3.5
+    assert 3.0 <= get("forge_request_duration_seconds_sum", {"model": "m", "status": "success"}) < 3.5
     assert 3 < get("forge_request_tokens_per_second_sum", {"model": "m"}) <= 21  # one token after >= 50 ms
     assert get("forge_requests_total", {"model": "m", "status": "success"}) == 1
     assert get("forge_requests_total", {"model": "m", "status": "error"}) is None
+
+
+def test_refusals_do_not_count_as_fast_requests() -> None:
+    # Refusals finish in milliseconds. Mixed with real requests, they made the duration percentiles
+    # drop to almost zero when the gateway was overloaded.
+    m = GatewayMetrics()
+    _RequestTracker(m, "m", time.perf_counter() - 2.0, "m").finish("success", 1)
+    for _ in range(50):
+        _RequestTracker(m, "m", time.perf_counter(), "m").finish("rejected", code="queue_full")
+    get = m.registry.get_sample_value
+    assert get("forge_request_duration_seconds_count", {"model": "m", "status": "success"}) == 1
+    assert get("forge_request_duration_seconds_count", {"model": "m", "status": "rejected"}) == 50
+    panel = next(p for p in build_dashboard.build()["panels"] if p["title"].startswith("End-to-end duration"))
+    assert all('status="success"' in t["expr"] for t in panel["targets"])
 
 
 async def test_busy_slot_seconds_integrates_occupied_slots() -> None:
