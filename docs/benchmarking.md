@@ -96,6 +96,12 @@ Each experiment writes one directory, `benchmarks/results/<time>-<experiment>/`:
 
 User names, host names, local paths and keys are not recorded.
 
+## Commit ids
+
+The published runs record commit `b494cb7`. In this repository that commit is `1fee09b`:
+commit messages were edited before publication, which changes the ids. The files in
+the two commits are identical.
+
 ## Reproducibility
 
 The same commit, profile and seed give the same requests in the same order.

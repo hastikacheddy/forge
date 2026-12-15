@@ -31,7 +31,7 @@ Two earlier sets of runs are not used:
 1. The first load generator was too slow and added seconds of its own delay.
 2. In the second set, the setting that fixes the output length never reached the
    model. Requests averaged about 13 output tokens instead of 51, so the results
-   were described wrongly. They are still in the Git history (commit `43d5f15`)
+   were described wrongly. They are still in the Git history (commit `18cf90a`)
    and **should not be used**.
 
 Both faults are fixed. Every phase now fails if an answer does not have exactly the

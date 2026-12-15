@@ -116,3 +116,7 @@ For real use, choose long random keys ([deployment](docs/deployment.md)).
 | `observability/` | metrics, dashboard, alerts |
 | `benchmarks/` | experiments, load generator, raw results |
 | `tests/` | unit and integration tests |
+
+## Licence
+
+[MIT](LICENSE)
