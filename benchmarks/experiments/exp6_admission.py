@@ -15,15 +15,17 @@ still has plenty; the ballast never takes free memory below ``ballast_keep_free_
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import subprocess
 import sys
 import time
-from typing import Any
+from typing import Any, AsyncIterator
 
 import psutil
 
 from benchmarks.harness.client import closed_loop, open_loop
 from benchmarks.harness.context import Context
+from benchmarks.harness.server import Gateway, LoadRejected
 from benchmarks.harness.stats import describe
 from benchmarks.workloads import poisson_arrivals, requests
 
@@ -76,6 +78,36 @@ async def overload(ctx: Context) -> dict[str, Any]:
             "max_in_flight": p["max_in_flight"], "cells": cells}
 
 
+@contextlib.asynccontextmanager
+async def _gateway_with_floor(ctx: Context, arm: str, enabled: bool) -> AsyncIterator[tuple[Gateway, float]]:
+    """A gateway whose memory floor is a fixed distance below what is free now, and that floor.
+
+    Free memory on a desktop drifts by hundreds of MB within a minute, so the floor is measured for
+    each arm. If it drifts past the floor before the model is loaded, FORGE rightly refuses the
+    load; that is not what is being tested, so measure again."""
+    attempts = 4
+    for attempt in range(1, attempts + 1):
+        floor = psutil.virtual_memory().available / 2**20 - ctx.p["floor_below_free_mb"]
+        gw = ctx.gateway(f"memory/{arm}", {
+            "models": [ctx.model(replicas=2, threads=ctx.p["threads"])],
+            # worker_memory_estimate_mb: request admission is under test, not the check before a load.
+            "admission": {"enabled": enabled, "min_available_memory_mb": floor, "max_memory_percent": 100,
+                          "worker_memory_estimate_mb": 1}})
+        try:
+            await gw.__aenter__()
+        except LoadRejected as e:
+            ctx.rec.note(f"memory part, {arm} admission control, start {attempt} of {attempts} refused: {e}")
+            if attempt == attempts:
+                raise
+            await asyncio.sleep(3)
+            continue
+        try:
+            yield gw, floor
+        finally:
+            await gw.__aexit__(None, None, None)
+        return
+
+
 async def memory(ctx: Context) -> dict[str, Any]:
     p = ctx.p
     peak = p["ballast_peak_mb"]
@@ -87,13 +119,7 @@ async def memory(ctx: Context) -> dict[str, Any]:
     steps = [0, peak // 2, peak, 0]
     step_s = p["memory_step_s"]
     for arm, enabled in (("without", False), ("with", True)):
-        # Measured for each arm: free memory on a desktop drifts by hundreds of MB within a minute.
-        floor = psutil.virtual_memory().available / 2**20 - p["floor_below_free_mb"]
-        cfg = {"models": [ctx.model(replicas=2, threads=p["threads"])],
-               "admission": {"enabled": enabled, "min_available_memory_mb": floor, "max_memory_percent": 100,
-                             # Only request admission is under test; do not let the floor refuse the model load.
-                             "worker_memory_estimate_mb": 1}}
-        async with ctx.gateway(f"memory/{arm}", cfg) as gw, ctx.clients(gw) as http:
+        async with _gateway_with_floor(ctx, arm, enabled) as (gw, floor), ctx.clients(gw) as http:
             await ctx.warm_up(gw, http)
             ballast = subprocess.Popen([sys.executable, "-c", BALLAST], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        text=True)

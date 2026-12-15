@@ -12,13 +12,14 @@ from typing import Any, AsyncIterator, Awaitable, Callable
 import httpx
 import psutil
 
-from benchmarks.harness.client import closed_loop, new_client, send
+from benchmarks.harness.client import closed_loop, send
+from benchmarks.harness.http_client import LoadClient
 from benchmarks.harness.recorder import Recorder
 from benchmarks.harness.server import MODEL, Gateway, wait_for
-from benchmarks.harness.stats import describe, summarise
+from benchmarks.harness.stats import describe, generator_limited, summarise
 from benchmarks.workloads import requests
 
-Load = Callable[[httpx.AsyncClient, asyncio.Event], Awaitable[list[dict[str, Any]]]]
+Load = Callable[[LoadClient, asyncio.Event], Awaitable[list[dict[str, Any]]]]
 
 
 class LowMemory(RuntimeError):
@@ -47,7 +48,7 @@ class Context:
     def gateway(self, label: str, overrides: dict[str, Any], **kw: Any) -> Gateway:
         self._n += 1
         gw = Gateway(self.scratch / f"gw{self._n}", overrides, **kw)
-        self.rec.meta["gateway_configs"].setdefault(label, gw.config)
+        self.rec.meta["gateway_configs"][label] = gw.config
         return gw
 
     def check_memory(self) -> None:
@@ -56,11 +57,11 @@ class Context:
             raise LowMemory(f"{free:.0f} MB free is below the floor of {self.common['memory_floor_mb']} MB")
 
     @contextlib.asynccontextmanager
-    async def clients(self, gw: Gateway) -> AsyncIterator[httpx.AsyncClient]:
-        async with new_client(gw.url, gw.headers) as http:
+    async def clients(self, gw: Gateway) -> AsyncIterator[LoadClient]:
+        async with LoadClient(gw.url, gw.headers) as http:
             yield http
 
-    async def warm_up(self, gw: Gateway, http: httpx.AsyncClient, model: str = MODEL) -> None:
+    async def warm_up(self, gw: Gateway, http: LoadClient, model: str = MODEL) -> None:
         """Run every worker a few times; these requests are not recorded."""
         slots = sum(w["max_concurrency"] for w in await gw.workers())
         specs = requests(self.seed - 1)
@@ -69,7 +70,7 @@ class Context:
         await gw.idle()
 
     # ------------------------------------------------------------------ measurement
-    async def phase(self, gw: Gateway, http: httpx.AsyncClient, duration_s: float, load: Load,
+    async def phase(self, gw: Gateway, http: LoadClient, duration_s: float, load: Load,
                     **labels: Any) -> dict[str, Any]:
         """Run one load phase, record everything raw and return its summary."""
         self.check_memory()
@@ -103,6 +104,11 @@ class Context:
                "utilisation": sum(util.values()) / len(util) if util else None,
                **{k: describe(s[k] for s in samples) for k in
                   ("waiting", "workers_rss_mb", "gateway_rss_mb", "available_mb", "cpu_percent", "client_cpu_percent")}}
+        out["generator_limited"] = generator_limited(out)
+        if out["generator_limited"]:
+            self.rec.note(f"{_label(labels)}: the load generator added {_ms(out['outside_server_s']['p95'])} at p95; "
+                          "do not trust these latencies")
+            print("    WARNING: " + self.rec.meta["notes"][-1], flush=True)
         print(f"    {_label(labels)}: {out['throughput_rps']:.1f} req/s, p50 {_ms(out['latency_s']['p50'])}, "
               f"p99 {_ms(out['latency_s']['p99'])}, {out['outcomes']}", flush=True)
         return out
@@ -129,9 +135,9 @@ class Context:
                 "worker_cpu_percent": {w["worker_id"]: w["cpu_percent"] for w in res["workers"]},
             })
 
-    async def capacity(self, gw: Gateway, http: httpx.AsyncClient, clients: int, duration_s: float) -> float:
+    async def capacity(self, gw: Gateway, http: LoadClient, clients: int, duration_s: float) -> float:
         """Requests per second with every slot kept busy; open-loop rates are set relative to it."""
-        async def load(h: httpx.AsyncClient, abort: asyncio.Event) -> list[dict[str, Any]]:
+        async def load(h: LoadClient, abort: asyncio.Event) -> list[dict[str, Any]]:
             return await closed_loop(h, requests(self.seed + 999), clients, duration_s, abort)
         return (await self.phase(gw, http, duration_s, load, phase="calibration"))["throughput_rps"]
 

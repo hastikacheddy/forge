@@ -244,7 +244,7 @@ async def malformed_requests(ctx: Context) -> dict[str, Any]:
                 kw = ({"content": body, "headers": {"Content-Type": "application/json"}} if isinstance(body, str)
                       else {"json": body})
                 t = time.perf_counter()
-                r = await http.post("/v1/chat/completions", **kw)
+                r = await gw.admin.post("/v1/chat/completions", **kw)
                 rows.append(ctx.rec.event("malformed", case=name, n=i, http_status=r.status_code,
                                           took_s=time.perf_counter() - t, code=r.json()["error"]["code"]))
             out[name] = {"statuses": dict(Counter(r["http_status"] for r in rows)),

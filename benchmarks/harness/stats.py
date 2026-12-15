@@ -48,9 +48,22 @@ def summarise(records: Sequence[dict[str, Any]], duration_s: float) -> dict[str,
         "queue_wait_s": describe((r.get("server") or {}).get("queue_wait_s") for r in ok),
         "inference_s": describe((r.get("server") or {}).get("inference_s") for r in ok),
         "rejection_latency_s": describe(r["total_s"] for r in records if r["outcome"] == "rejected"),
+        "outside_server_s": describe(_outside(r) for r in ok),
         "send_lag_s": describe(r["send_lag_s"] for r in records),
         "retried": sum(1 for r in records if ((r.get("server") or {}).get("attempts") or 1) > 1),
     }
+
+
+def _outside(r: dict[str, Any]) -> float | None:
+    """Time between sending and the last byte that the gateway does not account for."""
+    s = r.get("server")
+    return r["wire_s"] - s["duration_s"] if s else None
+
+
+def generator_limited(summary: dict[str, Any]) -> bool:
+    """True if the load generator (or the network) added enough delay to distort the latencies."""
+    out, lat = summary["outside_server_s"]["p95"], summary["latency_s"]["p95"]
+    return out is not None and out > max(0.02, 0.1 * lat)
 
 
 def across(values: Iterable[float | None]) -> dict[str, float | int | None]:

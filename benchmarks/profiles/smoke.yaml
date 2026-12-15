@@ -15,5 +15,5 @@ experiments:
          crashes: 1, bad_loads: 1, bursts: 1, burst_size: 40, malformed_repeats: 1, cancellations: 2}
   exp5: {threads: 1, tokens: 16, clients: [1, 2], duration_s: 1, trials: 1, repeats: 2, disconnects: 2}
   exp6: {threads: 1, calibration_s: 1, load_factors: [0.5, 3.0], duration_s: 1, trials: 1, deadline_s: 5,
-         target_s: 1, max_in_flight: 6, floor_below_free_mb: 400, ballast_peak_mb: 800, ballast_keep_free_mb: 200,
+         target_s: 1, max_in_flight: 6, floor_below_free_mb: 900, ballast_peak_mb: 1600, ballast_keep_free_mb: 200,
          memory_step_s: 2}

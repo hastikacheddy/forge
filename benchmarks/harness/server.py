@@ -40,6 +40,10 @@ def merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+class LoadRejected(RuntimeError):
+    """The gateway started, but refused to load a model (usually not enough free memory)."""
+
+
 class Gateway:
     """``overrides`` is merged over ``configs/forge.yaml``. Use as an async context manager."""
 
@@ -95,14 +99,22 @@ class Gateway:
             while not await self._all_serving():
                 if self.proc.poll() is not None:
                     raise RuntimeError(f"gateway exited with {self.proc.returncode}; see {self.home / 'gateway.log'}")
+                if why := self._load_rejected():
+                    raise LoadRejected(why)
                 if time.perf_counter() - t0 > self.start_timeout_s:
-                    raise TimeoutError("gateway was not ready in time")
+                    raise TimeoutError(f"gateway was not ready in time; see {self.home / 'gateway.log'}")
                 await asyncio.sleep(0.05)
         except BaseException:
             await self.__aexit__(None, None, None)
             raise
         self.ready_after_s = time.perf_counter() - t0
         return self
+
+    def _load_rejected(self) -> str | None:
+        for line in (self.home / "gateway.log").read_text(encoding="utf-8", errors="replace").splitlines():
+            if '"initial model load rejected"' in line:
+                return str(json.loads(line)["error"])
+        return None
 
     async def _all_serving(self) -> bool:
         with contextlib.suppress(httpx.TransportError):

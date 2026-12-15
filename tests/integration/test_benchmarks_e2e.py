@@ -1,6 +1,7 @@
 """Every experiment runs end to end against a real gateway and real worker processes (fake backend)."""
 
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +9,7 @@ import pytest
 
 from apps.benchmark.__main__ import EXPERIMENTS, run_experiment
 from benchmarks.harness.recorder import read_jsonl
+from benchmarks.harness.server import Gateway, LoadRejected
 
 pytestmark = pytest.mark.slow
 
@@ -77,7 +79,7 @@ async def test_exp5_streaming(tmp_path: Path) -> None:
     s, _, _ = await run("exp5", tmp_path)
     assert all(g["gap_ms"]["n"] > 0 and g["ttft_s"]["p50"] < g["latency_s"]["p50"] for g in s["grid"])
     assert s["delivery"]["streamed"]["first_output_s"]["p50"] < s["delivery"]["not_streamed"]["first_output_s"]["p50"]
-    assert s["connection"]["new_client"]["outside_server_s"]["p50"] > s["connection"]["shared_client"]["outside_server_s"]["p50"]
+    assert s["connection"]["httpx_new_client"]["outside_server_s"]["p50"] > s["connection"]["harness"]["outside_server_s"]["p50"]
     assert s["disconnect"]["cancelled_in_worker"] == s["disconnect"]["n"]
     assert s["disconnect"]["tokens_generated"]["max"] < 200
 
@@ -91,3 +93,14 @@ async def test_exp6_admission(tmp_path: Path) -> None:
     assert all(r["ttft_s"] >= 0 for r in rows if r["outcome"] == "success" and r["ttft_s"] is not None)
     if not s["memory"]["skipped"]:  # the ballast needs free memory, so this part depends on the host
         assert s["memory"]["arms"]["without"]["outcomes"].get("rejected", 0) == 0
+
+
+async def test_harness_reports_a_refused_model_load_at_once(tmp_path: Path) -> None:
+    # Used to wait for the whole start timeout and then say only "not ready in time".
+    gw = Gateway(tmp_path / "gw", {"models": [{"id": "forge-tiny", "version": "1.0.0", "backend": "fake"}],
+                                   "admission": {"min_available_memory_mb": 10**9}})
+    t0 = time.perf_counter()
+    with pytest.raises(LoadRejected, match="below the 1000000000 MB floor"):
+        async with gw:
+            pass
+    assert time.perf_counter() - t0 < 30

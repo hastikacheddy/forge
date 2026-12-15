@@ -2,8 +2,8 @@
 
 * ``grid``: time to first token, gap between tokens and total time, by concurrency and prompt length.
 * ``delivery``: streamed against non-streamed, one request at a time.
-* ``connection``: the same request over a shared client, a new connection, and a new client each
-  time. Explains the client-side delay seen in Milestones 2 and 4.
+* ``connection``: the same request from this harness and from ``httpx`` used in three ways. Explains
+  the client-side delay seen in Milestones 2 and 4.
 * ``disconnect``: clients that close the connection mid-stream, with the real model.
 """
 
@@ -16,8 +16,9 @@ from typing import Any
 
 import httpx
 
-from benchmarks.harness.client import closed_loop, new_client, send
+from benchmarks.harness.client import closed_loop, send
 from benchmarks.harness.context import Context
+from benchmarks.harness.http_client import LoadClient
 from benchmarks.harness.server import Gateway
 from benchmarks.harness.stats import describe
 from benchmarks.workloads import LONG_PROMPT, SHORT_PROMPTS, RequestSpec, requests
@@ -41,11 +42,11 @@ async def run(ctx: Context) -> dict[str, Any]:
                     g["gap_ms"] = describe(x for r in rs for x in r["gaps_ms"])
                     g["prompt_tokens"] = describe(r["prompt_tokens"] for r in rs)
                     grid.append(g)
-        return {"grid": grid, "delivery": await delivery(ctx, http), "connection": await connection(ctx, gw),
+        return {"grid": grid, "delivery": await delivery(ctx, http), "connection": await connection(ctx, gw, http),
                 "disconnect": await disconnect(ctx, gw, http)}
 
 
-async def delivery(ctx: Context, http: httpx.AsyncClient) -> dict[str, Any]:
+async def delivery(ctx: Context, http: LoadClient) -> dict[str, Any]:
     out: dict[str, list[dict[str, Any]]] = {"streamed": [], "not_streamed": []}
     for i in range(ctx.p["repeats"]):
         for name, stream in (("streamed", True), ("not_streamed", False)):
@@ -59,18 +60,28 @@ async def delivery(ctx: Context, http: httpx.AsyncClient) -> dict[str, Any]:
             for name, rows in out.items()}
 
 
-async def connection(ctx: Context, gw: Gateway) -> dict[str, Any]:
-    spec = RequestSpec(0, SHORT_PROMPTS[0], 16)
-    last = RequestSpec(0, spec.prompt, 16, {"Connection": "close"})  # the server closes after answering
-    out: dict[str, list[dict[str, Any]]] = {"shared_client": [], "new_connection": [], "new_client": []}
-    async with new_client(gw.url, gw.headers) as shared:
-        for _ in range(ctx.p["repeats"]):
-            await send(shared, spec, time.perf_counter())  # makes sure a connection is open
-            out["shared_client"].append(await send(shared, last, time.perf_counter()))
-            out["new_connection"].append(await send(shared, spec, time.perf_counter()))
-            t0 = time.perf_counter()
-            async with new_client(gw.url, gw.headers) as own:
-                out["new_client"].append(await send(own, spec, t0, due_s=0.0))  # construction time counts
+async def connection(ctx: Context, gw: Gateway, http: LoadClient) -> dict[str, Any]:
+    body = {"model": "forge-tiny", "messages": [{"role": "user", "content": SHORT_PROMPTS[0]}], "max_tokens": 16,
+            "temperature": 0}
+    out: dict[str, list[dict[str, Any]]] = {"harness": [], "httpx_open_connection": [], "httpx_new_connection": [],
+                                            "httpx_new_client": []}
+
+    async def post(client: httpx.AsyncClient, t: float, **headers: str) -> dict[str, Any]:
+        r = await client.post(f"{gw.url}/v1/chat/completions", json=body, headers=gw.headers | headers)
+        r.raise_for_status()
+        return {"total_s": time.perf_counter() - t, "request_id": r.headers["x-request-id"]}
+
+    async with httpx.AsyncClient(timeout=60) as shared:
+        for i in range(ctx.p["repeats"]):
+            out["harness"].append(await send(http, RequestSpec(i, SHORT_PROMPTS[0], 16), time.perf_counter(),
+                                             stream=False))
+            await post(shared, 0.0)  # makes sure a connection is open
+            # The server closes the connection after this answer, so the next request has to open one.
+            out["httpx_open_connection"].append(await post(shared, time.perf_counter(), Connection="close"))
+            out["httpx_new_connection"].append(await post(shared, time.perf_counter()))
+            t = time.perf_counter()
+            async with httpx.AsyncClient(timeout=60) as own:  # building the client counts
+                out["httpx_new_client"].append(await post(own, t))
     server = gw.finished_requests()
     for name, rows in out.items():
         for r in rows:
@@ -82,7 +93,7 @@ async def connection(ctx: Context, gw: Gateway) -> dict[str, Any]:
             for name, rows in out.items()}
 
 
-async def disconnect(ctx: Context, gw: Gateway, http: httpx.AsyncClient) -> dict[str, Any]:
+async def disconnect(ctx: Context, gw: Gateway, http: LoadClient) -> dict[str, Any]:
     rows = []
     for i in range(ctx.p["disconnects"]):
         rows.append(await send(http, RequestSpec(i, SHORT_PROMPTS[3], 200), time.perf_counter(), disconnect_after=5))

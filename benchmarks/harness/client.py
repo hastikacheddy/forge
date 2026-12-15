@@ -3,11 +3,7 @@
 Why not Locust: it measures whole HTTP responses, while these experiments need
 the arrival time of every streamed token and the id that links each request to
 the server's record of it. An asyncio client of this size does that without
-another dependency.
-
-One ``httpx.AsyncClient`` (one connection pool) is shared by all simulated
-clients. Building a client per request costs far more than a request does here;
-Experiment 5 measures that cost.
+another dependency. Connections come from ``benchmarks.harness.http_client``.
 """
 
 from __future__ import annotations
@@ -17,18 +13,11 @@ import json
 import time
 from typing import Any, AsyncIterator, Iterable, Iterator
 
-import httpx
-
+from benchmarks.harness.http_client import HttpError, LoadClient, Response
 from benchmarks.workloads import RequestSpec
 
 REFUSED = frozenset({"queue_full", "overloaded", "resource_exhausted", "circuit_open", "model_unavailable",
                      "model_not_loaded"})
-
-
-def new_client(url: str, headers: dict[str, str], **kw: Any) -> httpx.AsyncClient:
-    limits = httpx.Limits(max_connections=None, max_keepalive_connections=None)
-    return httpx.AsyncClient(**({"base_url": url, "headers": headers, "timeout": httpx.Timeout(120.0),
-                                 "limits": limits} | kw))
 
 
 def outcome_of(status: int | None, code: str | None) -> str:
@@ -43,7 +32,7 @@ def outcome_of(status: int | None, code: str | None) -> str:
     return "error"
 
 
-async def send(http: httpx.AsyncClient, spec: RequestSpec, t0: float, *, model: str = "forge-tiny",
+async def send(http: LoadClient, spec: RequestSpec, t0: float, *, model: str = "forge-tiny",
                due_s: float | None = None, stream: bool = True, disconnect_after: int | None = None) -> dict[str, Any]:
     """Send one request and record it. Times are seconds since ``t0`` unless named ``*_s`` durations.
 
@@ -65,10 +54,10 @@ async def send(http: httpx.AsyncClient, spec: RequestSpec, t0: float, *, model: 
     stamps: list[float] = []
     closed_wall: float | None = None
     try:
-        async with http.stream("POST", "/v1/chat/completions", json=body, headers=spec.headers) as r:
-            status, rid = r.status_code, r.headers.get("x-request-id")
+        async with await http.post("/v1/chat/completions", json.dumps(body).encode(), spec.headers) as r:
+            status, rid = r.status, r.headers.get("x-request-id")
             if status != 200 or not stream:
-                data = json.loads(await r.aread())
+                data = json.loads(await r.body())
                 code = data["error"]["code"] if "error" in data else None
                 usage = data.get("usage") or {}
             else:
@@ -82,8 +71,8 @@ async def send(http: httpx.AsyncClient, spec: RequestSpec, t0: float, *, model: 
                         if disconnect_after is not None and len(stamps) >= disconnect_after:
                             closed_wall = time.time()
                             break
-    except httpx.HTTPError as e:
-        code = f"client_{type(e).__name__}"
+    except HttpError:
+        code = "connection_failed"
     end = time.perf_counter()
     if closed_wall is None and stream and code is None and status == 200 and not usage:
         code = "truncated_stream"  # the connection ended without a result or an error event
@@ -91,20 +80,23 @@ async def send(http: httpx.AsyncClient, spec: RequestSpec, t0: float, *, model: 
         "i": spec.index, "max_tokens": spec.max_tokens, "start_s": start - t0, "end_s": end - t0,
         "send_lag_s": sent - due, "http_status": status, "code": code, "request_id": rid,
         "outcome": "disconnected" if closed_wall is not None else outcome_of(status, code),
-        "total_s": end - start, "ttft_s": stamps[0] - start if stamps else None,
+        "total_s": end - start, "wire_s": end - sent, "ttft_s": stamps[0] - start if stamps else None,
         "gaps_ms": [round((b - a) * 1000, 3) for a, b in zip(stamps, stamps[1:])],
         "chunks": len(stamps), "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"), "closed_wall": closed_wall,
     }
 
 
-async def _events(r: httpx.Response) -> AsyncIterator[dict[str, Any]]:
-    async for line in r.aiter_lines():
-        if line.startswith("data: ") and line != "data: [DONE]":
-            yield json.loads(line[6:])
+async def _events(r: Response) -> AsyncIterator[dict[str, Any]]:
+    buf = b""
+    async for part in r.chunks():
+        *events, buf = (buf + part).split(b"\n\n")
+        for e in events:
+            if e.startswith(b"data: ") and e != b"data: [DONE]":
+                yield json.loads(e[6:])
 
 
-async def closed_loop(http: httpx.AsyncClient, specs: Iterator[RequestSpec], clients: int, duration_s: float,
+async def closed_loop(http: LoadClient, specs: Iterator[RequestSpec], clients: int, duration_s: float,
                       abort: asyncio.Event, *, backoff_s: float = 0.25, t0: float | None = None,
                       **kw: Any) -> list[dict[str, Any]]:
     """``clients`` clients, each sending its next request when the previous one ends.
@@ -125,7 +117,7 @@ async def closed_loop(http: httpx.AsyncClient, specs: Iterator[RequestSpec], cli
     return out
 
 
-async def open_loop(http: httpx.AsyncClient, specs: Iterator[RequestSpec], arrivals: Iterable[float],
+async def open_loop(http: LoadClient, specs: Iterator[RequestSpec], arrivals: Iterable[float],
                     abort: asyncio.Event, **kw: Any) -> list[dict[str, Any]]:
     """Send at the scheduled times whether or not earlier requests have finished."""
     t0 = time.perf_counter()
